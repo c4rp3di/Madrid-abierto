@@ -1,0 +1,32 @@
+name: Test Madrid game touch controls in mobile Chromium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/index.mobile.browser.mjs'
+      - '.github/workflows/test-index-mobile.yml'
+      - 'index.html'
+      - 'src/game/**'
+      - 'src/geo/**'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+      - 'data/terrain/ign-mdt02-madrid-tiles.json'
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Exercise joystick, camera and buttons with touch input
+        run: node tests/browser/index.mobile.browser.mjs
