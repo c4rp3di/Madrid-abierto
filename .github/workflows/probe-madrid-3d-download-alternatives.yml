@@ -1,0 +1,20 @@
+name: Probe Madrid 3D building download alternatives
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-3d-download-alternatives.py'
+      - '.github/workflows/probe-madrid-3d-download-alternatives.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe official I3S and building shapefile downloads
+        run: python3 scripts/probe-madrid-3d-download-alternatives.py
