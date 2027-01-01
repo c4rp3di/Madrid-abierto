@@ -250,3 +250,17 @@ Se mantiene además el control 847017 consultado anteriormente:
 | Aceptar estadística como calibración vertical | NOT RUN | Muestra exploratoria, no homogénea y espacialmente limitada |
 
 Fuentes de reseñas: IGN REDNAP, línea 847, señales 847001–847004; reseñas recuperadas por búsqueda indexada del PDF oficial. Las altitudes de referencia son las ortométricas publicadas por IGN.
+
+
+## 14. Acceso al ASCII oficial completo EGM08-REDNAP (2027-01-01)
+
+Se consiguió abrir directamente el recurso ASCII completo del IGN en el visor web, aunque no se pudo descargar como archivo al entorno de trabajo:
+
+- URL: https://datos-geodesia.ign.es/geoide/ascii/EGM08_REDNAP.asc
+- Cabecera expuesta: `NCOLS 841`, `NROWS 541`, `XLLCENTER -9.5`, `YLLCENTER 35`, `CELLSIZE 0.01666666`, `NODATA_VALUE -999`.
+- El visor declara 45.991 líneas de texto: 6 líneas de cabecera y 541 filas de datos presentadas en 85 segmentos de texto por fila. La presentación web divide las filas en segmentos; no debe confundirse con el formato físico original del fichero.
+- Se pudo inspeccionar tanto el inicio como el final del recurso. Esto confirma que el endpoint sirve el contenido completo en modo lectura web.
+- La descarga directa al entorno y el cálculo SHA-256 siguen BLOCKED; por tanto, no se ha incorporado la rejilla completa al repositorio ni se declara validado el parser de fichero completo.
+- Los fixtures locales 2×2 oficiales siguen siendo las únicas muestras usadas por las pruebas automatizadas actuales.
+
+Próximo paso: conseguir una copia binaria/textual descargable del ASCII para calcular hash, validar las 541×841 celdas, contar NODATA y ejecutar el parser completo; mientras tanto, mantener el adaptador geoidal limitado a la rejilla local/muestras y sin extrapolación.
