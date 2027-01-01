@@ -54,7 +54,7 @@ Las cinco muestras WCS fueron satisfactorias. La dispersión pequeña es favorab
 - Altura en centímetros, como máximo `ALTURA` por `ID_3D`.
 - Huellas multipartes y anillos conservados.
 
-La prueba de construcción usa shapefiles sintéticos y valida el cruce de ID, la cuantización, la compresión y la selección de altura máxima.
+El generador valida que ambos insumos sean PolygonZ y declaren EPSG:25830; también comprueba en todos los registros que `ALTURA = Z_CAMB_ALT - Z_HUELLA`. La prueba de construcción usa shapefiles sintéticos y valida el cruce de ID, la cuantización, la compresión y la selección de altura máxima. La inspección local de los 492.776 registros reales encontró cero discrepancias aritméticas en esa resta.
 
 Una ejecución exploratoria sobre los ZIP reales produjo 473 teselas ocupadas, 136.567 copias de huellas y 10.973.276 bytes comprimidos. Esta cifra es una medición de la ejecución local de análisis; el paquete generado no está versionado todavía.
 
