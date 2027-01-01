@@ -78,7 +78,7 @@ try {
     crs: 'EPSG:25830',
     tileSizeMetres: 1000,
     tile: '440_4474',
-    features: [[777001, 2000, 65000, [x0, y0, x1, y1], [ring]]],
+    features: [[777001, 0, 66000, [x0, y0, x1, y1], [ring]]],
   };
   const tileGzip = gzipSync(Buffer.from(JSON.stringify(tilePayload)));
   await page.route('**/data/buildings/colliders-v1/manifest.json', route => route.fulfill({
@@ -173,7 +173,7 @@ try {
   assert.deepEqual(missingErrors, [], 'la ausencia del manifiesto debe gestionarse sin excepciones');
   await missingPage.close();
 
-  process.stdout.write('BUILDING COLLIDERS BROWSER PASS: gzip, colisión de huella sintética y fail-closed sin manifiesto.\n');
+  process.stdout.write('BUILDING COLLIDERS BROWSER PASS: fallback topZ-terreno bloquea el movimiento y manifiesto ausente aplica fail-closed.\n');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
