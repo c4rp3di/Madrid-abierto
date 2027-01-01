@@ -68,7 +68,7 @@ Una ejecución exploratoria sobre los ZIP reales produjo 473 teselas ocupadas, 1
 - devuelve `not-loaded` si la tesela todavía no está cargada, para que el movimiento no avance a ciegas;
 - ignora edificios cuya altura relativa no supera la altura del avatar.
 
-El runtime ya está conectado al bucle del jugador detrás de la opción de desarrollo `?collisions=1`. El workflow browser #2 (`53213507843`) carga una tesela gzip sintética y confirma que el personaje se detiene ante una huella. La opción no está activada por defecto. Los datos reales todavía no están publicados bajo `data/buildings/colliders-v1/`; por tanto, las colisiones con edificios municipales reales siguen **NOT RUN**. La cobertura de edificios sin altura enlazada sigue **BLOCKED** hasta obtener alturas válidas o una regla de fallback demostrada.
+El runtime ya está conectado al bucle del jugador detrás de la opción de desarrollo `?collisions=1`. El workflow browser #2 (`53213507843`) carga una tesela gzip sintética y confirma que el personaje se detiene ante una huella. La opción no está activada por defecto. Los datos reales todavía no están publicados bajo `data/buildings/colliders-v2/`; por tanto, las colisiones con edificios municipales reales siguen **NOT RUN**. La cobertura de edificios sin altura enlazada sigue **BLOCKED** hasta obtener alturas válidas o una regla de fallback demostrada.
 
 ## Estados
 
@@ -92,7 +92,7 @@ python -m pip install pyshp==2.3.1
 python scripts/build-building-colliders.py \
   --footprints EDIFICACIONES_CONSTRUCCIONES_2D_P.zip \
   --heights ALTURAS_EDIFICIOS.ZIP \
-  --output data/buildings/colliders-v1
+  --output data/buildings/colliders-v2
 ```
 
 
