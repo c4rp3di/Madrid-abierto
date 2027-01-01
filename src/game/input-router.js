@@ -39,17 +39,19 @@ export function clearInputState(state) {
   }
 }
 
+const keyboardSource = key => 'keyboard:' + (key?.length === 1 ? key.toLowerCase() : key);
+
 export function bindKeyboardInput(target, state) {
   const down = event => {
     if (['INPUT', 'TEXTAREA'].includes(event.target?.tagName)) return;
     const control = KEY_TO_CONTROL[event.key] || KEY_TO_CONTROL[event.key?.toLowerCase()];
     if (!control) return;
     event.preventDefault?.();
-    setSource(state, control, 'keyboard:' + event.key, true);
+    setSource(state, control, keyboardSource(event.key), true);
   };
   const up = event => {
     const control = KEY_TO_CONTROL[event.key] || KEY_TO_CONTROL[event.key?.toLowerCase()];
-    if (control) setSource(state, control, 'keyboard:' + event.key, false);
+    if (control) setSource(state, control, keyboardSource(event.key), false);
   };
   const blur = () => clearInputState(state);
   target.addEventListener('keydown', down);
