@@ -52,7 +52,7 @@ https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZAD
 WMS:
 https://servpub.madrid.es/georaster/ELEVACIONES/MDT_ACTUALIZADO/ows
 
-Datos declarados: vuelos 2023/2024, RMSE Z 0.40 m, CRS horizontal EPSG:25830. La referencia vertical requiere confirmación adicional.
+Datos declarados: vuelos 2023/2024, RMSE Z 0.40 m, CRS horizontal EPSG:25830. El registro ISO 19115 de serie `SPA_28079_SERIE_MDT_MOSAICO_ACTUALIZADO` describe TIN derivados de cartografía restituida a cota suelo, levantamientos y líneas de ruptura; el mosaico se rasteriza en COG y la versión de 1 m se generaliza desde 10 cm mediante vecino más próximo. El registro consultable identifica EPSG:25830 como referencia horizontal, pero no expone un datum vertical ni una transformación. El XML bruto y los tags GeoTIFF siguen pendientes de inspección; no asignar REDNAP por inferencia.
 
 Cuatro controles revisados previamente:
 - GI-1 Hortaleza: MDT 695.448486 m frente a H 695.51 m; residual -0.061514 m.
