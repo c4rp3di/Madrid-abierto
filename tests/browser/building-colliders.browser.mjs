@@ -81,7 +81,7 @@ try {
     features: [[777001, 0, 66000, [x0, y0, x1, y1], [ring]]],
   };
   const tileGzip = gzipSync(Buffer.from(JSON.stringify(tilePayload)));
-  await page.route('**/data/buildings/colliders-v1/manifest.json', route => route.fulfill({
+  await page.route('**/data/buildings/colliders-v2/manifest.json', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({
@@ -93,7 +93,7 @@ try {
       tiles: [{ tile: '440_4474', featureCount: 1, bytes: tileGzip.length }],
     }),
   }));
-  await page.route('**/data/buildings/colliders-v1/440_4474.json.gz', route => route.fulfill({
+  await page.route('**/data/buildings/colliders-v2/440_4474.json.gz', route => route.fulfill({
     status: 200,
     contentType: 'application/gzip',
     body: tileGzip,
@@ -147,7 +147,7 @@ try {
       asc + '\r\n--wcs--\r\n';
     await route.fulfill({ status: 200, headers: { 'content-type': 'multipart/related; boundary=wcs' }, body });
   });
-  await missingPage.route('**/data/buildings/colliders-v1/manifest.json', route => route.fulfill({
+  await missingPage.route('**/data/buildings/colliders-v2/manifest.json', route => route.fulfill({
     status: 404, contentType: 'text/plain', body: 'collider manifest unavailable',
   }));
   await missingPage.goto(
