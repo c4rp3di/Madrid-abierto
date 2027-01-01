@@ -549,3 +549,5 @@ El flag `?collisions=1` sigue optativo. La prueba browser #15 `53215401205` PASS
 
 
 La suite principal tras el runtime de paquete v2 terminó PASS: run #416 `53215512654`, 136/136 Node, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba específica de colisionadores browser #15 `53215401205` también PASS.
+
+Microbenchmark CPU local de la tesela municipal más densa (`443_4471`, 2.764 huellas): 5.000 consultas, media 0,025 ms y p95 0,0354 ms en Node.js/Linux (**PASS local**). No es una prueba de Android; Xiaomi, rendimiento del bucle completo, GPU y temperatura siguen **NOT RUN**.
