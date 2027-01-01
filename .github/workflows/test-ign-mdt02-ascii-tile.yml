@@ -1,0 +1,20 @@
+name: Measure IGN MDT02 ASCII tile storage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-ign-mdt02-ascii-tile.py'
+      - '.github/workflows/test-ign-mdt02-ascii-tile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Measure 1 km ASCII tile and centimetre encoding
+        run: python3 scripts/test-ign-mdt02-ascii-tile.py
