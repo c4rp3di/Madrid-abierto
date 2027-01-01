@@ -126,3 +126,14 @@ test('clearInputState restablece el estado completo', () => {
   clearInputState(state);
   assert.deepEqual(state, createInputState());
 });
+
+test('tecla alfabética mantiene la misma fuente aunque cambie mayúscula/minúscula', () => {
+  const state = createInputState(), target = new FakeTarget();
+  bindKeyboardInput(target, state);
+  target.dispatch('keydown', { key: 'Shift' });
+  target.dispatch('keydown', { key: 'W' });
+  target.dispatch('keyup', { key: 'Shift' });
+  target.dispatch('keyup', { key: 'w' });
+  assert.equal(state.forward, false);
+  assert.equal(state.run, false);
+});
