@@ -76,3 +76,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CORE-006 | Navegador | Carga ES Module, movimiento y cámara en navegador | NOT RUN | CI comprueba fuente; falta navegador real servido por HTTP(S), consola, movimiento y cámara |
 
 | CI-001 | Automatización | Ejecutar suite Node en GitHub Actions | PASS | Run #2, commit `21d42bff4625670fb4d0501df5104073cf1321dc`: 13/13 PASS, 0 fallos, 0 omitidas |
+
+
+| CORE-006 | UI táctil | Existencia de los cuatro controles direccionales en Next v0.6 | NOT RUN (CI pendiente) | Se añade test estático para forward/back/left/right, accesibilidad y liberación de punteros; no prueba tacto real |
+| CORE-007 | Integración | Carga del controlador modular y llamada desde Next v0.6 | NOT RUN (CI pendiente) | Test estático; navegador real todavía no ejecutado |
