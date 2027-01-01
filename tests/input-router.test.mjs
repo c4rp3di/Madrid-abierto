@@ -46,13 +46,26 @@ test('ignora atajos cuando el foco está en un campo de texto', () => {
   assert.equal(state.forward, false);
 });
 
-test('blur libera todas las teclas para evitar movimiento fantasma', () => {
+test('blur libera todas las entradas para evitar movimiento fantasma', () => {
   const state = createInputState(), target = new FakeTarget();
   bindKeyboardInput(target, state);
   target.dispatch('keydown', { key: 'd' });
   target.dispatch('keydown', { key: 'Shift' });
   target.dispatch('blur');
   assert.deepEqual(state, createInputState());
+});
+
+test('el teclado y el botón mantienen la entrada hasta que ambos se liberan', () => {
+  const state = createInputState(), target = new FakeTarget(), button = new FakeTarget();
+  button.dataset.move = 'forward';
+  bindKeyboardInput(target, state);
+  bindDirectionalButtons(new FakeRoot([button]), state);
+  target.dispatch('keydown', { key: 'w' });
+  button.dispatch('pointerdown', { pointerId: 7 });
+  target.dispatch('keyup', { key: 'w' });
+  assert.equal(state.forward, true);
+  button.dispatch('pointerup', { pointerId: 7 });
+  assert.equal(state.forward, false);
 });
 
 test('botón direccional activa y libera con pointerup', () => {
@@ -65,6 +78,18 @@ test('botón direccional activa y libera con pointerup', () => {
   button.dispatch('pointerup', { pointerId: 7 });
   assert.equal(state.forward, false);
   dispose();
+});
+
+test('dos punteros en el mismo botón no se cancelan prematuramente', () => {
+  const state = createInputState(), button = new FakeTarget();
+  button.dataset.move = 'right';
+  bindDirectionalButtons(new FakeRoot([button]), state);
+  button.dispatch('pointerdown', { pointerId: 1 });
+  button.dispatch('pointerdown', { pointerId: 2 });
+  button.dispatch('pointerup', { pointerId: 1 });
+  assert.equal(state.right, true);
+  button.dispatch('pointerup', { pointerId: 2 });
+  assert.equal(state.right, false);
 });
 
 test('botón direccional libera también con pointercancel y pérdida de captura', () => {
@@ -96,7 +121,8 @@ test('botón correr libera en pointercancel', () => {
 });
 
 test('clearInputState restablece el estado completo', () => {
-  const state = { ...createInputState(), forward: true, run: true };
+  const state = createInputState();
+  state.forward = true; state.run = true;
   clearInputState(state);
   assert.deepEqual(state, createInputState());
 });
