@@ -138,3 +138,6 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | GEO-009 | Altimetría | Comparar bases I3S y terreno MDT02 en puntos coincidentes | NOT RUN | Aún no se ha extraído una cota de base I3S y una muestra MDT02 verificadas en la misma coordenada; el WCS del smoke test integrado es simulado |
 | COLL-001 | Colisión | Impedir que el jugador atraviese edificios I3S | BLOCKED | No existe collider horizontal. `Scene.pickFromRay` de Cesium es API privada; investigar huellas 2D municipales enlazadas por `ID_3D` |
 | CI-013 | Automatización | Suite completa tras ampliar puntos geoidales y test multidistrito | PASS | Run #314 (`53208746795`): 125/125 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+
+| FOOTPRINT-001 | Datos | Descargar e inspeccionar el ZIP municipal de huellas 2D con ID_3D | BLOCKED | Workflow dedicado #2 (`53209249330`): HTTP 403 Access Denied desde GitHub Actions, también con User-Agent y Referer de navegador; ZIP no inspeccionado en esta ejecución |
+| COLL-001 | Colisión | Crear colliders horizontales a partir de huellas municipales | BLOCKED | La ficha oficial confirma polígonos 2D con `ID_3D`, pero el ZIP no se puede descargar desde el runner; no se ha implementado ni validado collider |
