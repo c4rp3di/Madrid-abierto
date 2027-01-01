@@ -15,7 +15,9 @@ test('creates the I3S layer with the local EGM96 geoid adapter and records tile 
   _geoidDataList:[{}],
  };
  let call;
- const Cesium={I3SDataProvider:{fromUrl:async(url,options)=>{call={url,options};return provider}}};
+ class TestEllipsoid { constructor(x,y,z){ this.maximumRadius=Math.max(x,y,z); } }
+ class TestGeographicProjection { constructor(ellipsoid){ this._ellipsoid=ellipsoid; this._semimajorAxis=ellipsoid.maximumRadius; } project(c){ return {x:c.longitude*this._semimajorAxis,y:c.latitude*this._semimajorAxis,z:c.height??0}; } }
+ const Cesium={Ellipsoid:TestEllipsoid,GeographicProjection:TestGeographicProjection,I3SDataProvider:{fromUrl:async(url,options)=>{call={url,options};return provider}}};
  const runtime=await createBuildingsRuntime({
   Cesium,viewer:{scene:{primitives:{add(value){added.push(value);return value},remove(){}}}},
   gridLoader:async()=>grid,
