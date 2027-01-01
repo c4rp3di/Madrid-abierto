@@ -13,6 +13,10 @@ if (grid.ncols !== 841 || grid.nrows !== 541) {
 if (grid.values.length !== 841 * 541) {
   throw new Error(`Recuento incorrecto: ${grid.values.length}`);
 }
+if (grid.westCenter !== -9.5 || grid.northCenter !== 43.9999964 ||
+    grid.cellSize !== 0.01666666 || grid.noDataValue !== -999) {
+  throw new Error('Georreferenciación o NODATA inesperados en la rejilla IGN');
+}
 
 let nodataCount = 0;
 let min = Infinity;
@@ -43,6 +47,8 @@ const samples = controls.map(control => {
   }
   return { name: control.name, value, expected: control.expected, absoluteDifference: difference };
 });
+
+if (nodataCount !== 0) throw new Error(`La rejilla oficial contiene ${nodataCount} celdas NODATA`);
 
 const report = {
   source: 'https://datos-geodesia.ign.es/geoide/ascii/EGM08_REDNAP.asc',
