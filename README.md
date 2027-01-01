@@ -19,7 +19,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable.
 - Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
 - Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB).
-- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en Chromium móvil emulado. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
+- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en cinco zonas (Centro, Fuencarral-El Pardo, Hortaleza, Villa de Vallecas y Latina) en Chromium móvil emulado. Las alturas se convierten por separado desde EGM96 (I3S) y EGM08-REDNAP (MDT); falta medir bases coincidentes. Colisiones físicas aún BLOCKED. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
 
 ## Historial Next
 
@@ -37,3 +37,11 @@ Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade prueb
 ## Criterio de estado
 
 La documentación distingue PASS, FAIL, BLOCKED y NOT RUN. No se presentan pruebas sintéticas o de escritorio como validación de jugabilidad en Android.
+
+
+## Validación geoespacial ampliada (2027-01-01)
+
+- I3S #9: cinco de cinco ubicaciones de Madrid con streaming visible; 158 solicitudes de geometría, 69 páginas de nodos, 0 teselas fallidas y 0 errores JS.
+- EGM96/EGM08-REDNAP: rejillas y asset EGM96 verificados; diferencia de ondulación muestreada en ocho puntos: −0,613 a −0,820 m. Son modelos verticales distintos; cada fuente se transforma con su propia ondulación a WGS84 elipsoidal. No equivale por sí solo a un error de colocación.
+- CI #314: 125/125 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- Colisión de edificios: BLOCKED. La prueba de raycast disponible en Cesium es privada y potencialmente costosa; se estudiará usar huellas 2D municipales enlazadas por `ID_3D` como fuente de colliders.
