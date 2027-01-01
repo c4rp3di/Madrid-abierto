@@ -27,7 +27,7 @@ for name,(lon,lat) in POINTS.items():
  try:
   status,ct,data,url=get(params)
   rec={"point":name,"http":status,"contentType":ct,"bytes":len(data),"magic":data[:16].hex(),"url":url}
-  if data[:4] in (b"II*\\x00",b"MM\\x00*"):
+  if data[:4].hex() in ("49492a00","4d4d002a"):
    try:
     import rasterio
     with tempfile.NamedTemporaryFile(suffix=".tif",delete=False) as f: f.write(data); path=f.name
