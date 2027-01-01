@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import shutil
+import struct
 import tempfile
 import zipfile
 from collections import defaultdict
@@ -191,6 +192,7 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
 
         tile_metadata = []
         compressed_bytes = 0
+        tile_offset = 0
         for key, features in sorted(tiles.items()):
             payload = {
                 "version": VERSION,
@@ -206,13 +208,16 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
                     compressed.write(raw)
             size = destination.stat().st_size
             compressed_bytes += size
-            tile_metadata.append({"tile": key, "featureCount": len(features), "bytes": size})
+            tile_metadata.append({"tile": key, "featureCount": len(features), "bytes": size, "offset": tile_offset, "length": size})
+            tile_offset += size
 
         manifest = {
             "version": VERSION,
             "source": "Ayuntamiento de Madrid — EDIFICACIONES_CONSTRUCCIONES_2D_P + ALTURAS_EDIFICIOS",
             "crs": "EPSG:25830",
             "tileSizeMetres": TILE_SIZE_METRES,
+            "packFormat": "MDCOLV2",
+            "packFile": "colliders-v2.pack",
             "fallbackMarginMeters": FALLBACK_MARGIN_METRES,
             "fallbackMethod": "max(0, topZ_01_EDIFICIO_P - terrain_MDT02_orthometricHeight - 4m); inferred vertical datum, conservative lower bound",
             "fallbackEvidence": {
@@ -246,7 +251,16 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             "compressedTileBytes": compressed_bytes,
             "tiles": tile_metadata,
         }
-        (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        manifest_bytes = json.dumps(manifest, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        pack_path = output / "colliders-v2.pack"
+        with pack_path.open("wb") as pack:
+            pack.write(b"MDCOLV2\\0")
+            pack.write(struct.pack("<I", len(manifest_bytes)))
+            pack.write(manifest_bytes)
+            for tile in tile_metadata:
+                pack.write((output / f"{tile['tile']}.json.gz").read_bytes())
+        manifest["packBytes"] = pack_path.stat().st_size
+        (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
         return manifest
     finally:
         shutil.rmtree(work, ignore_errors=True)
