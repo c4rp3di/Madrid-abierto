@@ -1,0 +1,24 @@
+name: Inspect Madrid MDT GeoTIFF WMS response
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-alt-downloads.py'
+      - '.github/workflows/inspect-madrid-wms-geotiff.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+      - name: Inspect advertised GeoTIFF export
+        run: python3 scripts/probe-madrid-alt-downloads.py
