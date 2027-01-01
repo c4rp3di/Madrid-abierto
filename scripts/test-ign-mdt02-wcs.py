@@ -6,53 +6,48 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-base = "https://servicios.idee.es/wcs-inspire/mdt"
-params = {
-    "service": "WCS",
-    "version": "2.0.1",
-    "request": "GetCoverage",
-    "coverageId": "Elevacion25830_2",
-    "subset": ["x(440000,440100)", "y(4474000,4474100)"],
-    "format": "image/tiff",
-}
-query = urllib.parse.urlencode(params, doseq=True)
-url = base + "?" + query
-request = urllib.request.Request(url, headers={"User-Agent": "Madrid-Abierto terrain validation/1.0"})
-with urllib.request.urlopen(request, timeout=90) as response:
-    payload = response.read()
-    status = response.status
-    content_type = response.headers.get("Content-Type")
-
-if not payload.startswith((b"II*\x00", b"MM\x00*")):
-    raise SystemExit(json.dumps({
-        "status": status, "contentType": content_type,
-        "bytes": len(payload), "preview": payload[:1200].decode("utf-8", "replace"),
-        "url": url,
-    }, ensure_ascii=False, indent=2))
-path = Path("/tmp/ign-mdt02-madrid.tif")
-path.write_bytes(payload)
-info = json.loads(subprocess.check_output(["gdalinfo", "-json", "-stats", str(path)], text=True))
-bands = info.get("bands", [])
-report = {
-    "status": status,
-    "contentType": content_type,
-    "bytes": len(payload),
-    "sha256": hashlib.sha256(payload).hexdigest(),
-    "driver": info.get("driverShortName"),
-    "size": info.get("size"),
-    "coordinateSystem": info.get("coordinateSystem", {}).get("wkt"),
-    "geoTransform": info.get("geoTransform"),
-    "metadata": info.get("metadata"),
-    "bands": [{
-        "type": b.get("type"),
-        "min": b.get("minimum"),
-        "max": b.get("maximum"),
-        "mean": b.get("mean"),
-        "stdDev": b.get("stdDev"),
-        "noDataValue": b.get("noDataValue"),
-        "unit": b.get("unit"),
-        "metadata": b.get("metadata"),
-    } for b in bands],
-    "url": url,
-}
-print(json.dumps(report, ensure_ascii=False, indent=2))
+BASE = "https://servicios.idee.es/wcs-inspire/mdt"
+CASES = [
+    {"id": "Elevacion25830_2", "format": "image/tiff", "label": "mdt02_native"},
+    {"id": "Elevacion25830_5", "format": "image/tiff", "label": "mdt05_native"},
+    {"id": "Elevacion25830_2", "format": "GEOTIFFINT16", "label": "mdt02_geotiffint16"},
+    {"id": "Elevacion25830_2", "format": "image/tiff", "label": "mdt02_scaled50", "scaleSize": ["x(50)", "y(50)"]},
+]
+results = []
+for case in CASES:
+    params = {
+        "service": "WCS", "version": "2.0.1", "request": "GetCoverage",
+        "coverageId": case["id"],
+        "subset": ["x(440000,440100)", "y(4474000,4474100)"],
+        "format": case["format"],
+    }
+    if case.get("scaleSize"):
+        params["scaleSize"] = case["scaleSize"]
+    url = BASE + "?" + urllib.parse.urlencode(params, doseq=True)
+    req = urllib.request.Request(url, headers={"User-Agent": "Madrid-Abierto terrain validation/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as response:
+            data = response.read()
+            item = {"label": case["label"], "status": response.status,
+                    "contentType": response.headers.get("Content-Type"), "bytes": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest(), "url": url}
+        if data.startswith((b"II*\x00", b"MM\x00*")):
+            path = Path("/tmp/" + case["label"] + ".tif")
+            path.write_bytes(data)
+            info = json.loads(subprocess.check_output(["gdalinfo", "-json", "-stats", str(path)], text=True))
+            item.update({
+                "driver": info.get("driverShortName"),
+                "size": info.get("size"),
+                "geoTransform": info.get("geoTransform"),
+                "bands": [{
+                    "type": b.get("type"), "min": b.get("minimum"),
+                    "max": b.get("maximum"), "mean": b.get("mean"),
+                    "noDataValue": b.get("noDataValue"),
+                } for b in info.get("bands", [])],
+            })
+        else:
+            item["preview"] = data[:1200].decode("utf-8", "replace")
+        results.append(item)
+    except Exception as exc:
+        results.append({"label": case["label"], "error": repr(exc), "url": url})
+print(json.dumps(results, ensure_ascii=False, indent=2))
