@@ -108,7 +108,7 @@ function featureContainsPoint(feature, x, y, radiusCm) {
  */
 export function createBuildingCollidersRuntime({
   fetchImpl = globalThis.fetch,
-  baseUrl = './data/buildings/colliders-v1/',
+  baseUrl = './data/buildings/colliders-v2/',
   manifestUrl = null,
   maxCachedTiles = 6,
   tileSizeMetres = DEFAULT_TILE_SIZE,
