@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import base64
+import gzip
 import hashlib
 import json
 import urllib.request
@@ -77,6 +79,12 @@ binary=encoded.tobytes(order="C")
 out=Path("data/geodesia/EGM96_15CM_LE.bin")
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_bytes(binary)
+compressed=gzip.compress(binary,compresslevel=9,mtime=0)
+encoded=base64.b64encode(compressed).decode("ascii")
+print("EGM96_GZIP_B64_BEGIN")
+for index in range(0,len(encoded),4096):
+ print(f"EGM96_B64_PART_{index//4096:04d}:{encoded[index:index+4096]}")
+print("EGM96_GZIP_B64_END")
 metadata={
  "name":"EGM96 15-minute geoid undulation grid",
  "source":"https://cdn.proj.org/us_nga_egm96_15.tif",
@@ -84,6 +92,9 @@ metadata={
  "license":"Public domain (NGA EGM96)",
  "sha256":hashlib.sha256(binary).hexdigest(),
  "bytes":len(binary),
+ "gzipBytes":len(compressed),
+ "gzipBase64Chars":len(encoded),
+ "gzipSha256":hashlib.sha256(compressed).hexdigest(),
  "columns":dataset.RasterXSize,
  "rows":dataset.RasterYSize,
  "longitudeWestCellCenter":-180.0,
