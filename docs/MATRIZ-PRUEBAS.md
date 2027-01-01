@@ -123,3 +123,5 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | LEGACY-002 | Archivo | Extraer Legacy Game sin `__pycache__` ni `.pyc` y retirar ZIP | PASS | 11 archivos extraídos en `legacy/Game/`; ZIP retirado; árbol remoto sin bytecode/caché |
 | LEGACY-003 | Sintaxis | Revisar scripts y datos de Legacy Game | PASS (estática) | 6 JS pasan `node --check`; conversor Python compila; JSON parsea 1.745 + 2.247 registros. No prueba funcional de Legacy |
 | CI-010 | Automatización | CI v0.9 y consolidación del repositorio | PASS | Run #85 (`53186641885`): 70/70 Node PASS, InputRouter BROWSER PASS, INDEX v0.9 BROWSER PASS y job de consolidación PASS |
+
+| CI-011 | Automatización | CI limpia después de consolidar index.html y extraer Legacy | PASS | Run #88 (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: 70/70 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |

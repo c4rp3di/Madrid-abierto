@@ -26,3 +26,8 @@ Se preservan los hitos Next v0.4–v0.8 mediante tags Git. El paquete `legacy/Ga
 Consolidación de repositorio: la CI crea tags históricos v0.4–v0.8, preservando los snapshots de código. En los tags v0.6–v0.8 se omite únicamente el archivo de workflow de CI para respetar el límite de permisos de GitHub Actions; el resto del árbol de cada hito se conserva. Después se extrae `legacy/Game.zip` sin bytecode/caché y se retiran las páginas Next versionadas de la raíz.
 
 La consolidación usa un índice Git temporal nuevo para construir snapshots históricos; se comprueba la extracción antes de retirar el ZIP original.
+
+
+## CI final de la rama consolidada
+
+GitHub Actions run #88 (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: **70/70 pruebas Node PASS**, **InputRouter BROWSER PASS** e **INDEX v0.9 BROWSER PASS**. El workflow queda limpio, sin pasos temporales de extracción ni job de mantenimiento. Los datos geográficos del smoke test siguen simulados.

@@ -220,3 +220,8 @@ GitHub Actions run #85 (`53186641885`) completó:
 - **INDEX v0.9 BROWSER PASS** en Chromium headless.
 - Job `consolidate-repository` **PASS**: tags v0.4–v0.9 creados, ZIP expandido sin caché y cinco HTML Next históricos retirados de la raíz.
 - Árbol de `main` verificado: `index.html` es el único HTML Next en raíz; `legacy/Game.zip` no existe; no hay `__pycache__` ni `.pyc` en `legacy/Game/`.
+
+
+## CI estable tras la consolidación (2027-01-01)
+
+Tras retirar los pasos temporales de extracción del ZIP y el job de consolidación, el workflow de CI quedó reducido a la suite de pruebas del proyecto. **Run #88** (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: **70/70 Node PASS**, **InputRouter BROWSER PASS** e **INDEX v0.9 BROWSER PASS**. El smoke test sigue usando endpoints ArcGIS/OSM simulados.
