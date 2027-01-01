@@ -43,7 +43,11 @@ def sample(lon,lat):
  x1=min(x0+1,array.shape[1]-1); y1=min(y0+1,array.shape[0]-1)
  return float(array[y0,x0]*(1-tx)*(1-ty)+array[y0,x1]*tx*(1-ty)+array[y1,x0]*(1-tx)*ty+array[y1,x1]*tx*ty)
 points={
- "Puerta del Sol":(-3.703790,40.416775),
+ "Centro":(-3.70345,40.41695),
+ "Fuencarral-El Pardo":(-3.768,40.505),
+ "Hortaleza":(-3.635,40.468),
+ "Villa de Vallecas":(-3.615,40.375),
+ "Latina":(-3.755,40.395),
  "IFEMA":(-3.616667,40.463000),
  "REDNAP 847017":(-3.534,40.559),
  "Moratalaz":(-3.644,40.407),
