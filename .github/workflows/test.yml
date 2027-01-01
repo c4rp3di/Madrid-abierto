@@ -24,3 +24,5 @@ jobs:
         run: npm test
       - name: Run browser interaction smoke test
         run: node tests/browser/input-router.browser.mjs
+      - name: Run Next v0.8 browser integration smoke test
+        run: node tests/browser/next-v08.browser.mjs
