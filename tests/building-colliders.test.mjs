@@ -62,7 +62,7 @@ test('respects polygon holes and the avatar collision radius', async () => {
 test('keeps disjoint polygon parts and ignores buildings shorter than the avatar', async () => {
   const parts = [square(1000, 1000, 1200, 1200), square(1800, 1800, 2200, 2200)];
   const fixture = fixtureFetch([
-    [8, 500, [1000, 1000, 2200, 2200], parts],
+    [8, 500, 65000, [1000, 1000, 2200, 2200], parts],
     [9, 100, [3000, 3000, 4000, 4000], [square(3000, 3000, 4000, 4000)]],
   ]);
   const runtime = createBuildingCollidersRuntime({ fetchImpl: fixture.fetchImpl, projection, baseUrl: '/colliders/' });
