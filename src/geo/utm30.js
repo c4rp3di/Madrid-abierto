@@ -16,7 +16,7 @@ export function geographicToUtm30(longitudeDegrees, latitudeDegrees) {
   const lon = finite(longitudeDegrees, 'Longitud') * Math.PI / 180;
   const lat = finite(latitudeDegrees, 'Latitud') * Math.PI / 180;
   if (latitudeDegrees < 0 || latitudeDegrees > 84) throw new RangeError('Latitud fuera de UTM hemisferio norte');
-  if (longitudeDegrees < -6 || longitudeDegrees < -6 || longitudeDegrees >= 0) {
+  if (longitudeDegrees < -6 || longitudeDegrees >= 0) {
     throw new RangeError('La longitud está fuera de la zona UTM 30N');
   }
 
