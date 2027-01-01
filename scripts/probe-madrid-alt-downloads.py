@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import subprocess
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -75,10 +76,10 @@ for layer in root.findall(".//w:Layer/w:Layer", ns):
         layers.append({"name": name, "title": title})
 results.append({"name": "wms_advertised_formats", "formats": formats, "layers": layers[:50]})
 
-candidate = next((x["name"] for x in layers if x["name"] and ("MDT" in x["name"].upper() or "TERRENO" in (x["title"] or "").upper())), None)
+candidate = next((x["name"] for x in layers if x["name"] and ("MDT" in x["name"].upper() or "TERRENO" in (x["title"] or "").upper())), "MDT_ACTUALIZADO")
 if candidate:
     base = "https://servpub.madrid.es/georaster/ELEVACIONES/MDT_ACTUALIZADO/ows"
-    for fmt in ["image/tiff", "image/geotiff", "application/geotiff", "image/png"]:
+    for fmt in ["image/geotiff", "image/geotiff8", "image/png"]:
         params = urllib.parse.urlencode({
             "service": "WMS", "version": "1.3.0", "request": "GetMap",
             "layers": candidate, "styles": "", "crs": "EPSG:25830",
@@ -88,15 +89,37 @@ if candidate:
         try:
             req = urllib.request.Request(base + "?" + params, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as response:
-                data = response.read(2048)
-                results.append({
+                data = response.read()
+                result = {
                     "name": "getmap_" + fmt,
                     "status": response.status,
                     "content_type": response.headers.get("Content-Type"),
-                    "bytes_first_chunk": len(data),
+                    "bytes_received": len(data),
                     "signature_hex": data[:32].hex(),
                     "preview": data[:120].decode("utf-8", "replace") if data[:2] != b"II" and data[:2] != b"MM" else None,
-                })
+                }
+                if data[:2] in (b"II", b"MM"):
+                    out = "/tmp/mdt_" + fmt.split("/")[-1] + (".tif" if "geotiff" in fmt else ".bin")
+                    with open(out, "wb") as file:
+                        file.write(data)
+                    try:
+                        info = json.loads(subprocess.check_output(["gdalinfo", "-json", out], text=True))
+                        result["gdal"] = {
+                            "driver": info.get("driverShortName"),
+                            "size": info.get("size"),
+                            "coordinateSystem": info.get("coordinateSystem", {}).get("wkt"),
+                            "geoTransform": info.get("geoTransform"),
+                            "bands": [{
+                                "type": band.get("type"),
+                                "colorInterpretation": band.get("colorInterpretation"),
+                                "min": band.get("minimum"),
+                                "max": band.get("maximum"),
+                                "noDataValue": band.get("noDataValue"),
+                            } for band in info.get("bands", [])],
+                        }
+                    except Exception as error:
+                        result["gdal_error"] = repr(error)
+                results.append(result)
         except Exception as exc:
             results.append({"name": "getmap_" + fmt, "error": repr(exc)})
 
