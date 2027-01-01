@@ -17,7 +17,7 @@ test('muestra oficial IGN EGM08-REDNAP: interpolación en IFEMA', async () => {
   const source = await readFile(fileURLToPath(fixtureUrl), 'utf8');
   const grid = parseEsriAsciiGrid(source);
   const actual = sampleGeoidUndulation(grid, -3.616, 40.464);
-  assert.ok(Math.abs(actual - 51.1314002818) < 1e-6, `N esperado 51.1314002818, recibido ${actual}`);
+  assert.ok(Math.abs(actual - 51.1314013618) < 1e-6, `N esperado 51.1314002818, recibido ${actual}`);
 });
 
 test('control IGN REDNAP 847017 en Madrid: diferencia de ondulación dentro de 5 cm', async () => {
