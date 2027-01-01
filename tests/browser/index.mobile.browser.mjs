@@ -95,14 +95,32 @@ try{
   const cameraAfter=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
   assert.notEqual(cameraAfter.yaw,cameraBefore.yaw,'el gesto táctil debe girar la cámara');
 
-  const right=layout.buttons.find(b=>b.label==='Desplazarse lateralmente a la derecha');
-  assert.ok(right,'el control táctil derecho debe estar disponible');
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.rect.x+right.rect.width/2,y:right.rect.y+right.rect.height/2,id:3,radiusX:2,radiusY:2,force:1}]});
-  const rightActive=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().right);
+  for(const [label,key] of [['Avanzar','forward'],['Retroceder','back'],['Desplazarse lateralmente a la izquierda','left'],['Desplazarse lateralmente a la derecha','right']]){
+    const button=layout.buttons.find(b=>b.label===label);
+    assert.ok(button,'debe estar disponible el control '+label);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:button.rect.x+button.rect.width/2,y:button.rect.y+button.rect.height/2,id:3,radiusX:2,radiusY:2,force:1}]});
+    const active=await page.evaluate(key=>window.MadridAbiertoNext.getInputState()[key],key);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const released=await page.evaluate(key=>window.MadridAbiertoNext.getInputState()[key],key);
+    assert.equal(active,true,'el control '+label+' debe activar su entrada');
+    assert.equal(released,false,'el control '+label+' debe liberar su entrada al levantar el dedo');
+  }
+  const runButton=page.locator('#run');
+  const runBox=await runButton.boundingBox();
+  assert.ok(runBox,'el botón CORRER debe estar visible');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:runBox.x+runBox.width/2,y:runBox.y+runBox.height/2,id:4,radiusX:2,radiusY:2,force:1}]});
+  const running=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().run);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  const rightReleased=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().right);
-  assert.equal(rightActive,true,'el botón táctil debe activar movimiento mientras se mantiene pulsado');
-  assert.equal(rightReleased,false,'al levantar el dedo se debe liberar el movimiento');
+  const runReleased=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().run);
+  assert.equal(running,true,'CORRER debe activarse al mantener pulsado');
+  assert.equal(runReleased,false,'CORRER debe liberarse al levantar el dedo');
+  const jump=page.locator('#jump');
+  const jumpBox=await jump.boundingBox();
+  assert.ok(jumpBox,'el botón SALTAR debe estar visible');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jumpBox.x+jumpBox.width/2,y:jumpBox.y+jumpBox.height/2,id:5,radiusX:2,radiusY:2,force:1}]});
+  const jumping=await page.evaluate(()=>window.MadridAbiertoNext.getJumpActive());
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(jumping,true,'SALTAR debe activar el salto al tocarlo');
   assert.deepEqual(errors,[],'no debe haber excepciones JavaScript en móvil');
 
   console.log('MOBILE CHROMIUM PASS: viewport 412×915, joystick táctil, drag-look táctil, botones direccionales, terreno local y sin overflow.');
