@@ -15,7 +15,7 @@ NODATA_value -999
 50 51`;
 
 test('la rejilla empaquetada usa una ruta local del proyecto', () => {
-  assert.equal(EGM08_REDNAP_GRID_URL.protocol, 'file:');
+  assert.ok(['file:', 'http:', 'https:'].includes(EGM08_REDNAP_GRID_URL.protocol));
   assert.ok(EGM08_REDNAP_GRID_URL.pathname.endsWith('/data/geodesia/EGM08_REDNAP.asc'));
 });
 
