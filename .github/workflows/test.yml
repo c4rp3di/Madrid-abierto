@@ -1,5 +1,8 @@
 name: Madrid Abierto tests
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main]
@@ -47,6 +50,12 @@ jobs:
               print(f'Clean extraction: {sum(1 for p in out.rglob("*") if p.is_file())} files')
           shutil.make_archive('/tmp/legacy-game-clean', 'zip', out)
           PY
+      - name: Upload original Legacy archive for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-game-original
+          path: legacy/Game.zip
+          if-no-files-found: ignore
       - name: Upload cleaned Legacy archive for review
         uses: actions/upload-artifact@v4
         with:
@@ -67,3 +76,75 @@ jobs:
         run: node tests/browser/input-router.browser.mjs
       - name: Run index.html v0.9 browser integration smoke test
         run: node tests/browser/next-v08.browser.mjs
+
+  consolidate-repository:
+    needs: node-tests
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'repo: consolidar versiones y expandir legacy Game')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Create historical Git tags and expand Legacy archive
+        env:
+          GH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag_commit() {
+            name="$1"; sha="$2"; description="$3"
+            if ! git rev-parse "refs/tags/$name" >/dev/null 2>&1; then
+              git tag -a "$name" "$sha" -m "$description"
+            fi
+          }
+          tag_commit v0.4 997ae1e86d30d62ff671ad51f6818055d010f4de "Madrid Abierto Next v0.4"
+          tag_commit v0.5 4c83a967ff36e17f4ab98d1d5fbd2594be6b0bdc "Madrid Abierto Next v0.5"
+          tag_commit v0.6 24690b113ae88a40a939bd379ee0b79c7e81ec0a "Madrid Abierto Next v0.6"
+          tag_commit v0.7 b5fcbfc84dbb47c0d35c79be18e0c5ca496d06fb "Madrid Abierto Next v0.7"
+          tag_commit v0.8 0697b85bd34b25593f3e99fece50e77d8ffdb98f "Madrid Abierto Next v0.8"
+          tag_commit v0.9 "$GH_SHA" "Madrid Abierto Next v0.9"
+          git push origin refs/tags/v0.4 refs/tags/v0.5 refs/tags/v0.6 refs/tags/v0.7 refs/tags/v0.8 refs/tags/v0.9
+          python3 - <<'PY'
+          import pathlib, zipfile, shutil
+          source = pathlib.Path('legacy/Game.zip')
+          if not source.is_file():
+              raise SystemExit('legacy/Game.zip no existe; no se elimina ni se continúa')
+          destination = pathlib.Path('legacy/Game')
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(source) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f'ZIP CRC failure: {bad}')
+              for info in archive.infolist():
+                  parts = pathlib.PurePosixPath(info.filename).parts
+                  if '__pycache__' in parts or info.filename.endswith('.pyc'):
+                      continue
+                  if parts and parts[0] == 'Game':
+                      parts = parts[1:]
+                  if not parts:
+                      continue
+                  target = (destination.joinpath(*parts)).resolve()
+                  if destination.resolve() not in target.parents and target != destination.resolve():
+                      raise SystemExit(f'Unsafe archive path: {info.filename}')
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(info) as src, target.open('wb') as dst:
+                          shutil.copyfileobj(src, dst)
+          if not any(p.is_file() for p in destination.rglob('*')):
+              raise SystemExit('La extracción no produjo archivos')
+          for cache in destination.rglob('__pycache__'):
+              shutil.rmtree(cache)
+          for cache in destination.rglob('*.pyc'):
+              cache.unlink()
+          print('Legacy Game extraído sin __pycache__ ni .pyc')
+          PY
+          git rm -f legacy/Game.zip Madrid-Abierto-Next-v0.4.html Madrid-Abierto-Next-v0.5.html Madrid-Abierto-Next-v0.6.html Madrid-Abierto-Next-v0.7.html Madrid-Abierto-Next-v0.8.html
+          git add legacy/Game
+          git commit -m "chore: consolidate Next HTML versions and expand Legacy Game"
+          git push origin HEAD:main
