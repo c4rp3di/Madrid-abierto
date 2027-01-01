@@ -309,3 +309,13 @@ Además, el recurso de cuadrícula de distribución enlazado desde el registro I
 - Terreno/colisiones: BLOCKED.
 
 Siguiente acción: conseguir enlace operativo o fichero de Cartografía y pedir confirmación expresa del datum vertical. No se altera el adaptador geoidal ni el motor.
+
+
+
+## Iteración geodésica 09 — cargador local EGM08 y CI principal (2027-01-01)
+
+Se añadió `src/geo/egm08-rednap-loader.js` para cargar la rejilla ya versionada desde `data/geodesia/EGM08_REDNAP.asc`, misma ruta de origen, memoizar carga concurrente y permitir reintento tras error. Cuatro tests cubren ruta, memoización, reintento y dimensiones.
+
+GitHub Actions run #133 (`53191346335`), commit `d05ee59b5dfd931a888ebac28c17f0c6ba543499`: **84/84 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba de navegador sigue usando tilesets simulados y no valida terreno municipal real ni Android.
+
+El cargador no está conectado al proveedor de terreno: se mantiene bloqueado por la referencia vertical no declarada del MDT y por el HTTP 403 del ZIP COG. La rejilla geoidal completa sí está PASS y disponible en el repo.
