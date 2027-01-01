@@ -74,20 +74,21 @@ try {
   const x0 = 44031028, y0 = 447426380, x1 = 44033028, y1 = 447428380;
   const ring = [x0, y0, x1 - x0, 0, 0, y1 - y0, x0 - x1, 0, 0, y0 - y1];
   const tilePayload = {
-    version: 1,
+    version: 2,
     crs: 'EPSG:25830',
     tileSizeMetres: 1000,
     tile: '440_4474',
-    features: [[777001, 2000, [x0, y0, x1, y1], [ring]]],
+    features: [[777001, 2000, 65000, [x0, y0, x1, y1], [ring]]],
   };
   const tileGzip = gzipSync(Buffer.from(JSON.stringify(tilePayload)));
   await page.route('**/data/buildings/colliders-v1/manifest.json', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify({
-      version: 1,
+      version: 2,
       crs: 'EPSG:25830',
       tileSizeMetres: 1000,
+      fallbackMarginMeters: 4,
       counts: { matchedBuildingIds: 1, missingHeightFootprints: 0 },
       tiles: [{ tile: '440_4474', featureCount: 1, bytes: tileGzip.length }],
     }),
