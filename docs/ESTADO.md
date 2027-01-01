@@ -348,3 +348,17 @@ Se dejó de depender exclusivamente del COG municipal bloqueado por HTTP 403 y s
 - 21 ZIP Multipatch, edificios offline, colisiones y vehículos: NOT RUN.
 - COG municipal 1 m: BLOCKED (HTTP 403); no se ha supuesto su datum.
 - Android/Xiaomi y rendimiento en dispositivo: NOT RUN.
+
+
+## Iteración geodésica 15 — alternativas WMS municipales y WCS deshabilitado (2027-01-01)
+
+Se comprobaron los servicios municipales MDT_2025 y MDT_ACTUALIZADO:
+- WMS GetCapabilities y GetFeatureInfo: PASS; se obtuvieron cotas en cuatro señales REDNAP.
+- WCS GetCapabilities: BLOCKED por respuesta `ServiceUnavailable / Service Raster is disabled` en ambos servicios.
+- GetMap `image/geotiff`: HTTP 200 y EPSG:25830, pero GDAL identifica una banda Byte Palette; es imagen coloreada, no alturas numéricas.
+- GetMap `image/tiff`: ServiceException.
+- ZIP municipales 2025, 2026, malla 2023 y líneas de ruptura: HTTP 403.
+
+En cuatro controles construidos, MDT_2025 presentó media residual +0.1292 m, MAE 0.2428 m y RMSE 0.2642 m frente a H REDNAP. MDT_ACTUALIZADO: media +0.1808 m, MAE 0.2931 m, RMSE 0.3226 m. La muestra no es homogénea ni valida datum vertical; los servicios WMS no publican VCS explícito.
+
+No se cambia la fuente de terreno del juego: el WMS municipal no proporciona un raster de elevación numérico descargable. Se mantiene IGN PNOA MDT02 WCS para la malla, con etiqueta vertical REDNAP inferida y cautela documentada.
