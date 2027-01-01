@@ -123,7 +123,7 @@ export function createBuildingCollidersRuntime({
   let manifest = null;
   let disposed = false;
   const cache = new Map();
-  const tileIndex = new Set();
+  const tileIndex = new Map();
 
   async function loadManifest() {
     if (disposed) throw new Error('Runtime de colisiones cerrado');
@@ -139,7 +139,7 @@ export function createBuildingCollidersRuntime({
         for (const tile of value.tiles) {
           if (!tile || typeof tile.tile !== 'string' || !Number.isInteger(tile.featureCount) ||
               tile.featureCount < 0) throw new TypeError('Índice de teselas inválido');
-          tileIndex.add(tile.tile);
+          tileIndex.set(tile.tile, tile.featureCount);
         }
         manifest = value;
         return value;
@@ -170,7 +170,7 @@ export function createBuildingCollidersRuntime({
       touch(key, existing);
       return existing.promise;
     }
-    if (!tileIndex.has(key)) {
+    if (!tileIndex.has(key) || tileIndex.get(key) === 0) {
       const empty = { loading: false, promise: Promise.resolve([]), data: [] };
       touch(key, empty);
       return [];
