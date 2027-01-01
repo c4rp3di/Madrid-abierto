@@ -48,3 +48,6 @@ La documentación distingue PASS, FAIL, BLOCKED y NOT RUN. No se presentan prueb
 
 
 La integración WCS/MDT02 se ha validado con una tesela real y malla ECEF en CesiumJS 1.148.1 (workflows #7 de terreno). La cota REDNAP sigue siendo una inferencia porque el WCS no declara VCS. La vía de huellas 2D con `ID_3D` está identificada, pero las descargas ZIP y consultas FeatureServer/MapServer devuelven HTTP 403 desde GitHub Actions; colliders siguen BLOCKED.
+
+
+**Integración simultánea validada:** workflow #1 `53210144390` carga en la misma escena la capa I3S oficial y el WCS MDT02 real. Se observan 44 teselas I3S cargadas, 898 eventos visibles, 141 solicitudes de geometría (48.709.252 bytes), 70 páginas de nodos, 0 teselas fallidas, 0 respuestas I3S no satisfactorias, 0 errores JS, WebGL 2 y 102 frames. El WCS responde HTTP 200; el jugador recibe cota elipsoidal aproximada de 700,1 m. Cinco zonas mantienen streaming visible. Esto aún no mide la cota de base de ningún edificio.
