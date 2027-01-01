@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root=resolve(process.cwd());
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    const file=resolve(root,'.'+pathname);
+    if(file!==root && !file.startsWith(root+sep)){res.writeHead(403);res.end();return}
+    const body=await readFile(file);
+    res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream','cache-control':'no-store'});
+    res.end(body);
+  }catch{res.writeHead(404);res.end('Not found')}
+});
+await new Promise(resolveListen=>server.listen(0,'127.0.0.1',resolveListen));
+const address=server.address();
+const browser=await chromium.launch({headless:true});
+try{
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  const tileset={
+    asset:{version:'1.0'},
+    geometricError:1000,
+    root:{
+      boundingVolume:{region:[-3.80,40.30,-3.60,40.50,0,1200]},
+      geometricError:1000,
+      refine:'REPLACE',
+      children:[]
+    }
+  };
+  const blankPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL+nwAAAABJRU5ErkJggg==','base64');
+  await page.route('https://tiles-eu1.arcgis.com/**',route=>route.fulfill({
+    status:200,contentType:'application/json',body:JSON.stringify(tileset)
+  }));
+  await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({
+    status:200,contentType:'image/png',body:blankPng
+  }));
+  await page.goto('http://127.0.0.1:'+address.port+'/Madrid-Abierto-Next-v0.8.html',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.8',{timeout:90000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,{timeout:90000});
+  assert.equal(await page.locator('#state').textContent().then(x=>x.includes('Personaje listo')),true,'el personaje debe inicializarse');
+  assert.equal(await page.locator('#pad button[data-move]').count(),4,'debe mostrar cuatro controles direccionales');
+
+  const before=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  await page.keyboard.down('w');
+  await page.waitForTimeout(350);
+  await page.keyboard.up('w');
+  const after=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  assert.ok(after.lat>before.lat,'W debe desplazar al personaje hacia el norte');
+
+  const right=page.locator('#pad button[data-move="right"]');
+  const rect=await right.boundingBox();
+  assert.ok(rect,'el botón derecho debe estar visible');
+  await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
+  await page.mouse.down();
+  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,true,'el botón derecho debe activar el giro');
+  await page.mouse.up();
+  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,false,'soltar el botón debe liberar el giro');
+
+  const canvas=page.locator('#cesiumContainer canvas').first();
+  const box=await canvas.boundingBox();
+  assert.ok(box,'Cesium debe crear un canvas WebGL');
+  const cameraBefore=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+45,box.y+box.height/2+8,{steps:4});
+  await page.mouse.up();
+  const cameraAfter=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
+  assert.notEqual(cameraAfter.yaw,cameraBefore.yaw,'arrastrar el canvas debe rotar la cámara');
+
+  assert.deepEqual(pageErrors,[],'no debe haber excepciones JavaScript no controladas');
+  process.stdout.write('NEXT v0.8 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, movimiento W, botón táctil, drag-look y consola sin excepciones.\n');
+}finally{
+  await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+}
