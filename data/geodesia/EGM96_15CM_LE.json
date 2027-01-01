@@ -1,0 +1,17 @@
+{
+  "name": "EGM96 15-minute geoid undulation grid",
+  "source": "https://cdn.proj.org/us_nga_egm96_15.tif",
+  "sourceProvenance": "NGA EGM96 grid distributed by OSGeo PROJ-data",
+  "license": "Public domain (NGA EGM96)",
+  "binarySha256": "3414f586fa1797039a85329b2832dc06585c7993b495690be0dc6a9b0672beeb",
+  "binaryBytes": 2076480,
+  "compressedBase64File": "EGM96_15CM_LE.bin.gz.b64",
+  "compressedBase64Chars": 2272216,
+  "columns": 1440,
+  "rows": 721,
+  "westCellCenterLongitude": -180,
+  "northCellCenterLatitude": 90,
+  "cellSizeDegrees": 0.25,
+  "encoding": "signed Int16 centimetres, little-endian, row 0 north, rows north-to-south; gzip then Base64",
+  "formula": "h_ellipsoidal = H_EGM96 + N_EGM96"
+}
