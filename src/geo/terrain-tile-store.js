@@ -23,20 +23,27 @@ async function createOpfsStore(storage) {
   const root = await storage.getDirectory();
   const appDirectory = await root.getDirectoryHandle(DEFAULT_DIRECTORY, { create: true });
   const directory = await appDirectory.getDirectoryHandle(TERRAIN_DIRECTORY, { create: true });
+  const writes = new Map();
 
   return Object.freeze({
     backend: 'OPFS',
     async put(id, bytes) {
       validateId(id);
-      const file = await directory.getFileHandle(id + '.bin', { create: true });
-      const writable = await file.createWritable({ keepExistingData: false });
-      try {
-        await writable.write(copyBytes(bytes));
-        await writable.close();
-      } catch (error) {
-        try { await writable.abort(); } catch {}
-        throw error;
-      }
+      if (writes.has(id)) return writes.get(id);
+      const promise = (async () => {
+        const file = await directory.getFileHandle(id + '.bin', { create: true });
+        const writable = await file.createWritable({ keepExistingData: false });
+        try {
+          await writable.write(copyBytes(bytes));
+          await writable.close();
+        } catch (error) {
+          try { await writable.abort(); } catch {}
+          throw error;
+        }
+      })();
+      writes.set(id, promise);
+      try { await promise; }
+      finally { writes.delete(id); }
     },
     async get(id) {
       validateId(id);
@@ -90,14 +97,21 @@ async function createIndexedDbStore(indexedDBRef) {
     if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
   };
   const db = await requestResult(request);
+  const writes = new Map();
 
   return Object.freeze({
     backend: 'IndexedDB',
     async put(id, bytes) {
       validateId(id);
-      const transaction = db.transaction(STORE_NAME, 'readwrite');
-      transaction.objectStore(STORE_NAME).put({ id, bytes: copyBytes(bytes).buffer });
-      await transactionDone(transaction);
+      if (writes.has(id)) return writes.get(id);
+      const promise = (async () => {
+        const transaction = db.transaction(STORE_NAME, 'readwrite');
+        transaction.objectStore(STORE_NAME).put({ id, bytes: copyBytes(bytes).buffer });
+        await transactionDone(transaction);
+      })();
+      writes.set(id, promise);
+      try { await promise; }
+      finally { writes.delete(id); }
     },
     async get(id) {
       validateId(id);
