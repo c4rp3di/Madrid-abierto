@@ -15,6 +15,8 @@ on:
       - 'src/game/player-controller.js'
       - 'src/game/terrain-runtime.js'
       - 'data/geodesia/EGM08_REDNAP.asc'
+      - 'data/buildings/colliders-v2.pack'
+      - 'tests/browser/building-colliders-real-pack.browser.mjs'
 
 permissions:
   contents: read
@@ -40,3 +42,5 @@ jobs:
         run: python tests/fixtures/create-collider-browser-pack.py /tmp/colliders-v2.pack
       - name: Verify the player is blocked by a loaded building footprint
         run: node tests/browser/building-colliders.browser.mjs /tmp/colliders-v2.pack
+      - name: Exercise real municipal pack in Chromium
+        run: node tests/browser/building-colliders-real-pack.browser.mjs data/buildings/colliders-v2.pack
