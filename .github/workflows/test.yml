@@ -12,6 +12,47 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+      - name: Inspect legacy Game archive and prepare clean extraction artifact
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile, shutil
+          source = pathlib.Path('legacy/Game.zip')
+          if not source.exists():
+              print('legacy/Game.zip absent; nothing to inspect')
+              raise SystemExit(0)
+          with zipfile.ZipFile(source) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f'ZIP CRC failure: {bad}')
+              names = archive.namelist()
+              print(f'ZIP PASS: {len(names)} entries, {source.stat().st_size} bytes')
+              for name in names:
+                  print(name)
+              out = pathlib.Path('/tmp/game-clean')
+              shutil.rmtree(out, ignore_errors=True)
+              out.mkdir(parents=True)
+              for info in archive.infolist():
+                  parts = pathlib.PurePosixPath(info.filename).parts
+                  if '__pycache__' in parts or info.filename.endswith('.pyc'):
+                      continue
+                  target = (out / info.filename).resolve()
+                  if out.resolve() not in target.parents and target != out.resolve():
+                      raise SystemExit(f'Unsafe archive path: {info.filename}')
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(info) as src, target.open('wb') as dst:
+                          shutil.copyfileobj(src, dst)
+              print(f'Clean extraction: {sum(1 for p in out.rglob("*") if p.is_file())} files')
+          shutil.make_archive('/tmp/legacy-game-clean', 'zip', out)
+          PY
+      - name: Upload cleaned Legacy archive for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-game-clean
+          path: /tmp/legacy-game-clean.zip
+          if-no-files-found: ignore
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -24,5 +65,5 @@ jobs:
         run: npm test
       - name: Run browser interaction smoke test
         run: node tests/browser/input-router.browser.mjs
-      - name: Run Next v0.8 browser integration smoke test
+      - name: Run index.html v0.9 browser integration smoke test
         run: node tests/browser/next-v08.browser.mjs
