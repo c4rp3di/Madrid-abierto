@@ -3,6 +3,7 @@ import { geographicToUtm30 } from '../geo/utm30.js';
 const DEFAULT_TILE_SIZE = 1000;
 const DEFAULT_AVATAR_HEIGHT = 1.65;
 const DEFAULT_COLLISION_RADIUS = 0.34;
+const DEFAULT_FALLBACK_MARGIN_METERS = 4.0;
 
 function assertFinite(value, label) {
   if (!Number.isFinite(value)) throw new TypeError(label + ' debe ser finito');
@@ -28,16 +29,16 @@ function decodeRing(encoded) {
 }
 
 function decodeTile(payload, expectedKey) {
-  if (!payload || payload.version !== 1 || payload.crs !== 'EPSG:25830' ||
+  if (!payload || payload.version !== 2 || payload.crs !== 'EPSG:25830' ||
       payload.tile !== expectedKey || !Array.isArray(payload.features)) {
     throw new TypeError('Tesela de colisión incompatible: ' + expectedKey);
   }
   return payload.features.map((feature) => {
-    if (!Array.isArray(feature) || feature.length !== 4 ||
+    if (!Array.isArray(feature) || feature.length !== 5 ||
         !Number.isSafeInteger(feature[0]) || !Number.isSafeInteger(feature[1]) ||
-        !Array.isArray(feature[2]) || feature[2].length !== 4 ||
-        !feature[2].every(Number.isSafeInteger) || !Array.isArray(feature[3]) ||
-        feature[3].length === 0) {
+        !Number.isSafeInteger(feature[2]) || !Array.isArray(feature[3]) ||
+        feature[3].length !== 4 || !feature[3].every(Number.isSafeInteger) ||
+        !Array.isArray(feature[4]) || feature[4].length === 0) {
       throw new TypeError('Registro de colisión inválido');
     }
     const rings = feature[3].map(decodeRing);
@@ -132,8 +133,9 @@ export function createBuildingCollidersRuntime({
         const response = await fetchImpl(manifestPath);
         if (!response?.ok) throw new Error('No se pudo cargar el manifiesto de colisiones');
         const value = await response.json();
-        if (value?.version !== 1 || value.crs !== 'EPSG:25830' ||
-            value.tileSizeMetres !== tileSizeMetres || !Array.isArray(value.tiles)) {
+        if (value?.version !== 2 || value.crs !== 'EPSG:25830' ||
+            value.tileSizeMetres !== tileSizeMetres || !Number.isFinite(value.fallbackMarginMeters) ||
+            value.fallbackMarginMeters < 0 || !Array.isArray(value.tiles)) {
           throw new TypeError('Manifiesto de colisiones incompatible');
         }
         for (const tile of value.tiles) {
@@ -208,13 +210,18 @@ export function createBuildingCollidersRuntime({
   function testPoint(longitudeDegrees, latitudeDegrees, {
     avatarHeightMeters = DEFAULT_AVATAR_HEIGHT,
     collisionRadiusMeters = DEFAULT_COLLISION_RADIUS,
+    terrainOrthometricHeight = null,
+    fallbackMarginMeters = null,
   } = {}) {
     if (disposed) return Object.freeze({ status: 'disposed' });
     assertFinite(longitudeDegrees, 'Longitud');
     assertFinite(latitudeDegrees, 'Latitud');
+    const fallbackMargin = fallbackMarginMeters ?? manifest?.fallbackMarginMeters ?? DEFAULT_FALLBACK_MARGIN_METERS;
     if (!Number.isFinite(avatarHeightMeters) || avatarHeightMeters < 0 ||
-        !Number.isFinite(collisionRadiusMeters) || collisionRadiusMeters < 0) {
-      throw new RangeError('Dimensiones del avatar inválidas');
+        !Number.isFinite(collisionRadiusMeters) || collisionRadiusMeters < 0 ||
+        !Number.isFinite(fallbackMargin) || fallbackMargin < 0 ||
+        (terrainOrthometricHeight !== null && !Number.isFinite(terrainOrthometricHeight))) {
+      throw new RangeError('Dimensiones del avatar o altura del terreno inválidas');
     }
     const { easting, northing } = projection(longitudeDegrees, latitudeDegrees);
     const key = tileKey(easting, northing);
@@ -226,13 +233,29 @@ export function createBuildingCollidersRuntime({
     const x = Math.round(easting * 100), y = Math.round(northing * 100);
     const radiusCm = Math.round(collisionRadiusMeters * 100);
     for (const feature of entry.data) {
-      if (feature.heightMeters <= avatarHeightMeters) continue;
-      if (featureContainsPoint(feature, x, y, radiusCm)) {
+      if (!featureContainsPoint(feature, x, y, radiusCm)) continue;
+      let effectiveHeightMeters = feature.heightMeters;
+      let heightSource = 'ALTURA_RELATIVE';
+      if (Number.isFinite(terrainOrthometricHeight)) {
+        const inferredLowerBound = feature.topZMeters - terrainOrthometricHeight - fallbackMargin;
+        if (inferredLowerBound > effectiveHeightMeters) {
+          effectiveHeightMeters = inferredLowerBound;
+          heightSource = 'TOPZ_TERRAIN_INFERRED';
+        }
+      } else if (effectiveHeightMeters <= 0) {
+        return Object.freeze({
+          status: 'needs-ground-height',
+          tileKey: key,
+          buildingId: feature.id3d,
+        });
+      }
+      if (effectiveHeightMeters > avatarHeightMeters) {
         return Object.freeze({
           status: 'blocked',
           tileKey: key,
           buildingId: feature.id3d,
-          buildingHeightMeters: feature.heightMeters,
+          buildingHeightMeters: effectiveHeightMeters,
+          heightSource,
         });
       }
     }
@@ -248,6 +271,8 @@ export function createBuildingCollidersRuntime({
       cachedTileKeys: [...cache.keys()],
       matchedBuildingIds: manifest?.counts?.matchedBuildingIds ?? null,
       missingHeightFootprints: manifest?.counts?.missingHeightFootprints ?? null,
+      fallbackHeightFootprints: manifest?.counts?.fallbackHeightFootprints ?? null,
+      fallbackMarginMeters: manifest?.fallbackMarginMeters ?? null,
     });
   }
 
@@ -264,4 +289,5 @@ export const BUILDING_COLLIDER_DEFAULTS = Object.freeze({
   tileSizeMetres: DEFAULT_TILE_SIZE,
   avatarHeightMeters: DEFAULT_AVATAR_HEIGHT,
   collisionRadiusMeters: DEFAULT_COLLISION_RADIUS,
+  fallbackMarginMeters: DEFAULT_FALLBACK_MARGIN_METERS,
 });
