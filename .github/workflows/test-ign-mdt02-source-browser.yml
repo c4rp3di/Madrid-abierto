@@ -1,0 +1,31 @@
+name: Test live IGN MDT02 and EGM08 integration in Chromium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/ign-mdt02-source.browser.mjs'
+      - '.github/workflows/test-ign-mdt02-source-browser.yml'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/wcs-asc.js'
+      - 'src/geo/utm30.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  live-terrain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Fetch real 2 m IGN terrain and convert with local EGM08
+        run: node tests/browser/ign-mdt02-source.browser.mjs
