@@ -67,9 +67,10 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | LEG-001 | Legacy | Identificar motor WebGL2 y separar archivo histórico de Next | PASS (inspección estática) | Archivo movido sin cambios a `legacy/`; WebGL2 propio y datos OSM/Overpass; auditoría funcional y prueba dinámica NOT RUN |
 
 
-| CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 9 pruebas unitarias ejecutadas; lógica aislada, no integrada en el HTML |
+| CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 11 pruebas unitarias ejecutadas; lógica aislada, no integrada en el HTML |
 | CORE-002 | Movimiento | Integración estática del controlador en Next v0.5 | PASS (estática) | Nuevo HTML ES Module importa el controlador y delega el paso de movimiento; navegador aún NOT RUN |
 | CORE-003 | Movimiento | Dirección relativa a cámara y conversión local | PASS (unitaria limitada) | Casos cardinales con yaw cero y radio terrestre; faltan pruebas de yaw no nulo y latitudes reales |
 | CORE-004 | Movimiento | Controles táctiles simultáneos en Android | NOT RUN | Requiere build integrada y dispositivo |
 
-| CORE-005 | Integración | Carga del módulo ES y regresión de movimiento en navegador | NOT RUN | Requiere servir v0.5 por HTTP(S) y comprobar consola, movimiento y cámara |
+| CORE-005 | Integración | Inspección estática del cableado HTML v0.5 | PASS (inspección de fuente remota) | Versión 0.5, `type=module`, importación relativa y delegación de `tick` comprobadas; no valida carga real |
+| CORE-006 | Navegador | Carga ES Module, movimiento y cámara en navegador | NOT RUN | Requiere servir v0.5 por HTTP(S), comprobar consola, movimiento y cámara |
