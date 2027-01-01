@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Probe direct download URLs from all districts and sample neighborhoods/blocks
+      - name: Recheck direct district, barrio and manzana URLs with encoded Unicode paths
         run: python3 scripts/probe-madrid-feature-download-urls.py
