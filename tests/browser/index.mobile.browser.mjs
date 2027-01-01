@@ -62,15 +62,22 @@ try{
   assert.ok(layout.joy.width>100&&layout.joy.left>=0&&layout.joy.right<=layout.width,'el joystick debe caber en la pantalla');
   assert.ok(layout.pad.right<=layout.width&&layout.pad.width>130,'los controles direccionales deben caber en pantalla');
 
+  await page.evaluate(()=>{window.__joyEvents=[];const joy=document.querySelector('#joy');for(const name of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend'])joy.addEventListener(name,e=>window.__joyEvents.push({type:e.type,pointerType:e.pointerType??null,pointerId:e.pointerId??null,x:e.clientX??null,y:e.clientY??null}));});
   const cdp=await context.newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,configuration:'mobile'});
   const joy=layout.joy;
   const sx=joy.x+joy.width/2, sy=joy.y+joy.height/2;
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+32,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
   await page.waitForTimeout(750);
+  const joystickState=await page.evaluate(()=>window.MadridAbiertoNext.getJoystickState());
+  const joyEvents=await page.evaluate(()=>window.__joyEvents);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const afterJoystick=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  console.log('Joystick diagnóstico:',JSON.stringify({joystickState,joyEvents,before,afterJoystick}));
+  assert.ok(joystickState.x>0.3||joystickState.y>0.3||joystickState.y< -0.3,
+    'el gesto debe activar el joystick y producir una entrada no nula');
   assert.ok(Math.abs(afterJoystick.longitude-before.longitude)>1e-7||Math.abs(afterJoystick.latitude-before.latitude)>1e-7,
     'el joystick táctil debe mover al personaje');
 
