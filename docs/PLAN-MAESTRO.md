@@ -110,7 +110,7 @@ La partida y los datos del jugador deben permanecer en el dispositivo salvo acci
 4. Añadir proveedor de suelo y colisionadores solo después de cerrar la referencia vertical y el formato de geometría.
 5. Ejecutar pruebas de navegador y reservar la validación táctil Android para una build compacta.
 
-El módulo `src/game/player-controller.js` está integrado en Next v0.5, v0.6 y v0.7. v0.6 añade controles direccionales táctiles visibles que faltaban en v0.5. v0.7 extrae teclado, cruceta y carrera a `src/game/input-router.js`, combina fuentes simultáneas y registra la entrada en DEBUG. La lógica y el enrutador tienen pruebas Node; la integración en navegador y la validación táctil siguen pendientes. v0.4, v0.5 y v0.6 se conservan intactas como referencias.
+El módulo `src/game/player-controller.js` está integrado en Next v0.5 a v0.8. v0.6 añade controles direccionales táctiles visibles; v0.7 extrae teclado/cruceta/carrera a `src/game/input-router.js`; v0.8 extrae orientación y pose de cámara a `src/game/camera-rig.js`. El movimiento a pie consume el yaw del CameraRig, manteniendo desacoplada la simulación de Cesium. Los módulos tienen pruebas Node; integración visual en navegador y validación táctil siguen pendientes. v0.4 a v0.7 se conservan intactas como referencias.
 
 ## 10. Reglas de ingeniería
 
