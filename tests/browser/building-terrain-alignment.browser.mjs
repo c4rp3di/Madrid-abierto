@@ -36,6 +36,7 @@ try {
       { district: 'Centro', kind: 'matched', id3d: 10139808, longitude: -3.703763, latitude: 40.4163404, shapeZ: 679.250, zHuella: 647.909, maxHeight: 31.341 },
       { district: 'Centro', kind: 'unmatched', id3d: 10152485, longitude: -3.7034362, latitude: 40.416368, shapeZ: 668.980, zHuella: null, maxHeight: null },
       { district: 'Centro', kind: 'unmatched', id3d: 10152504, longitude: -3.7031394, latitude: 40.4165688, shapeZ: 673.270, zHuella: null, maxHeight: null, area: 76.2 },
+      { district: 'Centro', kind: 'unmatched', id3d: 10152536, longitude: -3.7037072, latitude: 40.4173368, shapeZ: 673.370, zHuella: null, maxHeight: null, area: 187.0 },
       { district: 'Centro', kind: 'unmatched', id3d: 10030268, longitude: -3.7043523, latitude: 40.4171253, shapeZ: 673.010, zHuella: null, maxHeight: null, area: 464.3 },
       { district: 'Fuencarral-El Pardo', kind: 'matched', id3d: 10125400, longitude: -3.7169428, latitude: 40.4899219, shapeZ: 710.110, zHuella: 688.024, maxHeight: 22.086 },
       { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10150558, longitude: -3.7173356, latitude: 40.4911753, shapeZ: 702.940, zHuella: null, maxHeight: null },
