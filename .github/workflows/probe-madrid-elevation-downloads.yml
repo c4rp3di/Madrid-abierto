@@ -1,0 +1,43 @@
+name: Probe alternative Madrid elevation downloads
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/probe-madrid-elevation-downloads.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Probe official Madrid resources
+        shell: bash
+        run: |
+          set +e
+          mkdir -p probe
+          probe_url() {
+            local name="$1"
+            local url="$2"
+            echo "===== $name ====="
+            curl --location --http1.1 --retry 2 --retry-all-errors --retry-delay 2 \
+              --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36" \
+              --connect-timeout 20 --max-time 240 \
+              --output "probe/$name.bin" \
+              --write-out "HTTP=%{http_code} SIZE_DOWNLOAD=%{size_download} URL=%{url_effective} CONTENT_TYPE=%{content_type}\n" \
+              "$url"
+            local code=$?
+            echo "CURL_EXIT=$code"
+            if [ -f "probe/$name.bin" ]; then
+              stat --printf='FILE_BYTES=%s\n' "probe/$name.bin"
+              file "probe/$name.bin"
+              head -c 120 "probe/$name.bin" | xxd
+            fi
+          }
+          probe_url "mdt-2025" "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/2025/MDT/MOSAICO/MDT_1m.zip"
+          probe_url "mdt-2026" "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZADO/MDT/MOSAICO/MDT_1m.zip"
+          probe_url "malla-2023" "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/MDT_ACTUALIZADO/MALLA/Malla_Ambito_Restitucion_2023.zip"
+          probe_url "lineas-ruptura-2026" "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZADO/LINEAS_RUPTURA/LINEAS_RUPTURA.zip"
