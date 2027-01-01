@@ -1,0 +1,35 @@
+name: Inspect Madrid MDT GeoTIFF vertical metadata
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/inspect-madrid-mdt-cog.py'
+      - '.github/workflows/inspect-madrid-mdt-cog.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-mdt:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install GDAL and unzip
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin unzip
+      - name: Download official Madrid MDT COG archive
+        run: |
+          curl --fail --location --retry 3 --retry-delay 3 \
+            https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZADO/MDT/MOSAICO/MDT_1m.zip \
+            --output MDT_1m.zip
+          stat --printf='MDT ZIP bytes: %s\n' MDT_1m.zip
+          sha256sum MDT_1m.zip
+      - name: Extract and inspect GeoTIFF tags
+        run: |
+          mkdir -p mdt_unpacked
+          unzip -q MDT_1m.zip -d mdt_unpacked
+          python3 scripts/inspect-madrid-mdt-cog.py mdt_unpacked
