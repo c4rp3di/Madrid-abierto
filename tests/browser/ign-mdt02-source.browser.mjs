@@ -39,6 +39,9 @@ try {
     const { createIgnMdt02Source } = await import('./src/geo/ign-mdt02-source.js');
     const { parseEsriAsciiGrid } = await import('./src/geo/egm08-rednap.js');
     const { toCesiumEllipsoidalHeight } = await import('./src/geo/height-datum.js');
+    const { sampleProjectedHeight } = await import('./src/geo/ign-mdt02-source.js');
+    const { serializeTerrainTile, deserializeTerrainTile } = await import('./src/geo/terrain-tile-codec.js');
+    const { createTerrainTileStore } = await import('./src/geo/terrain-tile-store.js');
 
     const longitudeDegrees = -3.70379;
     const latitudeDegrees = 40.41678;
@@ -56,6 +59,30 @@ try {
       geoidGrid,
     });
 
+    const tile = await source.fetchTile(sample.tileEasting, sample.tileNorthing);
+    const serialized = await serializeTerrainTile(tile.grid);
+    const store = await createTerrainTileStore();
+    const tileId = sample.tileEasting + '_' + sample.tileNorthing;
+    await store.put(tileId, serialized);
+    const restoredBytes = await store.get(tileId);
+    if (!restoredBytes) throw new Error('No se pudo recuperar la tesela desde almacenamiento local');
+    const restoredGrid = await deserializeTerrainTile(restoredBytes);
+    const restoredHeight = sampleProjectedHeight(restoredGrid, sample.easting, sample.northing);
+    const storedCount = await store.count();
+    await store.delete(tileId);
+    const remainingCount = await store.count();
+
+    const idbFallback = await createTerrainTileStore({
+      storage: { getDirectory: async () => { throw new Error('OPFS deshabilitado para prueba de fallback'); } },
+      indexedDBRef: indexedDB,
+    });
+    await idbFallback.put(tileId, serialized);
+    const fallbackBytes = await idbFallback.get(tileId);
+    const fallbackGrid = await deserializeTerrainTile(fallbackBytes);
+    const fallbackHeight = sampleProjectedHeight(fallbackGrid, sample.easting, sample.northing);
+    await idbFallback.delete(tileId);
+    idbFallback.close?.();
+
     return {
       source: sample.source,
       tile: { easting: sample.tileEasting, northing: sample.tileNorthing },
@@ -67,11 +94,18 @@ try {
       geoidUndulation: converted.geoidUndulation,
       ellipsoidalHeight: converted.ellipsoidalHeight,
       geoidDimensions: [geoidGrid.ncols, geoidGrid.nrows],
+      persistence: { backend: store.backend, storedBytes: serialized.length, restoredHeight, storedCount, remainingCount, indexedDbBackend: idbFallback.backend, fallbackHeight },
     };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
   if (errors.length || !Number.isFinite(result.orthometricHeight) ||
       !Number.isFinite(result.ellipsoidalHeight) ||
+      !Number.isFinite(result.persistence.restoredHeight) ||
+      !Number.isFinite(result.persistence.fallbackHeight) ||
+      Math.abs(result.persistence.restoredHeight - result.orthometricHeight) > 0.005 ||
+      Math.abs(result.persistence.fallbackHeight - result.orthometricHeight) > 0.005 ||
+      result.persistence.storedCount !== 1 || result.persistence.remainingCount !== 0 ||
+      result.persistence.indexedDbBackend !== 'IndexedDB' ||
       Math.abs(result.geoidUndulation - 51.1116802) > 0.0015 ||
       result.resolutionMetres !== 2 ||
       result.verticalDatum !== 'ORTHOMETRIC_EGM08_REDNAP') {
