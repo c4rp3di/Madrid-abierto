@@ -20,6 +20,8 @@ export function createTerrainMeshLayer({
   neighbourStride = 4,
   maxPrimitiveWaitMs = 30000,
   projector = geographicToUtm30,
+  geographicFromUtm,
+  geoidSampler,
 } = {}) {
   if (!Cesium || !viewer?.scene?.primitives || !source?.fetchTile || !store?.get || !store?.put) {
     throw new TypeError('Dependencias incompletas para la capa de terreno');
@@ -38,6 +40,7 @@ export function createTerrainMeshLayer({
   const active = new Map();
   const pending = new Map();
   let disposed = false;
+  let updateQueue = Promise.resolve();
 
   async function waitUntilReady(primitive) {
     const started = Date.now();
@@ -50,6 +53,7 @@ export function createTerrainMeshLayer({
   }
 
   async function loadTile(tileEasting, tileNorthing, stride) {
+    if (disposed) throw new Error('La capa de terreno está cerrada');
     const id = tileEasting + '_' + tileNorthing;
     const existing = active.get(id);
     if (existing?.stride === stride) return { id, status: 'reused' };
@@ -66,6 +70,7 @@ export function createTerrainMeshLayer({
         await store.put(id, await serializeTerrainTile(grid, { compress: true }));
       }
 
+      if (disposed) throw new Error('La capa de terreno está cerrada');
       const mesh = buildTerrainMeshGeometry({
         grid,
         geoidGrid,
@@ -74,6 +79,8 @@ export function createTerrainMeshLayer({
         stride,
         cartesianFromDegrees: (longitude, latitude, height) =>
           Cesium.Cartesian3.fromDegrees(longitude, latitude, height),
+        ...(geographicFromUtm ? { geographicFromUtm } : {}),
+        ...(geoidSampler ? { geoidSampler } : {}),
       });
       const primitive = createCesiumTerrainPrimitive(Cesium, mesh);
       viewer.scene.primitives.add(primitive);
@@ -84,6 +91,10 @@ export function createTerrainMeshLayer({
         throw error;
       }
 
+      if (disposed) {
+        try { viewer.scene.primitives.remove(primitive); } catch {}
+        throw new Error('La capa de terreno está cerrada');
+      }
       const previous = active.get(id);
       if (previous) viewer.scene.primitives.remove(previous.primitive);
       active.set(id, { primitive, stride, mesh });
@@ -94,7 +105,7 @@ export function createTerrainMeshLayer({
     return promise;
   }
 
-  async function updateAroundProjected(easting, northing) {
+  async function updateAroundProjectedNow(easting, northing) {
     if (disposed) throw new Error('La capa de terreno está cerrada');
     if (!Number.isFinite(easting) || !Number.isFinite(northing)) {
       throw new TypeError('Coordenadas proyectadas no finitas');
@@ -153,6 +164,13 @@ export function createTerrainMeshLayer({
       removed,
       activeTileIds: [...active.keys()].sort(),
     });
+  }
+
+  function updateAroundProjected(easting, northing) {
+    const run = () => updateAroundProjectedNow(easting, northing);
+    const result = updateQueue.then(run, run);
+    updateQueue = result.catch(() => {});
+    return result;
   }
 
   async function updateAroundGeographic(longitudeDegrees, latitudeDegrees) {
