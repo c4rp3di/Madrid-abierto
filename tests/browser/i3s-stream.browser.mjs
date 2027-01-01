@@ -5,6 +5,7 @@ import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root=resolve(process.cwd());
+const useRealWcs=process.argv.includes('--real-wcs');
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -26,15 +27,17 @@ try{
  const page=await context.newPage();
  const pageErrors=[];
  const network=[];
+ const terrainNetwork=[];
  page.on('pageerror',e=>pageErrors.push(e.message));
  page.on('requestfinished',async req=>{
-  if(req.url().includes('tiles-eu1.arcgis.com')){
-   const response=await req.response();
-   network.push({url:req.url(),status:response?.status(),contentLength:Number(response?.headers()['content-length']||0)});
-  }
+  const response=await req.response();
+  const entry={url:req.url(),status:response?.status(),contentLength:Number(response?.headers()['content-length']||0)};
+  if(req.url().includes('tiles-eu1.arcgis.com')) network.push(entry);
+  if(req.url().includes('servicios.idee.es/wcs-inspire/mdt')) terrainNetwork.push(entry);
  });
  const blankPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL+nwAAAABJRU5ErkJggg==','base64');
  await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:blankPng}));
+ if(!useRealWcs){
  await page.route('https://servicios.idee.es/wcs-inspire/mdt**',async route=>{
   const url=new URL(route.request().url());
   const subsets=url.searchParams.getAll('subset');
@@ -45,6 +48,7 @@ try{
   const body='--wcs\r\nContent-Type: application/asc\r\nContent-Description: coverage data\r\n\r\n'+asc+'\r\n--wcs--\r\n';
   await route.fulfill({status:200,headers:{'content-type':'multipart/related; boundary=wcs'},body});
  });
+ }
  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html?test=1&i3s=1',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9'&&window.MadridAbiertoNext.getBuildingsState?.().status==='ready',null,{timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:120000});
@@ -75,6 +79,8 @@ try{
   geometryBytes:geometryRequests.reduce((sum,x)=>sum+x.contentLength,0),
   nodePageRequestCount:nodePageRequests.length,
   nonSuccessRequests:network.filter(x=>x.status<200||x.status>=300),
+  terrainRequests:terrainNetwork,
+  realWcs:useRealWcs,
   pageErrors,
   webgl:report.webgl,
   totals:report.totals,
@@ -100,6 +106,12 @@ try{
  assert.equal(output.nonSuccessRequests.length,0,'all observed I3S requests should succeed');
  assert.deepEqual(pageErrors,[],'no uncaught browser errors');
  assert.equal(output.viewport.width,412);
+ if(useRealWcs){
+  assert.ok(terrainNetwork.length>0,'integrated run must request the live IGN WCS');
+  assert.equal(terrainNetwork.filter(x=>x.status<200||x.status>=300).length,0,'live WCS requests should succeed');
+  assert.ok(report.terrain?.ready&&report.terrain.activeTileCount>0,'real MDT02 terrain must initialize with at least one active tile');
+  assert.ok(Number.isFinite(report.gameplay.player?.groundHeight),'player must receive a real ellipsoidal ground height');
+ }
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
