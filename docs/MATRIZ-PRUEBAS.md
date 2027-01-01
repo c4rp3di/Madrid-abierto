@@ -150,3 +150,20 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 
 | INTEG-001 | Integración | Cargar edificios I3S oficiales y MDT02 WCS real simultáneamente en Cesium | PASS (Chromium móvil emulado) | Workflow #1 (`53210144390`): WCS HTTP 200, 1 tesela MDT activa; jugador groundHeight 700,1 m; 44 teselas I3S, 898 eventos visibles, 141 geometrías/48.709.252 bytes, 70 páginas, 0 fallos, 0 errores JS, WebGL2 y 102 frames; cinco distritos con eventos positivos |
 | CI-015 | Automatización | Suite principal después del test integrado de fuentes reales | PASS | Run #343 (`53210144454`): Node, InputRouter BROWSER e INDEX v0.9 BROWSER PASS |
+
+
+## Iteración de huellas y colisionadores (2027-01-01)
+
+| ID | Área | Prueba | Estado | Evidencia / condición |
+|---|---|---|---|---|
+| COLL-002 | Datos | Integridad e inspección de ZIP oficiales de huellas y alturas | PASS | ZIP íntegros; 153.123 huellas PolygonZ EPSG:25830 y 492.776 registros ALTURAS |
+| COLL-003 | Datos | Cruce de huellas y ALTURAS por ID_3D | PASS parcial | 130.611 IDs coincidentes; 22.512 huellas sin altura enlazada |
+| COLL-004 | Geodesia | Contraste de Z_HUELLA con MDT02 WCS real en cinco distritos | PASS parcial | Workflow #2 `53212510532`; diferencias +0,305 a +1,849 m; datum WCS todavía inferido |
+| COLL-005 | Datos | Generador de teselas CPU con shapefiles sintéticos | PASS | Workflow #2 `53212680651`; valida ZIP, cruce ID, delta-coding, gzip y altura máxima |
+| COLL-006 | Física | Runtime CPU punto-en-polígono | PASS (unitaria) | Suite #360 `53212837150`; gzip, holes, multipartes, radio, teselas vacías, caché y errores |
+| COLL-007 | Datos | Generar e inspeccionar 473 teselas reales desde ZIP de Biblioteca | PASS (exploratoria local) | 136.567 copias de huellas, 2.481.585 vértices, 10.973.276 bytes gzip; cinco controles dentro de su huella |
+| COLL-001 | Física | Colisiones jugables con edificios | NOT RUN | Runtime aún no conectado al jugador y paquete real aún no versionado en el juego |
+| PLAY-005 | Juego | Movimiento a pie bloqueado por huellas reales | NOT RUN | Requiere publicar paquete, conectar precarga fail-closed y prueba de navegador |
+| PERF-004 | Rendimiento | Coste de consulta de colisión en dispositivo Android | NOT RUN | Requiere paquete integrado y prueba en dispositivo objetivo |
+
+La cobertura de las 22.512 huellas sin altura enlazada sigue sin fallback validado; no se asigna altura inventada. Las pruebas de runtime son unitarias y no equivalen a colisión jugable.
