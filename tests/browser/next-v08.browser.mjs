@@ -40,8 +40,8 @@ try{
   await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({
     status:200,contentType:'image/png',body:blankPng
   }));
-  await page.goto('http://127.0.0.1:'+address.port+'/Madrid-Abierto-Next-v0.8.html',{waitUntil:'domcontentloaded',timeout:120000});
-  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.8',null,{timeout:90000});
+  await page.goto('http://127.0.0.1:'+address.port+'/Madrid-Abierto-index.html',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9',null,{timeout:90000});
   await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:90000});
   assert.equal(await page.locator('#state').textContent().then(x=>x.includes('Personaje listo')),true,'el personaje debe inicializarse');
   assert.equal(await page.locator('#pad button[data-move]').count(),4,'debe mostrar cuatro controles direccionales');
@@ -58,9 +58,9 @@ try{
   assert.ok(rect,'el botón derecho debe estar visible');
   await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
   await page.mouse.down();
-  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,true,'el botón derecho debe activar el giro');
+  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,true,'el botón derecho debe activar el desplazamiento lateral');
   await page.mouse.up();
-  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,false,'soltar el botón debe liberar el giro');
+  assert.equal((await page.evaluate(()=>window.MadridAbiertoNext.getInputState())).right,false,'soltar el botón debe liberar el desplazamiento lateral');
 
   const canvas=page.locator('#cesiumContainer canvas').first();
   const box=await canvas.boundingBox();
@@ -73,8 +73,17 @@ try{
   const cameraAfter=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
   assert.notEqual(cameraAfter.yaw,cameraBefore.yaw,'arrastrar el canvas debe rotar la cámara');
 
+  const headingBefore=after.heading;
+  await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2); await page.mouse.down(); await page.waitForTimeout(300); await page.mouse.up();
+  const headingAfter=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer().heading);
+  assert.notEqual(headingAfter,headingBefore,'el desplazamiento lateral debe orientar al avatar hacia el movimiento');
   assert.deepEqual(pageErrors,[],'no debe haber excepciones JavaScript no controladas');
-  process.stdout.write('NEXT v0.8 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, movimiento W, botón táctil, drag-look y consola sin excepciones.\n');
+  const filePage=await browser.newPage();
+  await filePage.goto('file://' + resolve(root,'index.html'),{waitUntil:'domcontentloaded'});
+  await filePage.waitForFunction(()=>document.querySelector('#protocolWarning')?.hidden===false,{timeout:10000});
+  assert.match(await filePage.locator('#protocolWarning').textContent(),/HTTP o HTTPS/);
+  await filePage.close();
+  process.stdout.write('INDEX v0.9 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, movimiento W, botón táctil, drag-look y consola sin excepciones.\n');
 }finally{
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
