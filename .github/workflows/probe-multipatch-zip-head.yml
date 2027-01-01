@@ -1,0 +1,20 @@
+name: Probe official Madrid Multipatch ZIP availability
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-multipatch-zip-head.py'
+      - '.github/workflows/probe-multipatch-zip-head.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe all 21 official district ZIPs without downloading them
+        run: python3 scripts/probe-multipatch-zip-head.py
