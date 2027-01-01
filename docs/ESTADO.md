@@ -513,3 +513,25 @@ La misma instancia CesiumJS 1.148.1 / Chromium móvil emulado 412×915 DPR2 carg
 - Cero respuestas I3S no satisfactorias, cero errores JavaScript, WebGL 2 disponible y 102 frames renderizados.
 
 Esto valida que los dos orígenes reales conviven en la misma escena y que el jugador recibe altura desde el terreno real. No prueba que la base de un edificio coincida con el MDT: el jugador estaba en una coordenada y no se extrajo una base I3S en ese mismo XY. El VCS del WCS continúa inferido. Android físico, rendimiento GPU y colisiones siguen NOT RUN/BLOCKED.
+
+
+## Iteración técnica 2027-01-01 — huellas y colisionadores municipales
+
+Se recuperaron desde la Biblioteca los ZIP oficiales `EDIFICACIONES_CONSTRUCCIONES_2D_P.zip` y `ALTURAS_EDIFICIOS.ZIP`. Ambos pasan integridad ZIP. La capa `01_EDIFICIO_P` contiene 153.123 huellas PolygonZ EPSG:25830. La capa ALTURAS contiene 492.776 registros y 131.991 ID_3D únicos; 130.611 enlazan con huellas y 22.512 huellas carecen de altura enlazada.
+
+El XML de linaje confirma que ALTURAS se creó mediante unión espacial de polígonos de cambio de altura con huellas: `Z_HUELLA` procede de `ZMINIMA` y `ALTURA = Z_CAMB_ALT - Z_HUELLA`. La altura es relativa; no se asigna un datum absoluto no documentado. La geometría completa de `01_EDIFICIO_P` se conserva como contorno horizontal; los polígonos de cambio de altura pueden ser parciales. El primer esquema de colisión usa la altura relativa máxima por ID y deja la base vertical para el terreno local.
+
+Se añadieron:
+- `scripts/build-building-colliders.py`: generador de teselas gzip de 1 km, coordenadas EPSG:25830 cuantizadas al centímetro y anillos delta-coded.
+- `src/game/building-colliders.js`: runtime CPU independiente de Cesium con carga diferida, caché LRU, holes/multipartes, radio de colisión y estado `not-loaded` explícito.
+- Pruebas Node para gzip, puntos dentro/fuera, holes, multipartes, altura mínima, teselas vacías, caché/errores y disposición.
+- Prueba Python del generador con shapefiles sintéticos.
+- `tests/browser/building-terrain-alignment.browser.mjs`: cinco controles de edificio frente al WCS MDT02 real.
+
+Evidencia:
+- Workflow de alineación #2 `53212510532`: cinco muestras WCS reales satisfactorias. Diferencia `MDT02 ortométrica - Z_HUELLA` entre +0,305 m y +1,849 m; el VCS sigue marcado `INFERRED_FROM_NATIONAL_REFERENCE`, no confirmado explícitamente.
+- Workflow del generador #2 `53212680651`: prueba de fixture Python PASS.
+- Suite principal #360 `53212837150`: 132/132 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- Ejecución exploratoria local sobre los ZIP reales: 473 teselas ocupadas, 136.567 copias de huellas, 154.405 anillos y 2.481.585 vértices; 10.973.276 bytes comprimidos. Los cinco puntos de control caen dentro de sus huellas generadas.
+
+**Límites actuales:** el paquete real de 473 teselas no está versionado en `data/buildings/colliders-v1/`; el runtime no está conectado al bucle del jugador. Las 22.512 huellas sin altura enlazada no reciben una altura inventada. Por tanto, colisiones jugables siguen **NOT RUN** y Fase 2 sigue **BLOCKED** hasta publicar el paquete, integrar la consulta fail-closed y ejecutar pruebas de movimiento en navegador. Android físico sigue **NOT RUN**.
