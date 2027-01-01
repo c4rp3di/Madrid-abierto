@@ -1,0 +1,30 @@
+MADRID ABIERTO - cómo usar las mejoras
+
+Archivos
+  Madrid-Abierto.html    el juego (funciona solo: relieve y brillo procedurales)
+  madrid3d.js            fase 2: carga de los edificios oficiales
+  convert_madrid3d.py    fase 2: convierte la descarga del Geoportal
+
+Fotos PBR (opcional)
+  Junto al HTML, carpeta tex/ con 18 JPG: <nombre>_albedo.jpg, <nombre>_normal.jpg, <nombre>_rough.jpg
+  Nombres: plaster, brick, stone, tile, asphalt, cobble
+  Origen sugerido: polyhaven.com/textures (CC0), 1K, JPG. Para el normal elige "OpenGL" (nor_gl).
+  Si falta alguno de los tres de un material, ese material sigue siendo procedural.
+  El brillo medio se iguala solo al del juego; yeso y teja se pasan a gris para respetar los colores.
+
+Edificios oficiales
+  1. En geoportal.madrid.es, "Modelo tridimensional de edificaciones y construcciones de la
+     cartografía actualizada": bajar el multipatch y la capa 2D 01_EDIFICIOS_P del distrito Centro.
+  2. python3 convert_madrid3d.py --planta 01_EDIFICIOS_P.shp --multipatch <capa3D>.shp --salida madrid3d
+  3. Dejar la carpeta madrid3d/ junto al HTML.
+
+Las fotos y los edificios oficiales solo cargan si el juego se sirve por web, no abriendo el archivo:
+  python3 -m http.server 8000   (en la carpeta) y abrir http://localhost:8000/Madrid-Abierto.html
+
+Pruebas
+  ?fps     muestra los fotogramas por segundo
+  ?pbr=0   quita relieve y brillo (para comparar o si va lento)
+
+Si ya guardaste zonas en el móvil siguen valiendo.
+
+EN EL MÓVIL: botón «Edificios» del juego > descargar el .zip del distrito > Importar.
