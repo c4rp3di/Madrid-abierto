@@ -70,6 +70,8 @@ try{
  assert.equal(report.buildings.verticalCrs,'EGM96_height');
  assert.equal(report.buildings.verticalCrsWkid,5773);
  assert.equal(report.buildings.geoidTileCount,1);
+ assert.equal(report.buildings.tilesFailed,0,'I3S geoid worker conversion must not fail any tiles: '+JSON.stringify(report.buildings.errors));
+ assert.deepEqual(report.buildings.errors,[],'I3S geoid worker conversion must remain error-free');
  assert.ok(report.gameplay.ready,'player should start after I3S is attached');
  assert.ok(geometryRequests.length>0,'I3S must stream actual building geometry');
  assert.ok(nodePageRequests.length>0,'I3S must stream node pages');
