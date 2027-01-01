@@ -102,7 +102,17 @@ Objetivos de aceptación, todavía no resultados:
 
 La partida y los datos del jugador deben permanecer en el dispositivo salvo acción explícita del usuario. Las descargas de contenido geográfico se limitan a los proveedores declarados. Cada fuente debe conservar atribución, licencia, fecha, versión y condiciones de redistribución en el manifiesto/documentación.
 
-## 9. Reglas de ingeniería
+## 9. Secuencia inmediata del núcleo a pie
+
+1. Extraer la composición de entrada y el paso determinista de movimiento a un módulo independiente de Cesium y del DOM.
+2. Probar direcciones, diagonales, zona muerta, carrera, límites temporales y coordenadas.
+3. Integrar el módulo en Next sin cambiar todavía la fuente de alturas ni simular colisiones inexistentes.
+4. Añadir proveedor de suelo y colisionadores solo después de cerrar la referencia vertical y el formato de geometría.
+5. Ejecutar pruebas de navegador y reservar la validación táctil Android para una build compacta.
+
+El primer módulo de esta secuencia está creado en `src/game/player-controller.js` y tiene pruebas Node; todavía no está conectado a `Madrid-Abierto-Next-v0.4.html`, por lo que no se considera una función de juego integrada.
+
+## 10. Reglas de ingeniería
 
 - Mantener el motor antiguo como Legacy, separado del motor Next.
 - No introducir dependencias ocultas del motor Legacy.
