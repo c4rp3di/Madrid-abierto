@@ -463,3 +463,17 @@ Evidencia en `main`, commit `0cd624ba6d847b1ffac33db47c2c372db01cfec8`:
 Alcance: PASS de streaming de edificios I3S oficiales en Chromium móvil emulado durante la ventana del test. No equivale a cobertura visual completa de toda la ciudad ni a aceptación en Android físico. Xiaomi/Android, GPU, RAM, temperatura y rendimiento: **NOT RUN**.
 
 Siguiente: probar el mismo HTML en Android físico; medir memoria/FPS y estabilidad de streaming; inspeccionar cobertura de edificios por distritos y validar alturas/posicionamiento contra puntos conocidos.
+
+## Iteración 18 — cobertura I3S multidistrito y comparación de geoides (2027-01-01)
+
+Se corrigió el test multidistrito que no arrancaba por dos secuencias de salto de línea literales mal insertadas. Commit de corrección: `13171130004a70009e65e0b21e653b320dc527ae`.
+
+**I3S #9 (`53208496394`) PASS**, con CesiumJS 1.148.1, Chromium móvil emulado 412×915 y DPR 2. La capa oficial `MODELADO_3D_MADRID` transmitió edificios visibles en las cinco ubicaciones muestreadas: Centro (+117 eventos), Fuencarral-El Pardo (+119), Hortaleza (+102), Villa de Vallecas (+114) y Latina (+121). Se observaron 158 solicitudes de geometría (55.605.237 bytes por Content-Length), 69 páginas de nodos, cero solicitudes I3S no satisfactorias, cero teselas fallidas y cero errores JS; WebGL 2 disponible y 105 frames renderizados. Esto valida streaming en cinco ventanas de cámara, no cobertura total de Madrid.
+
+**Comparación EGM96 frente a EGM08-REDNAP, workflow #12 (`53208746748`) PASS.** La rejilla NGA EGM96 se descargó y cotejó con el asset versionado: 1440×721, 2.076.480 bytes, SHA-256 `3414f586fa1797039a85329b2832dc06585c7993b495690be0dc6a9b0672beeb`; el asset comprimido coincide byte a byte. En ocho puntos de control, N(EGM08-REDNAP) − N(EGM96) quedó entre −0,6126 m (Villa de Vallecas) y −0,8205 m (Fuencarral-El Pardo); Centro: −0,7058 m. Es la diferencia entre superficies de referencia geoidal, no una corrección que deba aplicarse indiscriminadamente. El MDT se convierte usando EGM08-REDNAP y los edificios I3S usando EGM96, ambos a altura elipsoidal WGS84. La referencia REDNAP del WCS continúa inferida, no declarada como VCS explícito.
+
+**Suite principal #314 (`53208746795`) PASS:** 125/125 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. En este último, Cesium real renderiza la malla ECEF y el personaje usando geoide EGM08 local; el WCS de esa prueba sigue simulado.
+
+**Colisiones físicas siguen BLOCKED.** El bucle del jugador no tiene prueba de intersección horizontal contra edificios; el muestreo de altura del suelo no resuelve colisiones laterales. Cesium documenta `Scene.pickFromRay` como API privada y discusiones recientes describen coste y limitaciones para raycast frecuente. La ficha oficial municipal confirma que existen polígonos 2D enlazados con los objetos 3D mediante `ID_3D`; se investigará esa vía para crear colliders CPU/locales sin depender del raycast privado. Las bases de edificios todavía no se han comparado con MDT en puntos coincidentes.
+
+Estados que permanecen: continuidad de cotas edificio/terreno NOT RUN; colisiones BLOCKED; Android físico/GPU/RAM/temperatura NOT RUN; cobertura completa de toda la ciudad NOT RUN.
