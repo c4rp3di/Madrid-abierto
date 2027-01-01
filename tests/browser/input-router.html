@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>InputRouter browser test</title>
+<button data-move="forward" id="forward">Avanzar</button>
+<button data-move="back" id="back">Retroceder</button>
+<button data-move="left" id="left">Izquierda</button>
+<button data-move="right" id="right">Derecha</button>
+<button id="run">Correr</button>
+<script type="module">
+import { createInputState, bindKeyboardInput, bindDirectionalButtons, bindRunButton } from '../../src/game/input-router.js';
+const state=createInputState();
+bindKeyboardInput(window,state);
+bindDirectionalButtons(document,state);
+bindRunButton(document.getElementById('run'),state);
+for(const button of document.querySelectorAll('button')) button.setPointerCapture=()=>{};
+window.__inputTest={
+  state:()=>({...state}),
+  pointer:(id,kind,selector)=>document.querySelector(selector).dispatchEvent(new PointerEvent(kind,{bubbles:true,pointerId:id,pointerType:'touch',isPrimary:id===1})),
+};
+</script></html>
