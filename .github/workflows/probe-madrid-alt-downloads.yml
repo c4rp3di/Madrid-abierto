@@ -1,0 +1,23 @@
+name: Probe alternative Madrid elevation and 3D cartography downloads
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-alt-downloads.py'
+      - '.github/workflows/probe-madrid-alt-downloads.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Probe official Madrid download endpoints
+        run: python3 scripts/probe-madrid-alt-downloads.py
