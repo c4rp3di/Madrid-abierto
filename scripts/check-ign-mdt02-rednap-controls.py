@@ -21,8 +21,8 @@ for control in CONTROLS:
     params = {
         "service": "WCS", "version": "2.0.1", "request": "GetCoverage",
         "coverageId": "Elevacion25830_2",
-        "subset": [f"x({east-1:.3f},{east+1:.3f})", f"y({north-1:.3f},{north+1:.3f})"],
-        "scaleSize": ["x(1)", "y(1)"],
+        "subset": [f"x({east-10:.3f},{east+10:.3f})", f"y({north-10:.3f},{north+10:.3f})"],
+        "scaleSize": ["x(10)", "y(10)"],
         "format": "image/tiff",
     }
     url = BASE + "?" + urllib.parse.urlencode(params, doseq=True)
@@ -35,11 +35,22 @@ for control in CONTROLS:
         with open(path, "wb") as file:
             file.write(payload)
         info = json.loads(subprocess.check_output(["gdalinfo", "-json", path], text=True))
-        xyz = subprocess.check_output(
-            ["gdal_translate", "-q", "-of", "XYZ", "-srcwin", "0", "0", "1", "1", path, "/vsistdout/"],
+        xyz_text = subprocess.check_output(
+            ["gdal_translate", "-q", "-of", "XYZ", path, "/vsistdout/"],
             text=True,
-        ).strip().split()
-        raster_value = float(xyz[2])
+        )
+        candidates = []
+        for line in xyz_text.splitlines():
+            fields = line.split()
+            if len(fields) != 3:
+                continue
+            px, py, value = map(float, fields)
+            if value == -9999 or value < 100 or value > 5000:
+                continue
+            candidates.append((abs(px-east) + abs(py-north), px, py, value))
+        if not candidates:
+            raise RuntimeError("No hay píxeles válidos cerca de la señal")
+        distance, px, py, raster_value = min(candidates)
         results.append({
             **control,
             "easting": east, "northing": north,
@@ -47,9 +58,11 @@ for control in CONTROLS:
             "sha256": hashlib.sha256(payload).hexdigest(),
             "rasterSize": info.get("size"),
             "geoTransform": info.get("geoTransform"),
+            "coordinateSystem": info.get("coordinateSystem", {}).get("wkt"),
             "rasterValue": raster_value,
+            "nearestPixelCenter": {"easting": px, "northing": py},
+            "distanceFromBenchmarkToPixelCenter": distance,
             "residualRasterMinusREDNAP": raster_value - control["H"],
-            "xyz": xyz,
             "url": url,
         })
     except Exception as exc:
