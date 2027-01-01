@@ -336,3 +336,65 @@ Se añadieron cuatro pruebas en `tests/egm08-rednap-loader.test.mjs`: URL relati
 - INDEX v0.9 BROWSER PASS con Cesium y tilesets simulados; personaje, muestreo de suelo, límite de altura, sombra, reinicio, movimiento, drag-look y consola limpia.
 
 **Alcance:** el cargador está implementado y probado, pero no se conecta aún al módulo GroundSampler ni a Cesium. El datum vertical del MDT municipal sigue sin confirmación; cargar el geoide no autoriza a aplicarlo a una cota de datum desconocido.
+
+
+## 18. Fuente alternativa de terreno IGN PNOA MDT02 (2027-01-01)
+
+La descarga del COG municipal de 1 m sigue bloqueada por HTTP 403. Para no detener el motor se incorporó una fuente alternativa oficial: el WCS del IGN PNOA MDT02, cobertura `Elevacion25830_2`, resolución de 2 m y CRS horizontal EPSG:25830.
+
+Endpoint: `https://servicios.idee.es/wcs-inspire/mdt`.
+
+Implementación:
+- `src/geo/wcs-asc.js`: extracción de la parte ESRI ASCII desde `multipart/related`.
+- `src/geo/utm30.js`: transformación ETRS89 geográfico ↔ UTM30N, validada con controles de coordenadas EPSG:25830.
+- `src/geo/ign-mdt02-source.js`: petición WCS por teselas UTM de 1 km, 500 × 500 muestras, validación de dimensiones/origen/resolución, interpolación bilineal y caché de promesas.
+- `src/geo/terrain-tile-codec.js`: almacenamiento binario con cuantización a centímetro, offset por tesela, Int16/Int32 y gzip.
+- `src/geo/terrain-tile-store.js`: OPFS prioritario, IndexedDB de respaldo, persistencia de bytes y deduplicación de escrituras concurrentes.
+- `src/geo/ign-mdt02-installer.js`: preflight de cuota, persistencia solicitada, concurrencia limitada, reintentos y reanudación a partir de las teselas ya guardadas.
+
+### Comprobaciones reales del servicio
+
+- Chromium ejecutó un GET directo al WCS desde origen web: HTTP 200, CORS permitido y respuesta multipart legible. La primera prueba tenía un error en la expresión de comprobación del ASCII; corregido, el test de CORS pasó.
+- Una tesela de 1 km devuelve 500 × 500 alturas a 2 m.
+- Se descargaron seis teselas representativas distribuidas por el término municipal. Todas devolvieron dimensiones, celda y origen esperados; las seis contenían alturas válidas y cero NODATA.
+- Prueba real en Puerta del Sol: altura ortométrica WCS 648.227 m; N EGM08-REDNAP 51.111680 m; conversión elipsoidal 699.339 m. Esta es una muestra de integración del servicio, no un nuevo punto de control geodésico independiente.
+- Prueba Chromium de una tesela real, serialización, escritura/lectura OPFS y fallback IndexedDB: PASS. La altura recuperada tras cuantización difiere menos de 5 mm.
+- Instalador real con tres teselas de zonas distintas de Madrid: 3/3 instaladas, 0 fallidas, 960.905 bytes persistidos (media 320.302 bytes/tesela en esa muestra).
+
+## 19. Manifiesto municipal de teselas
+
+Se generó `data/terrain/ign-mdt02-madrid-tiles.json` a partir del polígono oficial del término municipal, capa `TERMINO_MPAL_AYTO_MADRID`, FeatureServer layer 4, EPSG:25830.
+
+- Superficie geométrica: 604.015 km².
+- Teselas cuadradas de 1 km que intersectan el municipio: **707**.
+- Cada tesela: 500 × 500 celdas, 2 m.
+- Estimación conservadora de instalación completa: 247.450.000 bytes (aprox. 247 MB decimales). La muestra real de tres teselas sugiere un tamaño comprimido medio menor, pero no se ha descargado el conjunto completo.
+- El juego avisa del tamaño estimado y recomienda Wi-Fi; el instalador descarga en segundo plano después de preparar la zona inicial.
+- La instalación completa de las 707 teselas todavía está NOT RUN. El instalador sí se probó con tres teselas reales y sus pruebas unitarias de reanudación, cuota, reintentos y concurrencia pasan.
+
+## 20. Malla ECEF y runtime integrados en Next
+
+Se añadieron:
+- `src/geo/terrain-mesh.js`: convierte las alturas ortométricas a elipsoidales usando EGM08-REDNAP y genera geometría ECEF para Cesium.
+- `src/geo/terrain-mesh-layer.js`: streaming de teselas cercanas, lectura local primero, descarga si falta, LOD central 4 m y vecinas 8 m, creación y retirada de `Cesium.Primitive`.
+- `src/game/terrain-runtime.js`: inicializa rejilla geoidal, manifiesto, store, fuente WCS, capa y el instalador offline.
+- `index.html`: el personaje usa ahora la altura del MDT02 convertida a WGS84 elipsoidal; la malla de terreno se renderiza bajo el jugador y las teselas se actualizan al cambiar de cuadrícula UTM. La instalación municipal completa se ejecuta en segundo plano.
+
+Pruebas:
+- CI principal run #205 (`53197805079`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- El smoke integrado de `index.html` utiliza WCS sintético y tilesets simulados; comprueba el runtime local, el geoide real versionado, el Primitive de terreno, altura del personaje, sombra, reinicio, movimiento y consola limpia.
+- Prueba independiente con WCS real + CesiumJS 1.148.1: tesela real convertida en Primitive, tesela guardada en OPFS, segunda actualización reutiliza la misma malla; PASS (run #3 `53198047080`).
+- Pruebas unitarias de geometría, store, instalador y runtime incluidas en la suite principal.
+
+### Referencia vertical: estado y cautela
+
+El servicio WCS declara alturas ortométricas, pero la ficha de cobertura no expone un VCS/datum vertical explícito. El runtime registra `INFERRED_FROM_NATIONAL_REFERENCE`: la etiqueta REDNAP se basa en el RD 1071/2007, artículo 4 (referencia altimétrica peninsular Alicante, materializada por REDNAP), y en la compatibilidad observada con señales IGN; no se presenta como declaración VCS explícita del dataset. La conversión a elipsoidal está implementada y probada, pero esta inferencia debe mantenerse visible hasta obtener confirmación del IGN o un metadato vertical formal del servicio.
+
+### Límites pendientes
+
+- El COG municipal 1 m y sus tags GeoTIFF siguen bloqueados por HTTP 403; no se ha determinado su datum vertical.
+- No se ha completado la descarga de las 707 teselas.
+- Los 21 ZIP Multipatch distritales todavía no están integrados en el instalador de contenido.
+- Las zonas 3D ArcGIS continúan siendo streaming remoto; no hay todavía paquete offline de edificios.
+- Colisiones de terreno/edificios, física del personaje y primer coche siguen pendientes de integración y aceptación.
+- Android/Xiaomi y rendimiento móvil: NOT RUN en esta iteración.
