@@ -1,0 +1,32 @@
+name: Render real IGN terrain mesh in Cesium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/ign-mdt02-terrain-mesh.browser.mjs'
+      - '.github/workflows/test-ign-mdt02-terrain-mesh.yml'
+      - 'src/geo/terrain-mesh.js'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/utm30.js'
+      - 'src/geo/egm08-rednap.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  render-terrain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Render live WCS terrain as Cesium Primitive
+        run: node tests/browser/ign-mdt02-terrain-mesh.browser.mjs
