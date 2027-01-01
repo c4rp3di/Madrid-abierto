@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../Madrid-Abierto-Next-v0.8.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('Next v0.8 integra CameraRig como módulo independiente', () => {
-  assert.match(html, /const VERSION='0\.8';/);
+test('index v0.9 integra CameraRig como módulo independiente', () => {
+  assert.match(html, /const VERSION='0\.9';/);
   assert.match(html, /from '\.\/src\/game\/camera-rig\.js'/);
   assert.match(html, /const cameraRig=new CameraRig\(\)/);
 });
