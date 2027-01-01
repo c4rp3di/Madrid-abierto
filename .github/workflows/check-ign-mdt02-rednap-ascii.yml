@@ -1,0 +1,22 @@
+name: Compare IGN MDT02 ASCII WCS with REDNAP benchmarks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-ign-mdt02-rednap-ascii-controls.py'
+      - '.github/workflows/check-ign-mdt02-rednap-ascii.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare-controls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install pyproj
+        run: python -m pip install pyproj
+      - name: Sample decimal WCS ASCII at five REDNAP controls
+        run: python3 scripts/check-ign-mdt02-rednap-ascii-controls.py
