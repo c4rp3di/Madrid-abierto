@@ -73,8 +73,8 @@ try {
     return { source: 'IGN MDT02 live WCS', controls: samples };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || result.result.controls.length !== 5 ||
-      result.result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
+  if (errors.length || result.controls.length !== 5 ||
+      result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
     throw new Error('No se pudieron muestrear los cinco controles de edificios contra el WCS real');
   }
 } finally {
