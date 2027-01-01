@@ -30,7 +30,7 @@ for group,(name,fields,where,limit) in LAYERS.items():
 def probe(item):
  out={k:item[k] for k in ("group","label","field","url")}
  for host in ("geoportal.madrid.es","servpub.madrid.es"):
-  url=out["url"].replace("geoportal.madrid.es",host)
+  url=urllib.parse.quote(out["url"].replace("geoportal.madrid.es",host),safe=":/?&=%")
   host_result={}
   for mode,headers in (("head",HEADERS),("range",{**HEADERS,"Range":"bytes=0-0"})):
    try:
