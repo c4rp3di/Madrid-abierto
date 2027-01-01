@@ -245,3 +245,10 @@ Contacto oficial que figura en el registro: dptocartografia@madrid.es. Próxima 
 Se inspeccionó además el XML ISO 19115 del servicio `SPA_28079_SERVICIO_MDT_MOSAICO_ACTUALIZADO` y su WMS GetCapabilities. Ambos confirman EPSG:25830 como CRS horizontal y los metadatos de producción del MDT, pero no exponen VCS/datum vertical. El WMS anuncia EPSG:3857, EPSG:25830 y CRS:84 para visualización; ninguno es un datum vertical. La respuesta GetCapabilities describe mapas renderizados y no sustituye los tags internos del COG.
 
 Estado: XML de serie PASS; XML de servicio PASS; WMS GetCapabilities PASS; datum vertical publicado en esos recursos NOT FOUND (hallazgo documental); tags COG BLOCKED; respuesta de Cartografía NOT RUN; integración terreno/colisiones BLOCKED.
+
+
+## Iteración geodésica 04 — sondeo numérico WMS (2027-01-01)
+
+Se ejecutó WMS 1.3.0 GetFeatureInfo sobre `MDT_ACTUALIZADO` en la posición de la señal IGN REDNAP 847017. La respuesta JSON devolvió `ALTITUD=644.2235717773438 m`; la reseña de la señal declara H=644.4481 m. Diferencia: -0.224528 m, dentro del RMSE Z de 0.40 m publicado por el Ayuntamiento.
+
+Clasificación: consulta numérica WMS PASS; contraste exploratorio PASS (dentro del RMSE); datum vertical BLOCKED; validación geodésica del MDT NOT RUN. La marca puede estar sobre una estructura y no exactamente en la superficie raster; el WMS no aporta tags GeoTIFF/VCS. No se aplica offset ni se etiqueta el MDT como REDNAP.
