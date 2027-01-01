@@ -22,14 +22,3 @@ jobs:
       - name: Recheck EGM96 grid and sample both geoid grids at Madrid control locations
         run: /usr/bin/python3 scripts/verify-egm96-geoid-grid.py
 
-      - name: Commit the verified local EGM96 grid
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/geodesia/EGM96_15CM_LE.bin data/geodesia/EGM96_15CM_LE.json
-          if ! git diff --cached --quiet; then
-            git commit -m "data: añadir rejilla EGM96 para edificios I3S"
-            git push
-          fi
