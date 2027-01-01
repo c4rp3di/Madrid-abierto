@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/probe-building-footprints.py'
+      - 'scripts/probe-building-footprints-service.py'
       - '.github/workflows/probe-building-footprints.yml'
 
 permissions:
