@@ -159,3 +159,12 @@ Se corrige un caso límite del InputRouter: si una tecla alfabética se pulsa co
 **CI verificada:** run #24 (`53183199178`), commit `7e39f65583a93d31e53e326f323ad87e7bdfe14a`, Node.js 22: **34 tests, 34 PASS, 0 FAIL, 0 SKIP**. El test nuevo reproduce el cambio de mayúsculas/minúsculas.
 
 Base actual del repo: `Madrid-Abierto-Next-v0.7.html`. Prueba de navegador y Android siguen sin ejecutarse; el bloqueo de URL HTTP(S) de preview permanece.
+
+
+## Iteración técnica 06 — CameraRig independiente (2027-01-01)
+
+Se añade `src/game/camera-rig.js`, sin dependencia de Cesium ni del DOM, para mantener yaw, pitch y distancia de cámara; aplicar sensibilidad de arrastre; limitar el pitch; normalizar el yaw tras giros prolongados; y producir la pose que consume Cesium. Se integra en `Madrid-Abierto-Next-v0.8.html`. El movimiento a pie usa el yaw del mismo CameraRig, evitando dos estados de orientación separados. El estado se incluye en DEBUG.
+
+**CI verificada:** run #29 (`53183417433`), commit `0697b85bd34b25593f3e99fece50e77d8ffdb98f`, Node.js 22: **43 tests, 43 PASS, 0 FAIL, 0 SKIP**. Las pruebas cubren yaw/pitch, límites, normalización, reset y conexión estática con Next v0.8.
+
+La cámara sigue sin prueba visual real; APP-005 permanece BLOCKED por ausencia de URL de preview. Android/tacto/GPU permanecen NOT RUN.
