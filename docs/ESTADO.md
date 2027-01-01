@@ -362,3 +362,18 @@ Se comprobaron los servicios municipales MDT_2025 y MDT_ACTUALIZADO:
 En cuatro controles construidos, MDT_2025 presentó media residual +0.1292 m, MAE 0.2428 m y RMSE 0.2642 m frente a H REDNAP. MDT_ACTUALIZADO: media +0.1808 m, MAE 0.2931 m, RMSE 0.3226 m. La muestra no es homogénea ni valida datum vertical; los servicios WMS no publican VCS explícito.
 
 No se cambia la fuente de terreno del juego: el WMS municipal no proporciona un raster de elevación numérico descargable. Se mantiene IGN PNOA MDT02 WCS para la malla, con etiqueta vertical REDNAP inferida y cautela documentada.
+
+
+## Iteración geodésica 16 — metadatos de producción WMS y repetición de acceso raster (2027-01-01)
+
+Se recuperaron las capacidades completas de MDT_2025 y MDT_ACTUALIZADO. Los dos servicios declaran un paso de malla de 10 cm y error medio cuadrático en coordenada Z de 0,40 m. MDT_2025 procede del vuelo de verano de 2023 con regeneración de cuadrículas actualizadas en 2025; MDT_ACTUALIZADO combina vuelos de verano de 2023 y 2024, restitución a cota suelo y líneas de ruptura. Los CRS publicados (EPSG:3857, EPSG:25830 y CRS:84) son horizontales; no aparece VCS ni datum vertical.
+
+La sonda `scripts/probe-madrid-mdt-wms.py`, workflow run `53198290111`, terminó success. GetFeatureInfo devolvió cuatro cotas MDT_ACTUALIZADO en señales REDNAP; las diferencias respecto a las reseñas están dentro del orden del RMSE publicado, pero no constituyen calibración ni validación del datum por la naturaleza de los puntos.
+
+La sonda `scripts/probe-madrid-mdt-raster.py`, run `53199363267`, confirmó WCS 1.0.0, 1.1.1 y 2.0.1 respondiendo `ServiceUnavailable / Service Raster is disabled` (HTTP 200 con XML de excepción). GetMap `image/geotiff` devolvió TIFFs de 200 × 200; la primera ejecución no pudo clasificar internamente el TIFF por un error en la detección de cabecera del propio script. Se corrigió el detector (commit `1ed1e23ca27341776a99fc52f0b08f7a5f3088c9`) y la repetición está en curso: run `53199442478`, resultado de lectura GDAL pendiente.
+
+- Metadatos de resolución/RMSE y producción: PASS.
+- Ausencia de VCS en GetCapabilities: PASS como hallazgo documental.
+- WCS municipal: BLOCKED (servicio raster deshabilitado).
+- Clasificación numérica del GeoTIFF WMS: NOT RUN hasta finalizar la repetición corregida.
+- Aplicar EGM08 al MDT municipal: BLOCKED.
