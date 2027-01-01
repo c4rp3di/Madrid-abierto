@@ -85,3 +85,19 @@ Hallazgos verificables en el HTML:
 - La captura de cámara se conecta al canvas; el joystick tiene su propio pointer capture. La coexistencia táctil real y el comportamiento en móvil siguen NOT RUN.
 
 Estos hallazgos son inspección de código, no una prueba dinámica. No se modificó el HTML durante esta auditoría.
+
+
+## Recuperación y archivo del motor Legacy (2027-01-01)
+
+Se ha incorporado al repositorio el archivo que el usuario subió como `Madrid-Abierto-v1.5-primera-tesela-webgl2.html`. Tras inspeccionar su contenido, se ha movido sin modificar sus bytes a `legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html`.
+
+Identificación estática del archivo:
+- Renderizador propio sobre WebGL2 y canvas, sin dependencia de CesiumJS.
+- Incluye carga de datos de ciudad basada en OpenStreetMap/Overpass.
+- Conserva lógica de jugador, cámara, vehículos y elementos urbanos del motor anterior.
+- Contiene además un panel/experimento de lectura y decodificación de una muestra 3D Tiles de Geoportal (Zona 1); esto no convierte el archivo en la base Next ni implica que esa integración esté validada como mundo jugable.
+- El título interno del HTML dice `Madrid Abierto · Base Geoportal v0.6`; el nombre original del archivo indicaba v1.5. Se conserva esa discrepancia en el nombre descriptivo para no alterar metadatos ni atribuirle una versión interna no confirmada.
+
+Clasificación: **Legacy archivado — identidad compatible con el motor WebGL2 anterior, pendiente de auditoría funcional completa**. Se mantiene aislado de Next y no se reutilizarán automáticamente su motor, geometrías ni datos como dependencias. El HTML se ha movido sin cambios de contenido; no se ha probado dinámicamente.
+
+Registro GitHub: creación del archivo en `legacy/` y retirada de la ruta anterior mediante commits separados. El README enlaza ahora ambas bases por separado.
