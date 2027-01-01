@@ -110,6 +110,7 @@ try {
     const after = await page.evaluate(() => window.MadridAbiertoNext.getPlayer());
     const collider = await page.evaluate(() => window.MadridAbiertoNext.getBuildingCollidersState());
     const movedNorthSouth = Math.abs(after.lat - before.lat) * 6378137;
+    process.stdout.write(JSON.stringify({ debug: label, setup, before, after, collider, movedNorthSouth }) + '\\n');
     assert.ok(movedNorthSouth < 0.8,
       label + ': el jugador no debe atravesar la huella municipal; desplazamiento=' + movedNorthSouth);
     assert.equal(after.speed, 0, label + ': la colisión debe dejar la velocidad a cero');
