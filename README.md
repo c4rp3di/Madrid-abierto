@@ -15,8 +15,10 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 ## Versión actual
 
 - [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`.
-- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js`.
-- Módulos geodésicos: `src/geo/egm08-rednap.js` y `src/geo/height-datum.js` (conversión vertical estricta; aún no conectados al proveedor MDT).
+- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js` y `src/game/terrain-runtime.js`.
+- Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable.
+- Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
+- Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
 
 ## Historial Next
 
@@ -29,7 +31,7 @@ Tags Git: `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8` y `v0.9`. Los snapshots v0.6–
 
 ## Pruebas
 
-Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test de `index.html` con CesiumJS real y endpoints geográficos simulados. La suite no valida datos municipales reales, Android ni rendimiento del dispositivo.
+Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test integrado de `index.html` con WCS simulado. Workflows dedicados comprueban además CORS, descarga de teselas IGN reales, conversión EGM08, persistencia OPFS/IndexedDB e incorporación de una malla real a CesiumJS 1.148.1. La instalación completa de las 707 teselas, los paquetes Multipatch, Android y el rendimiento en dispositivo siguen pendientes.
 
 ## Criterio de estado
 
