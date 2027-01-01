@@ -21,7 +21,7 @@ Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **
 
 ## Pruebas locales
 
-Requiere Node.js con soporte ES Modules. Ejecuta `npm test` para lanzar las pruebas unitarias. GitHub Actions añade un smoke test DOM de InputRouter en Chromium headless; no equivale a probar la escena Cesium ni el juego completo. Estas pruebas no sustituyen la integración con Cesium ni la validación en navegador o Android.
+Requiere Node.js con soporte ES Modules. Ejecuta `npm test` para lanzar las pruebas unitarias. GitHub Actions ejecuta un smoke test DOM de InputRouter y un smoke test de Next v0.8 con CesiumJS en Chromium headless. Este último simula los endpoints geográficos; no valida datos municipales reales ni Android. Estas pruebas no sustituyen la integración con Cesium ni la validación en navegador o Android.
 
 ## Criterio de estado
 
