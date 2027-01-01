@@ -60,16 +60,16 @@ test('stride 2 reduce la malla y conserva el último borde de la tesela', () => 
 });
 
 test('omite celdas con NODATA y rechaza teselas sin triángulos válidos', () => {
-  const values = [10,11,12,13,-999,15,16,17,18];
+  const values = [10,11,12,13,14, -999,16,17,18,19,20,21,22,23,24,25];
   const mesh = buildTerrainMeshGeometry({
-    grid:fixture(values),geoidGrid,tileEasting:1000,tileNorthing:2000,stride:1,
+    grid:{ncols:4,nrows:4,cellSize:2,westCenter:1001,northCenter:2007,noDataValue:-999,values:Float64Array.from(values)},geoidGrid,tileEasting:1000,tileNorthing:2000,stride:1,
     geographicFromUtm:(e,n)=>({longitudeDegrees:e/100000,latitudeDegrees:n/100000}),
     geoidSampler:()=>51,
     cartesianFromDegrees:(lon,lat,h)=>({x:lon,y:lat,z:h}),
   });
-  assert.equal(mesh.vertexCount,8);
-  assert.ok(mesh.triangleCount < 8);
-  await assert.rejects(async () => buildTerrainMeshGeometry({
+  assert.equal(mesh.vertexCount,15);
+  assert.equal(mesh.triangleCount,10);
+  assert.throws(() => buildTerrainMeshGeometry({
     grid:{...fixture([-999,-999,-999,-999,-999,-999,-999,-999,-999])},
     geoidGrid,tileEasting:1000,tileNorthing:2000,stride:1,
     geographicFromUtm:(e,n)=>({longitudeDegrees:e/100000,latitudeDegrees:n/100000}),
