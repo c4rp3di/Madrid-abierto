@@ -59,3 +59,10 @@ La suite #314 (`53208746795`) pasa con 125/125 Node, InputRouter BROWSER e INDEX
 Los workflows de terreno #7 (`53209711097`, `53209710916`) han pasado con una tesela WCS IGN real en Puerta del Sol: H=648,227449 m, N EGM08=51,111680 m y h elipsoidal=699,339129 m. Se cargaron nueve teselas de 2 m en CesiumJS 1.148.1, sin fallos, y se reutilizaron nueve en la segunda actualización. Esto es una validación real de una ventana local, no de todo Madrid. El VCS del WCS sigue inferido.
 
 La suite principal #333 (`53209710962`) pasa. La inspección de huellas #4 (`53209476588`) confirma que el ZIP SHP_ID3D y los endpoints alternativos consultados devuelven HTTP 403 desde CI; las colisiones siguen BLOCKED y las cotas coincidentes I3S/MDT02 siguen NOT RUN.
+
+
+## Integración I3S + MDT02 real en una escena — 2027-01-01
+
+Workflow #1 (`53210144390`) PASS: la capa I3S oficial y el WCS MDT02 real funcionaron juntos en CesiumJS 1.148.1. WCS HTTP 200, 1 tesela MDT activa, jugador groundHeight 700,1 m; 44 teselas I3S cargadas, 898 eventos visibles, 141 solicitudes de geometría (48,7 MB), 70 páginas, cero fallos, cero errores JS, WebGL 2 y 102 frames. Streaming positivo en las cinco zonas probadas. Suite principal #343 (`53210144454`) PASS.
+
+No se ha medido aún la base de edificios contra el terreno en el mismo XY; colliders siguen BLOCKED por el HTTP 403 de las fuentes poligonales desde CI. Android físico sigue NOT RUN.
