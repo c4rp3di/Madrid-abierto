@@ -1,0 +1,25 @@
+name: Compare IGN MDT02 WCS with Madrid REDNAP benchmarks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-ign-mdt02-rednap-controls.py'
+      - '.github/workflows/check-ign-mdt02-rednap-controls.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare-controls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL and pyproj
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+          python -m pip install pyproj
+      - name: Sample WCS at five official REDNAP benchmarks
+        run: python3 scripts/check-ign-mdt02-rednap-controls.py
