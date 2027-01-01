@@ -116,3 +116,10 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CI-009 | Automatización | Suite completa de Next v0.9 y pruebas de interacción | PASS | Run #75 (`53185957666`), commit `2f1b2901e2fe59bf5ddbb99244e0ddc3ac34e63d`: 70/70 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
 | APP-007 | Datos reales | Validar muestreo, altura y movimiento con los ocho tilesets/OSM reales | NOT RUN | El smoke test intercepta y simula las respuestas geográficas |
 | ANDROID-001 | Dispositivo | Validar controles, cámara, sombra y reinicio en Android | NOT RUN | Requiere ejecutar la build en dispositivo físico |
+
+| REPO-001 | Estructura | Sustituir HTML Next v0.4–v0.8 por `index.html` | PASS | Árbol `main` verificado: una sola página Next en raíz; versiones anteriores retiradas |
+| REPO-002 | Historial | Preservar hitos v0.4–v0.9 mediante tags Git | PASS | Tags v0.4, v0.5, v0.6, v0.7, v0.8 y v0.9 existen; v0.6–v0.8 son snapshots que omiten solo el workflow CI por límite de permisos |
+| LEGACY-001 | Archivo | Verificar integridad de `legacy/Game.zip` | PASS | ZIP de 2.184.935 bytes, 12 entradas, CRC correcto |
+| LEGACY-002 | Archivo | Extraer Legacy Game sin `__pycache__` ni `.pyc` y retirar ZIP | PASS | 11 archivos extraídos en `legacy/Game/`; ZIP retirado; árbol remoto sin bytecode/caché |
+| LEGACY-003 | Sintaxis | Revisar scripts y datos de Legacy Game | PASS (estática) | 6 JS pasan `node --check`; conversor Python compila; JSON parsea 1.745 + 2.247 registros. No prueba funcional de Legacy |
+| CI-010 | Automatización | CI v0.9 y consolidación del repositorio | PASS | Run #85 (`53186641885`): 70/70 Node PASS, InputRouter BROWSER PASS, INDEX v0.9 BROWSER PASS y job de consolidación PASS |

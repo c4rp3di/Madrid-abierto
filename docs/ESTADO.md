@@ -198,7 +198,7 @@ Pruebas sintéticas: cabeceras corner/center, orientación, interpolación, NODA
 
 ## Estado vigente tras la revisión v0.9 (2027-01-01)
 
-Las pruebas de esta revisión son **PASS en Node/Chromium con datos geográficos simulados**, no en el mapa real. El ZIP de Legacy está en proceso de extracción controlada a `legacy/Game/`; se excluyen `__pycache__` y `.pyc`. Las versiones HTML v0.4–v0.8 se archivarán mediante tags Git y se retirarán de `main` tras superar la suite.
+Las pruebas de esta revisión son **PASS en Node/Chromium con datos geográficos simulados**, no en el mapa real. La rama `main` contiene ahora solo `index.html` para Next; v0.4–v0.9 están preservadas mediante tags Git. `legacy/Game.zip` se extrajo a `legacy/Game/` sin `__pycache__` ni `.pyc` y se retiró tras verificar la extracción.
 
 ## Auditoría del paquete Legacy Game (2027-01-01)
 
@@ -209,4 +209,14 @@ Se ha inspeccionado `legacy/Game.zip` mediante GitHub Actions:
 - El motor es un Legacy WebGL2 propio, con OSM/Overpass, elevación Terrarium, almacenamiento IndexedDB, importación local de edificios Multipatch, mapa, vehículos y vuelo arcade. Se conserva aislado; no se importan sus dependencias ni se mezcla con Next.
 - La ruta de conversión usa triangulación de anillos y fallback por envolvente convexa que puede perder patios/entrantes; no se considera fuente de colisiones fiable sin auditoría geométrica y datum.
 
-La extracción se ejecutará de forma atómica en el job de consolidación, después de que la suite pase. El ZIP se eliminará solo después de comprobar integridad y existencia de archivos extraídos.
+**Extracción completada:** `legacy/Game/` contiene 11 archivos, sin cachés Python; `legacy/Game.zip` ya no está en la rama. Se verificaron `node --check` en los seis scripts JavaScript, compilación sintáctica del conversor Python y parseo de los dos JSON (1.745 y 2.247 registros). Estas comprobaciones son estáticas; el juego Legacy no se ha ejecutado ni se ha integrado en Next.
+
+
+## Consolidación de la rama y tags (2027-01-01)
+
+GitHub Actions run #85 (`53186641885`) completó:
+- **70/70 pruebas Node PASS**.
+- **InputRouter BROWSER PASS**.
+- **INDEX v0.9 BROWSER PASS** en Chromium headless.
+- Job `consolidate-repository` **PASS**: tags v0.4–v0.9 creados, ZIP expandido sin caché y cinco HTML Next históricos retirados de la raíz.
+- Árbol de `main` verificado: `index.html` es el único HTML Next en raíz; `legacy/Game.zip` no existe; no hay `__pycache__` ni `.pyc` en `legacy/Game/`.

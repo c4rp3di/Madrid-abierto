@@ -9,6 +9,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - [Fuentes de datos](docs/FUENTES-DATOS.md)
 - [Matriz de pruebas](docs/MATRIZ-PRUEBAS.md)
 - [Historial de versiones](docs/VERSIONES.md)
+- [Resumen de Next v0.9](docs/RELEASE-NEXT-v0.9.md)
 
 ## Versión actual
 
@@ -18,12 +19,12 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 
 ## Historial Next
 
-Los hitos v0.4, v0.5, v0.6, v0.7 y v0.8 se conservan como tags Git. La rama `main` mantiene una sola página ejecutable: `index.html`.
+Tags Git: `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8` y `v0.9`. Los snapshots v0.6–v0.8 omiten solo el workflow CI por límite de permisos; se documenta en [VERSIONES](docs/VERSIONES.md).
 
 ## Legacy
 
 - [Motor Legacy v1.5 — WebGL2](legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html): motor histórico aislado.
-- `legacy/Game/`: ampliación Legacy extraída del ZIP, excluyendo cachés Python. No es dependencia de Next.
+- [Ampliación Legacy Game](legacy/Game/index.html): juego WebGL2 anterior, extraído del ZIP sin `__pycache__`. Incluye sus módulos y datos JSON bajo `legacy/Game/`; no es dependencia de Next.
 
 ## Pruebas
 

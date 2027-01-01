@@ -20,7 +20,7 @@ El test de página completa usa CesiumJS real con respuestas ArcGIS/OSM simulada
 
 ## Archivo Legacy
 
-Se preservan los hitos Next v0.4–v0.8 mediante tags Git. El paquete `legacy/Game.zip` se extrae a `legacy/Game/` excluyendo `__pycache__` y `.pyc`. Ningún código Legacy pasa a ser dependencia de Next.
+Se preservan los hitos Next v0.4–v0.8 mediante tags Git. El paquete `legacy/Game.zip` se extrajo a `legacy/Game/` excluyendo `__pycache__` y `.pyc`; el ZIP se retiró después de verificar la extracción. Ningún código Legacy pasa a ser dependencia de Next.
 
 
 Consolidación de repositorio: la CI crea tags históricos v0.4–v0.8, preservando los snapshots de código. En los tags v0.6–v0.8 se omite únicamente el archivo de workflow de CI para respetar el límite de permisos de GitHub Actions; el resto del árbol de cada hito se conserva. Después se extrae `legacy/Game.zip` sin bytecode/caché y se retiran las páginas Next versionadas de la raíz.
