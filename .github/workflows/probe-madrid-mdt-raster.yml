@@ -1,0 +1,22 @@
+name: Probe Madrid MDT raster access
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-mdt-raster.py'
+      - '.github/workflows/probe-madrid-mdt-raster.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  raster-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install raster reader
+        run: python3 -m pip install --break-system-packages rasterio pyproj
+      - name: Probe WCS and GeoTIFF extraction
+        run: python3 scripts/probe-madrid-mdt-raster.py
