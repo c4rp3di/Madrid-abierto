@@ -410,3 +410,14 @@ Los tres primeros intentos fallaron por una aserción del test que leía `longit
 **Alcance:** esto es emulación móvil en Chromium de escritorio, no prueba en Android físico. Xiaomi/Android y rendimiento real siguen NOT RUN.
 
 CI principal run #237 `53200011887`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS tras la integración de terreno.
+
+
+## Iteración 16 — controles táctiles y descarga de edificios 3D (2027-01-01)
+
+- Chromium móvil emulado, 412×915: joystick analógico, drag-look, cuatro direcciones, correr, saltar, liberación de botones y consola limpia: **PASS**, workflow #6 `53200633644`.
+- CI principal run #245 `53200847370`: **116/116 Node PASS**, InputRouter BROWSER PASS, INDEX v0.9 BROWSER PASS.
+- Se limitó la instrumentación de joystick/salto a `?test=1`.
+- Catálogo municipal 3D actualizado inspeccionado: 5 categorías; 21 ZIP Multipatch distritales (222.38 MB publicados), más Multipatch+MDT por barrio, IFC4x3+MDT por barrio, Multipatch por manzana y OBJ por manzana (las cuatro últimas requieren selección en visor).
+- Acceso desde GitHub Actions: 21/21 ZIP distritales y 4 recursos alternativos probados (I3S ciudad, I3S en construcción, shapefile 2D ID_3D y ZIP tema 01) HTTP 403 en HEAD y GET Range.
+- Una sesión de navegador inició aparentemente la descarga de Moratalaz sin Access Denied, pero no se pudo verificar su finalización ni obtener el archivo. No cuenta como PASS de descarga.
+- Edificios LOD2 offline: **BLOCKED**. No se ha importado ningún paquete. Android/Xiaomi: **NOT RUN**.
