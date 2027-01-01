@@ -194,7 +194,7 @@ Esta sección es la referencia actual; las filas COLL-001 anteriores reflejan et
 | COLL-004 | Geodesia | Contraste de Z superior con MDT02 real | PASS parcial | Workflow #8 `53214574391`: 40/40 WCS válidos; 20 emparejados, residual máximo absoluto 3,72 m; VCS sigue inferido |
 | COLL-005 | Datos | Generador y formato binario MDCOLV2 | PASS (fixture) | Builder #11 `53215190200`; fixture verifica offsets, cabecera, manifiesto y bloques gzip |
 | COLL-006 | Runtime | Caché LRU, holes, multipartes y fallback de altura | PASS (Node.js/CI) | Suite principal #416 `53215512654`: 136/136 PASS, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
-| COLL-007 | Datos | Integridad estructural del paquete real local | PASS (local) | 497 teselas, 159.734 copias, 12.641.691 bytes; 40 controles encontrados dentro de sus polígonos |
+| COLL-007 | Datos | Integridad estructural del paquete real local | PASS (local) | `verify_building_colliders_pack.py`: 497 bloques gzip, 159.734 copias, 153.123 huellas únicas, offsets y recuentos verificados; 40 controles dentro de sus polígonos |
 | COLL-008 | Integración | Bloqueo del jugador ante huella sin ALTURA usando topZ-terreno | PASS (Chromium, sintético) | Browser #15 `53215401205`; usa MDT02 ortométrico y margen de 4 m |
 | COLL-009 | Resiliencia | Movimiento fail-closed cuando no está el paquete | PASS (Chromium) | Browser #15 `53215401205`; jugador detenido sin excepciones JS |
 | COLL-010 | Datos | Fallback conservador de 4 m para edificios sin ALTURA | PASS (contraste + sintético) | 16/20 controles sin ALTURA quedan por encima de 1,65 m tras el margen; no es un VCS oficial |
