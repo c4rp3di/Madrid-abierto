@@ -398,3 +398,29 @@ El servicio WCS declara alturas ortométricas, pero la ficha de cobertura no exp
 - Las zonas 3D ArcGIS continúan siendo streaming remoto; no hay todavía paquete offline de edificios.
 - Colisiones de terreno/edificios, física del personaje y primer coche siguen pendientes de integración y aceptación.
 - Android/Xiaomi y rendimiento móvil: NOT RUN en esta iteración.
+
+
+## 21. Segunda vía municipal: WMS MDT_2025 y GeoTIFF paletizado (2027-01-01)
+
+Se investigaron dos servicios raster oficiales:
+- `https://servpub.madrid.es/georaster/ELEVACIONES/MDT_2025/ows`
+- `https://servpub.madrid.es/georaster/ELEVACIONES/MDT_ACTUALIZADO/ows`
+
+Resultados:
+- WMS GetCapabilities: HTTP 200 en ambos servicios; capas `MDT_2025` y `MDT_ACTUALIZADO` disponibles.
+- WCS GetCapabilities 2.0.1: el servidor devuelve XML de excepción `ServiceUnavailable`, texto `Service Raster is disabled`; no publica CoverageId ni DescribeCoverage.
+- WMS GetMap `image/tiff`: rechazado con ServiceException.
+- WMS GetMap `image/geotiff`: HTTP 200, pero GDAL identifica los GeoTIFF como banda Byte con interpretación Palette, no como banda numérica de elevación. Incluyen georreferenciación EPSG:25830, pero sus valores son índices de color; no se deben usar como alturas del terreno.
+- Los ZIP municipales 2025, 2026, malla 2023 y líneas de ruptura siguen devolviendo HTTP 403 (478–512 bytes HTML) desde GitHub Actions, incluso con cabeceras de navegador.
+
+### WMS GetFeatureInfo en cuatro señales REDNAP
+
+El WMS devuelve atributos de elevación para las señales 847001, 847003, 847004 y 847017. Para MDT_2025 se obtuvieron respectivamente 666.5700, 668.6107, 658.1771 y 644.2209 m frente a H REDNAP 666.1725, 668.3682, 658.0732 y 644.4481 m.
+
+- Residuales MDT_2025 − H: +0.3975, +0.2425, +0.1039 y −0.2272 m.
+- Media +0.1292 m; MAE 0.2428 m; RMSE 0.2642 m.
+- MDT_ACTUALIZADO en la misma sonda: media +0.1808 m; MAE 0.2931 m; RMSE 0.3226 m.
+
+Estos cuatro puntos están sobre bordillos, base de fuente u otras superficies construidas, no forman una muestra homogénea de terreno abierto. Los residuales son compatibles con el RMSE municipal publicado (0.40 m), pero no validan el datum vertical. Tampoco se ha identificado un VCS explícito en las capacidades WMS.
+
+**Conclusión:** WMS es útil para visualización y consulta puntual, pero el GeoTIFF paletizado no es un DEM numérico y WCS está deshabilitado. No sustituye al WCS numérico del IGN MDT02 para la malla de terreno. Se mantiene la cautela sobre la inferencia REDNAP de la fuente IGN.
