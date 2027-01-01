@@ -546,3 +546,6 @@ Se conectó `src/game/building-colliders.js` al bucle de movimiento de `index.ht
 - Workflow móvil emulado #17 `53213507824`, integración terreno #13 `53213507825` e I3S+MDT02 real #3 `53213507810`: PASS.
 
 El flag `?collisions=1` sigue optativo. La prueba browser #15 `53215401205` PASS: el fallback topZ-terreno bloquea el movimiento con una huella sintética y la ausencia del paquete aplica fail-closed. La prueba WCS ampliada #8 `53214574391` PASS: 40/40 controles reales, 20 emparejados y 20 no emparejados. El paquete municipal real v2 (497 teselas) está generado y estructuralmente verificado en el entorno de trabajo, pero no se ha añadido al repositorio; por eso `COLL-001` (colisión jugable con datos municipales reales) permanece **NOT RUN**. Android físico sigue **NOT RUN**.
+
+
+La suite principal tras el runtime de paquete v2 terminó PASS: run #416 `53215512654`, 136/136 Node, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba específica de colisionadores browser #15 `53215401205` también PASS.
