@@ -23,7 +23,10 @@ jobs:
           sudo apt-get install --yes gdal-bin unzip
       - name: Download official Madrid MDT COG archive
         run: |
-          curl --fail --location --retry 3 --retry-delay 3 \
+          curl --fail --location --http1.1 --retry 3 --retry-all-errors --retry-delay 3 \
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36" \
+            --referer "https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=SPA_28079_SERVICIO_MDT_MOSAICO_ACTUALIZADO" \
+            --header "Origin: https://geoportal.madrid.es" \
             https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZADO/MDT/MOSAICO/MDT_1m.zip \
             --output MDT_1m.zip
           stat --printf='MDT ZIP bytes: %s\n' MDT_1m.zip
