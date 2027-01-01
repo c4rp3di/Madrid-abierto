@@ -2,39 +2,43 @@
 
 **Fecha:** 2027-01-01  
 **Rama:** `main`  
-**Base Next identificada:** `Madrid-Abierto-Next-v0.4.html`  
-**SHA del blob conocido:** `48f1ac814d1514c395b5f1246fde8ba488a0c23b`
+**Base Next actual:** `index.html` — versión 0.9  
+**SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`
 
 ## Estado ejecutivo
 
-El repositorio contiene una base HTML Next v0.4 y un README mínimo. Esta documentación establece el plan y registra el punto de partida; no significa que las fases de juego estén completadas.
+Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git, no como copias HTML paralelas. El motor Legacy permanece separado.
 
-## Base actual conocida
+La corrección v0.9 aborda los seis hallazgos de la revisión del 01-01-2027: exclusión del avatar en el muestreo de alturas, límite de ascenso por muestra, etiquetas correctas de desplazamiento lateral, sombra sobre la cota del suelo, aviso para `file://` y remuestreo al reiniciar.
 
-Según la inspección previa de v0.4:
-- CesiumJS 1.148.1 y ocho zonas municipales.
-- Joystick táctil y cámara drag-look.
-- Avatar provisional compuesto por entidades geométricas simples.
-- Terreno fallback basado en el elipsoide.
-- La consulta de altura de teselas no equivale al MDT municipal ni a una superficie física de juego.
+**CI verificada:** run #75 (`53185957666`), commit `2f1b2901e2fe59bf5ddbb99244e0ddc3ac34e63d`: **70/70 pruebas Node PASS**, **InputRouter BROWSER PASS** y **INDEX v0.9 BROWSER PASS** en Chromium headless. La prueba utiliza CesiumJS real, pero respuestas simuladas para los tilesets y OSM.
 
-## Funciones que todavía no se consideran implementadas
+## Estado funcional actual
 
-- Personaje definitivo y controlador de movimiento integrado y probado.
-- Cámara de juego desacoplada y estable en dispositivo.
-- Terreno municipal validado con datum vertical conocido.
-- Colisiones físicas fiables con edificios y entorno.
-- Vehículos y entrada/salida.
-- Instalador automático offline-first de datos.
-- Guardado y recuperación de partida.
-- Tráfico, peatones y actividades.
+- Página Next v0.9 arranca en Chromium con CesiumJS y crea el avatar.
+- Movimiento con teclado, botones direccionales y cámara drag-look comprobado con servicios geográficos simulados.
+- Las pruebas cubren la llamada de muestreo con las cinco entidades del avatar excluidas y el rechazo de subidas mayores de 0,45 m por muestra.
+- La cruceta se anuncia como desplazamiento lateral, que es lo que hace el controlador.
+- La sombra usa la altura del suelo y se actualiza al cambiarla.
+- Al abrir por `file://` se muestra una advertencia indicando que se necesita HTTP(S).
+- Reiniciar vuelve a muestrear el suelo; se espera a que termine una muestra en curso antes de solicitar la nueva.
+- `src/geo/egm08-rednap.js` sigue aislado: no se ha conectado aún al proveedor de terreno.
 
-## Fases y bloqueos
+## Límites y bloqueos
+
+- Los seis fallos se han corregido a nivel de código y cubierto con pruebas automatizadas; todavía no se han reproducido ni validado con los datos municipales reales.
+- Carga de las ocho zonas ArcGIS reales y OSM: **NOT RUN**.
+- Exactitud del suelo, edificios, cubiertas y datum vertical: **NOT RUN / BLOCKED** hasta contrastar con MDT y EGM08-REDNAP oficiales.
+- Colisiones físicas: **BLOCKED**.
+- Android, pantalla táctil real, GPU, RAM, temperatura y rendimiento Xiaomi: **NOT RUN**.
+- Vehículos, tráfico, peatones, guardado e instalador offline-first: **NOT RUN**.
+
+## Fases
 
 | Fase | Estado | Motivo / siguiente condición |
 |---|---|---|
-| 0 — Base Next | Base identificada; validación de aceptación pendiente | Confirmar carga y diagnóstico sobre versión exacta |
-| 1 — Juego a pie | En desarrollo / integración pendiente | Probar avatar, movimiento, joystick y cámara |
+| 0 — Base Next | PASS en smoke test Chromium simulado | Falta aceptación con datos municipales reales y dispositivo |
+| 1 — Juego a pie | Integración básica PASS en Chromium simulado | Falta tacto Android y movimiento sobre geometría real |
 | 2 — Terreno y colisiones | BLOCKED | Integrar MDT, resolver datum y validar colliders |
 | 3 — Primer coche | BLOCKED | Depende de fases 1 y 2 |
 | 4 — Movilidad terrestre ampliada | NOT RUN | Depende del sistema común y primer coche |
@@ -43,26 +47,17 @@ Según la inspección previa de v0.4:
 | 7 — Instalador y persistencia | NOT RUN | Diseñar e implementar tras fijar manifiesto |
 | 8 — Optimización y aceptación | NOT RUN | Requiere build integrada y pruebas en dispositivos |
 
-## Hallazgos geoespaciales que condicionan el desarrollo
-
-- Las alturas ortométricas del MDT no deben mezclarse sin transformación con alturas elipsoidales.
-- Para Madrid se ha identificado EGM08-REDNAP como modelo geoidal oficial de referencia.
-- Los metadatos revisados de Multipatch no declaran referencia vertical suficiente.
-- SIGMA ofrece alturas relativas útiles, pero `Z_HUELLA` no es una referencia independiente de terreno.
-- La geometría visual no es un collider fiable por defecto.
-
 ## Pruebas de dispositivo
 
-No se registra aquí ningún PASS de jugabilidad en Android para v0.4. Las pruebas estáticas, sintéticas o de fuentes de datos no sustituyen la comprobación en navegador/dispositivo. ApkRunner debe reservarse para una build preparada y una secuencia compacta de pruebas táctiles.
+No se registra ningún PASS de jugabilidad Android. Los resultados Chromium/Node no prueban tacto real, GPU, rendimiento, batería, RAM ni temperatura. ApkRunner se reservará para una build preparada y una secuencia compacta de pruebas táctiles.
 
-## Próximas tareas técnicas
+## Próximas tareas
 
-1. Recuperar y revisar el contenido actual de v0.4 desde el repositorio antes de editarlo.
-2. Comprobar la estructura real del proyecto y decidir la extracción gradual de módulos sin romper el HTML ejecutable.
-3. Preparar diagnóstico reproducible: versión, FPS, errores, teselas, caché, coordenadas, altura, modo de movilidad y entradas.
-4. Cerrar la referencia vertical del MDT y establecer puntos de control.
-5. Implementar y probar el núcleo a pie antes de ampliar el alcance.
-6. Mantener el registro de pruebas con evidencia y estado explícito.
+1. Validar disponibilidad, CORS y contenido de las ocho zonas municipales y OSM reales.
+2. Probar el muestreo con edificios reales y MDT, sin dar por buena una altura hasta resolver la referencia vertical.
+3. Incorporar y validar la rejilla oficial IGN EGM08-REDNAP.
+4. Diseñar terreno/colliders independientes de la malla visual.
+5. Validar el núcleo a pie en Android antes de iniciar el primer coche.
 
 ## Registro de cambios
 
@@ -199,3 +194,8 @@ Se añade `src/geo/egm08-rednap.js`:
 Pruebas sintéticas: cabeceras corner/center, orientación, interpolación, NODATA, límites, dimensiones y signo vertical. **CI verificada:** run #53 (`53184184713`), commit `916c47ca821f22dd214b6c395fa89367e09f3655`, Node.js 22: **57/57 tests PASS**, más los dos smoke tests Chromium (InputRouter y Next v0.8).
 
 **Límite:** no se ha incorporado la rejilla IGN real al repo ni probado este parser contra el archivo oficial completo. Tampoco se ha conectado al terreno/altura del jugador. La referencia vertical de los edificios/MDT sigue siendo bloqueo para colisiones.
+
+
+## Estado vigente tras la revisión v0.9 (2027-01-01)
+
+Las pruebas de esta revisión son **PASS en Node/Chromium con datos geográficos simulados**, no en el mapa real. El ZIP de Legacy está en proceso de extracción controlada a `legacy/Game/`; se excluyen `__pycache__` y `.pyc`. Las versiones HTML v0.4–v0.8 se archivarán mediante tags Git y se retirarán de `main` tras superar la suite.

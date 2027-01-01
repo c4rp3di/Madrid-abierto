@@ -1,32 +1,34 @@
 # Madrid Abierto
 
-Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** se desarrolla de forma independiente del motor antiguo (**Legacy**).
+Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es independiente del motor antiguo (**Legacy**).
 
-## Documentación del proyecto
+## Documentación
 
-- [Plan maestro](docs/PLAN-MAESTRO.md) — alcance, arquitectura, instalación offline-first y fases.
-- [Estado del proyecto](docs/ESTADO.md) — base identificada, estado real, bloqueos y próximas tareas.
-- [Fuentes de datos](docs/FUENTES-DATOS.md) — Geoportal, MDT, EGM08-REDNAP, SIGMA, Catastro e IGN.
-- [Matriz de pruebas](docs/MATRIZ-PRUEBAS.md) — pruebas, estados y criterios de aceptación.
+- [Plan maestro](docs/PLAN-MAESTRO.md)
+- [Estado del proyecto](docs/ESTADO.md)
+- [Fuentes de datos](docs/FUENTES-DATOS.md)
+- [Matriz de pruebas](docs/MATRIZ-PRUEBAS.md)
+- [Historial de versiones](docs/VERSIONES.md)
 
-## Base de desarrollo
+## Versión actual
 
-- [Madrid-Abierto-Next-v0.8.html](Madrid-Abierto-Next-v0.8.html) — integra CameraRig independiente para cámara y movimiento relativo.
-- [Madrid-Abierto-Next-v0.7.html](Madrid-Abierto-Next-v0.7.html) — integra InputRouter modular y diagnóstico de entrada.
-- [Madrid-Abierto-Next-v0.6.html](Madrid-Abierto-Next-v0.6.html) — añade controles direccionales táctiles visibles.
-- [Madrid-Abierto-Next-v0.5.html](Madrid-Abierto-Next-v0.5.html) — primera integración del controlador de movimiento modular.
-- [Madrid-Abierto-Next-v0.4.html](Madrid-Abierto-Next-v0.4.html) — base anterior conservada como referencia.
-- [Legacy v1.5 — motor WebGL2](legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html) — archivo histórico separado; se conserva como referencia y no es dependencia de Next.
-- Rama principal: `main`.
+- [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`.
+- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js`.
+- Módulo geodésico: `src/geo/egm08-rednap.js` (todavía no conectado al proveedor de terreno).
 
-## Núcleo geodésico
+## Historial Next
 
-- `src/geo/egm08-rednap.js` — parser ASC, interpolación bilineal y conversión de alturas EGM08-REDNAP (módulo aislado; no conectado aún al terreno).
+Los hitos v0.4, v0.5, v0.6, v0.7 y v0.8 se conservan como tags Git. La rama `main` mantiene una sola página ejecutable: `index.html`.
 
-## Pruebas locales
+## Legacy
 
-Requiere Node.js con soporte ES Modules. Ejecuta `npm test` para lanzar las pruebas unitarias. GitHub Actions ejecuta un smoke test DOM de InputRouter y un smoke test de Next v0.8 con CesiumJS en Chromium headless. Este último simula los endpoints geográficos; no valida datos municipales reales ni Android. Estas pruebas no sustituyen la integración con Cesium ni la validación en navegador o Android.
+- [Motor Legacy v1.5 — WebGL2](legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html): motor histórico aislado.
+- `legacy/Game/`: ampliación Legacy extraída del ZIP, excluyendo cachés Python. No es dependencia de Next.
+
+## Pruebas
+
+Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test de `index.html` con CesiumJS real y endpoints geográficos simulados. La suite no valida datos municipales reales, Android ni rendimiento del dispositivo.
 
 ## Criterio de estado
 
-La documentación distingue PASS, FAIL, BLOCKED y NOT RUN. Los resultados históricos de investigación o pruebas sintéticas no se presentan como validación de jugabilidad en Android. Las funciones solo se considerarán terminadas cuando se integren y superen sus pruebas correspondientes.
+La documentación distingue PASS, FAIL, BLOCKED y NOT RUN. No se presentan pruebas sintéticas o de escritorio como validación de jugabilidad en Android.

@@ -2,7 +2,7 @@
 
 **Estado del documento:** línea base de planificación.  
 **Fecha de revisión:** 2027-01-01.  
-**Base Next identificada:** `Madrid-Abierto-Next-v0.4.html` en `main`.
+**Base Next actual:** `index.html` v0.9 en `main`; hitos v0.4–v0.8 conservados mediante tags Git.
 
 ## 1. Objetivo del producto
 
@@ -111,7 +111,7 @@ La partida y los datos del jugador deben permanecer en el dispositivo salvo acci
 4. Añadir proveedor de suelo y colisionadores solo después de cerrar la referencia vertical y el formato de geometría.
 5. Ejecutar pruebas de navegador y reservar la validación táctil Android para una build compacta.
 
-El módulo `src/game/player-controller.js` está integrado en Next v0.5 a v0.8. v0.6 añade controles direccionales táctiles visibles; v0.7 extrae teclado/cruceta/carrera a `src/game/input-router.js`; v0.8 extrae orientación y pose de cámara a `src/game/camera-rig.js`. El movimiento a pie consume el yaw del CameraRig, manteniendo desacoplada la simulación de Cesium. Los módulos tienen pruebas Node y el InputRouter supera un smoke test DOM en Chromium headless mediante GitHub Actions. Además, un smoke test Chromium ejecuta Next v0.8 completo con CesiumJS real y respuestas simuladas de tilesets/OSM; valida arranque, avatar, movimiento y cámara, pero no la malla municipal real ni el rendimiento. La carga de datos reales y la validación táctil Android siguen pendientes. v0.4 a v0.7 se conservan intactas como referencias.
+El `index.html` v0.9 integra `player-controller.js`, `input-router.js`, `camera-rig.js` y `ground-sampler.js`. La revisión v0.9 excluye las cinco entidades del avatar en el muestreo, limita ascensos bruscos a 0,45 m por muestra, corrige las etiquetas laterales, actualiza la sombra a la cota del suelo, muestra aviso al abrir por `file://` y remuestrea al reiniciar. GitHub Actions run #75 ejecutó 70/70 pruebas Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS con CesiumJS real y servicios geográficos simulados. Datos municipales reales y Android siguen NOT RUN. Los hitos v0.4–v0.8 se archivarán como tags Git y no permanecerán como copias HTML paralelas en `main`.
 
 ## 10. Reglas de ingeniería
 

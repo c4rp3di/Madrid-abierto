@@ -106,3 +106,13 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | GEO-007 | Vertical | Parser ASC EGM08-REDNAP, interpolación bilineal y convención h=H+N | PASS (Node.js/CI sintética) | Run #53: 10 pruebas con rejillas sintéticas; no usa el archivo IGN real |
 | GEO-008 | Vertical | Validar parser con rejilla oficial IGN EGM08-REDNAP y muestra de Madrid | NOT RUN | Requiere incorporar/descargar el ASC oficial y comprobar su hash/metadata; no declarar validación real |
 | CI-008 | Automatización | Suite completa tras añadir parser geoidal | PASS | Run #53 (`53184184713`), commit `916c47ca821f22dd214b6c395fa89367e09f3655`: 57/57 Node PASS + BROWSER PASS + NEXT v0.8 BROWSER PASS |
+
+| GROUND-009 | Muestreo de suelo | Pasar las cinco entidades del avatar como `objectsToExclude` a Cesium | PASS (Node.js/CI) | Run #75: prueba unitaria verifica el segundo argumento; la API con edificios reales sigue NOT RUN |
+| GROUND-010 | Suelo / tejados | Rechazar ascensos mayores de 0,45 m por muestra | PASS (Node.js/CI sintética) | Run #75: límites de subida, pendiente pequeña y descenso; no prueba MDT ni geometría municipal |
+| UI-011 | Controles | Etiquetar ◀ ▶ como desplazamiento lateral | PASS (Chromium headless) | Run #75: el botón lateral activa movimiento y orienta el avatar en esa dirección |
+| VIS-004 | Avatar | Situar y actualizar la sombra a suelo + 0,03 m | PASS (Chromium headless simulado) | Run #75: altura de sombra coincide con la cota reportada por el avatar |
+| BOOT-003 | Arranque | Mostrar aviso HTTP(S) al abrir por `file://` | PASS (Chromium headless) | Run #75: script clásico muestra el aviso antes de la carga del módulo |
+| HOME-002 | Reinicio | Volver al punto de inicio y volver a muestrear el suelo | PASS (Chromium headless simulado) | Run #75: contador de muestreo aumenta tras pulsar Reiniciar |
+| CI-009 | Automatización | Suite completa de Next v0.9 y pruebas de interacción | PASS | Run #75 (`53185957666`), commit `2f1b2901e2fe59bf5ddbb99244e0ddc3ac34e63d`: 70/70 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+| APP-007 | Datos reales | Validar muestreo, altura y movimiento con los ocho tilesets/OSM reales | NOT RUN | El smoke test intercepta y simula las respuestas geográficas |
+| ANDROID-001 | Dispositivo | Validar controles, cámara, sombra y reinicio en Android | NOT RUN | Requiere ejecutar la build en dispositivo físico |
