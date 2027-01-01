@@ -568,3 +568,22 @@ Estados actualizados:
 - Datum vertical del WCS MDT02: **BLOCKED** por falta de VCS explícito confirmado.
 - Cotas coincidentes de base I3S y MDT02 real: **NOT RUN**.
 - Colisiones horizontales del jugador con edificios: **BLOCKED**; las huellas 2D con `ID_3D` son la vía a investigar.
+
+
+### Muestra WCS real y transformación completa — Puerta del Sol (2027-01-01)
+
+Workflows #7 (`53209711097`, `53209710916`) ejecutaron el test de navegador contra `https://servicios.idee.es/wcs-inspire/mdt` sin interceptar el WCS. Resultado en lon −3.703790°, lat 40.416780°:
+
+| Magnitud | Valor |
+|---|---:|
+| ETRS89 / UTM30 E | 440291.2888 m |
+| ETRS89 / UTM30 N | 4474255.1553 m |
+| Altura ortométrica WCS | 648.227449 m |
+| Ondulación EGM08-REDNAP | 51.111680 m |
+| Altura elipsoidal WGS84 | 699.339129 m |
+
+La tesela real contiene 500×500 celdas de 2 m (250.000 válidas), con rango H 634.869–668.007 m. La capa construyó nueve teselas ECEF en Cesium (ventana 3×3 km), sin fallos; una segunda actualización reutilizó las nueve desde caché. Se registraron nueve primitivas Cesium y 333.847 bytes persistidos para la tesela central. Cero errores JS.
+
+Este resultado valida el camino de datos WCS real → interpolación → conversión EGM08 → malla ECEF en esa zona. La identificación del datum REDNAP continúa inferida, no confirmada por VCS explícito. No demuestra exactitud en toda la ciudad ni coincidencia con bases I3S.
+
+La descarga del ZIP de huellas 2D y los endpoints FeatureServer/MapServer alternativos fueron bloqueados por HTTP 403 en GitHub Actions. Por tanto, no hay aún huellas descargadas con las que generar colliders o medir las bases I3S.
