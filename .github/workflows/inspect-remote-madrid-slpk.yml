@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Read ZIP central directory and small JSON manifests using HTTP Range
+      - name: Inspect the I3S ZIP index and manifests using HTTP Range
         run: python3 scripts/inspect-remote-madrid-slpk.py
