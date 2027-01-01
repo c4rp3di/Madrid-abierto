@@ -33,11 +33,16 @@ try {
     const { parseEsriAsciiGrid } = await import('./src/geo/egm08-rednap.js');
     const { toCesiumEllipsoidalHeight } = await import('./src/geo/height-datum.js');
     const controls = [
-      { district: 'Centro', id3d: 10139808, longitude: -3.703763, latitude: 40.4163404, zHuella: 647.909, maxHeight: 31.341 },
-      { district: 'Fuencarral-El Pardo', id3d: 10125400, longitude: -3.7169428, latitude: 40.4899219, zHuella: 688.024, maxHeight: 22.086 },
-      { district: 'Hortaleza', id3d: 10117793, longitude: -3.6497852, latitude: 40.4698897, zHuella: 703.492, maxHeight: 11.318 },
-      { district: 'Villa de Vallecas', id3d: 10153430, longitude: -3.6093777, latitude: 40.3696624, zHuella: 632.421, maxHeight: 10.599 },
-      { district: 'Latina', id3d: 10023644, longitude: -3.7502702, latitude: 40.4001394, zHuella: 642.076, maxHeight: 24.514 },
+      { district: 'Centro', kind: 'matched', id3d: 10139808, longitude: -3.703763, latitude: 40.4163404, shapeZ: 679.250, zHuella: 647.909, maxHeight: 31.341 },
+      { district: 'Centro', kind: 'unmatched', id3d: 10152485, longitude: -3.7034362, latitude: 40.416368, shapeZ: 668.980, zHuella: null, maxHeight: null },
+      { district: 'Fuencarral-El Pardo', kind: 'matched', id3d: 10125400, longitude: -3.7169428, latitude: 40.4899219, shapeZ: 710.110, zHuella: 688.024, maxHeight: 22.086 },
+      { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10150558, longitude: -3.7173356, latitude: 40.4911753, shapeZ: 702.940, zHuella: null, maxHeight: null },
+      { district: 'Hortaleza', kind: 'matched', id3d: 10117793, longitude: -3.6497852, latitude: 40.4698897, shapeZ: 717.910, zHuella: 703.492, maxHeight: 11.318 },
+      { district: 'Hortaleza', kind: 'unmatched', id3d: 10117689, longitude: -3.6503719, latitude: 40.4697581, shapeZ: 719.890, zHuella: null, maxHeight: null },
+      { district: 'Villa de Vallecas', kind: 'matched', id3d: 10153430, longitude: -3.6093777, latitude: 40.3696624, shapeZ: 643.025, zHuella: 632.421, maxHeight: 10.599 },
+      { district: 'Villa de Vallecas', kind: 'unmatched', id3d: 10153429, longitude: -3.6089285, latitude: 40.3705292, shapeZ: 653.679, zHuella: null, maxHeight: null },
+      { district: 'Latina', kind: 'matched', id3d: 10023644, longitude: -3.7502702, latitude: 40.4001394, shapeZ: 666.590, zHuella: 642.076, maxHeight: 24.514 },
+      { district: 'Latina', kind: 'unmatched', id3d: 10023775, longitude: -3.7481209, latitude: 40.4013349, shapeZ: 641.050, zHuella: null, maxHeight: null },
     ];
     const source = createIgnMdt02Source({ maxCachedTiles: 8 });
     const geoidResponse = await fetch('./data/geodesia/EGM08_REDNAP.asc');
@@ -63,7 +68,9 @@ try {
         terrainOrthometricHeight: sample.orthometricHeight,
         geoidUndulation: converted.geoidUndulation,
         terrainEllipsoidalHeight: converted.ellipsoidalHeight,
-        terrainMinusBuildingFoot: sample.orthometricHeight - control.zHuella,
+        terrainMinusBuildingFoot: control.zHuella === null ? null : sample.orthometricHeight - control.zHuella,
+        footprintTopMinusTerrain: control.shapeZ - sample.orthometricHeight,
+        estimatedHeightResidual: control.maxHeight === null ? null : (control.shapeZ - sample.orthometricHeight) - control.maxHeight,
         sourceVerticalDatum: sample.verticalDatum,
         verticalDatumEvidence: sample.verticalDatumEvidence?.status ?? null,
         tileEasting: sample.tileEasting,
@@ -73,9 +80,9 @@ try {
     return { source: 'IGN MDT02 live WCS', controls: samples };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || result.controls.length !== 5 ||
+  if (errors.length || result.controls.length !== 10 ||
       result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
-    throw new Error('No se pudieron muestrear los cinco controles de edificios contra el WCS real');
+    throw new Error('No se pudieron muestrear los diez controles de edificios contra el WCS real');
   }
 } finally {
   await browser.close();
