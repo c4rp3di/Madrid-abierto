@@ -68,7 +68,7 @@ Una ejecución exploratoria sobre los ZIP reales produjo 473 teselas ocupadas, 1
 - devuelve `not-loaded` si la tesela todavía no está cargada, para que el movimiento no avance a ciegas;
 - ignora edificios cuya altura relativa no supera la altura del avatar.
 
-El runtime todavía no está conectado al bucle del jugador y los datos reales no están publicados bajo `data/buildings/colliders-v1/`. Por tanto, las colisiones jugables siguen **NOT RUN**. La cobertura de edificios sin altura enlazada sigue **BLOCKED** hasta obtener alturas válidas o una regla de fallback demostrada.
+El runtime ya está conectado al bucle del jugador detrás de la opción de desarrollo `?collisions=1`. El workflow browser #2 (`53213507843`) carga una tesela gzip sintética y confirma que el personaje se detiene ante una huella. La opción no está activada por defecto. Los datos reales todavía no están publicados bajo `data/buildings/colliders-v1/`; por tanto, las colisiones con edificios municipales reales siguen **NOT RUN**. La cobertura de edificios sin altura enlazada sigue **BLOCKED** hasta obtener alturas válidas o una regla de fallback demostrada.
 
 ## Estados
 
@@ -79,7 +79,7 @@ El runtime todavía no está conectado al bucle del jugador y los datos reales n
 | Semántica relativa de ALTURA | PASS | XML de linaje confirma resta `Z_CAMB_ALT - Z_HUELLA` |
 | Cinco controles WCS/huella | PASS parcial | Cinco muestras reales; VCS sigue inferido |
 | Generador de teselas | PASS (fixture) | Workflow `test-building-collider-builder.yml` |
-| Runtime CPU | PASS (unit tests) | Pruebas de gzip, holes, multipartes, radio, caché y errores |
+| Runtime CPU | PASS (unit tests) | Suite #378: 133/133 Node; gzip, holes, multipartes, radio, caché LRU y errores |
 | Paquete real publicado en el juego | NOT RUN | Salida local exploratoria, aún no versionada |
 | Colisiones conectadas al jugador | NOT RUN | Pendiente integración y prueba browser |
 | Cobertura de edificios sin ALTURA | BLOCKED | No se inventan alturas |
@@ -94,3 +94,10 @@ python scripts/build-building-colliders.py \
   --heights ALTURAS_EDIFICIOS.ZIP \
   --output data/buildings/colliders-v1
 ```
+
+
+### Integración con el jugador
+
+`index.html?collisions=1` activa el runtime de forma optativa. El jugador precarga la tesela de su posición inicial; antes de aceptar cada paso, el bucle consulta el punto candidato. Una huella bloquea el paso. Una tesela vecina no cargada detiene temporalmente el movimiento mientras se descarga. Si el manifiesto inicial no está disponible, el flag deja el movimiento detenido (fail-closed). El modo normal sin query param conserva el comportamiento anterior.
+
+La prueba browser #2 confirma el bloqueo con un edificio sintético. No se debe interpretar como validación de los 130.611 edificios enlazados: falta publicar el paquete real y ejecutar la prueba contra teselas producidas desde los ZIP municipales.
