@@ -91,7 +91,7 @@ El verificador completo `scripts/verify_building_colliders_pack.py` valida cabec
 - altura relativa `ALTURA` o fallback `TOPZ_TERRAIN_INFERRED`;
 - estados `not-loaded` y `needs-ground-height` para bloquear movimiento mientras faltan datos.
 
-`index.html?collisions=1` activa la integración optativa con el personaje. No está activada por defecto. El workflow browser #15 (`53215401205`) PASS: un paquete sintético v2 bloquea el movimiento usando el fallback topZ-terreno y también verifica fail-closed si falta el paquete. El fixture del generador #11 (`53215190200`) PASS.
+`index.html?collisions=1` activa la integración optativa con el personaje. No está activada por defecto. El workflow browser #17 (`53216246102`) PASS: el paquete v2 se genera con el builder Python del repositorio desde shapefiles PolygonZ de fixture; Chromium lo carga y el fallback topZ-terreno bloquea el movimiento. También verifica fail-closed si falta el paquete. El fixture del generador #11 (`53215190200`) PASS.
 
 La prueba sintética valida el runtime y el bucle del jugador, no colisiones reales dentro del juego. El paquete real está generado y estructuralmente verificado, pero todavía no está en `data/buildings/colliders-v2.pack`; por tanto, la aceptación de colisión jugable con datos municipales reales sigue **NOT RUN**.
 
