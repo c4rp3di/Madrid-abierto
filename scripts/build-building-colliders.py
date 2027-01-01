@@ -67,6 +67,19 @@ def validate_zip(path: Path) -> None:
             raise SystemExit(f"ZIP corrupto {path}: {bad_member}")
 
 
+def validate_source(path: Path, label: str) -> shapefile.Reader:
+    projection_path = path.with_suffix(".prj")
+    if not projection_path.is_file():
+        raise RuntimeError(f"Falta el .prj de {label}")
+    projection_text = projection_path.read_text(encoding="utf-8", errors="replace")
+    if "ETRS_1989_UTM_Zone_30N" not in projection_text and "25830" not in projection_text:
+        raise RuntimeError(f"{label} no declara ETRS89 / UTM 30N (EPSG:25830)")
+    reader = shapefile.Reader(str(path))
+    if reader.shapeType != shapefile.POLYGONZ:
+        raise RuntimeError(f"{label} debe ser PolygonZ; shapeType={reader.shapeType}")
+    return reader
+
+
 def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
     validate_zip(footprints_zip)
     validate_zip(heights_zip)
@@ -80,7 +93,7 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
         heights_path = find_shapefile(work / "heights", "ALTURAS_EDIFICIOS")
         footprints_path = find_shapefile(work / "footprints", "01_EDIFICIO_P")
 
-        heights_reader = shapefile.Reader(str(heights_path))
+        heights_reader = validate_source(heights_path, "ALTURAS_EDIFICIOS")
         height_fields = field_indexes(heights_reader)
         required_height_fields = {"ID_3D", "ALTURA", "Z_HUELLA", "Z_CAMB_ALT"}
         if not required_height_fields.issubset(height_fields):
@@ -88,28 +101,39 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
 
         max_height_by_id: dict[int, float] = {}
         height_rows = 0
+        height_arithmetic_mismatch_count = 0
         height_ids: set[int] = set()
         for record in heights_reader.iterRecords():
             identifier = int(record[height_fields["ID_3D"]])
             height = float(record[height_fields["ALTURA"]])
-            if math.isfinite(height) and height > 0:
+            base_height = float(record[height_fields["Z_HUELLA"]])
+            changed_height = float(record[height_fields["Z_CAMB_ALT"]])
+            if not all(math.isfinite(value) for value in (height, base_height, changed_height)):
+                raise RuntimeError(f"ALTURAS contiene una cota no finita para ID_3D={identifier}")
+            if abs(height - (changed_height - base_height)) > 1e-5:
+                height_arithmetic_mismatch_count += 1
+            if height > 0:
                 max_height_by_id[identifier] = max(max_height_by_id.get(identifier, 0.0), height)
             height_ids.add(identifier)
             height_rows += 1
+        if height_arithmetic_mismatch_count:
+            raise RuntimeError(f"ALTURA no coincide con Z_CAMB_ALT - Z_HUELLA en {height_arithmetic_mismatch_count} registros")
 
-        footprint_reader = shapefile.Reader(str(footprints_path))
+        footprint_reader = validate_source(footprints_path, "01_EDIFICIO_P")
         footprint_fields = field_indexes(footprint_reader)
         if "ID_3D" not in footprint_fields:
             raise RuntimeError("Falta ID_3D en 01_EDIFICIO_P")
 
         tiles: dict[str, list] = defaultdict(list)
         matched_ids: set[int] = set()
+        footprint_ids: set[int] = set()
         footprint_count = missing_height_count = invalid_count = 0
         ring_count = point_count = tile_feature_copies = 0
 
         for geometry, record in zip(footprint_reader.iterShapes(), footprint_reader.iterRecords()):
             footprint_count += 1
             identifier = int(record[footprint_fields["ID_3D"]])
+            footprint_ids.add(identifier)
             height = max_height_by_id.get(identifier)
             if height is None:
                 missing_height_count += 1
@@ -191,6 +215,8 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
                 "footprintFeatures": footprint_count,
                 "heightRows": height_rows,
                 "heightIds": len(height_ids),
+                "heightIdsWithoutFootprint": len(height_ids - footprint_ids),
+                "heightArithmeticMismatchCount": height_arithmetic_mismatch_count,
                 "matchedBuildingIds": len(matched_ids),
                 "missingHeightFootprints": missing_height_count,
                 "invalidFootprints": invalid_count,
