@@ -76,15 +76,15 @@ if asc.exists():
 # Signed centimetre grid, little-endian, north-to-south rows.
 encoded=np.rint(array*100).astype("<i2")
 binary=encoded.tobytes(order="C")
-out=Path("data/geodesia/EGM96_15CM_LE.bin")
-out.parent.mkdir(parents=True,exist_ok=True)
+out=Path("/tmp/EGM96_15CM_LE.bin")
 out.write_bytes(binary)
 compressed=gzip.compress(binary,compresslevel=9,mtime=0)
 encoded=base64.b64encode(compressed).decode("ascii")
-print("EGM96_GZIP_B64_BEGIN")
-for index in range(0,len(encoded),4096):
- print(f"EGM96_B64_PART_{index//4096:04d}:{encoded[index:index+4096]}")
-print("EGM96_GZIP_B64_END")
+asset_path=Path("data/geodesia/EGM96_15CM_LE.bin.gz.b64")
+stored_compressed=base64.b64decode(asset_path.read_text().strip())
+stored_binary=gzip.decompress(stored_compressed)
+if stored_binary!=binary:
+ raise RuntimeError("Committed EGM96 Base64/GZIP asset does not match the verified NGA grid")
 metadata={
  "name":"EGM96 15-minute geoid undulation grid",
  "source":"https://cdn.proj.org/us_nga_egm96_15.tif",
@@ -103,13 +103,17 @@ metadata={
  "encoding":"signed Int16 centimetres, little-endian; row 0 north; rows north-to-south",
  "formula":"h_ellipsoidal = H_EGM96 + N_EGM96"
 }
-Path("data/geodesia/EGM96_15CM_LE.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+"\\n")
+Path("/tmp/EGM96_15CM_LE.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+"\\n")
 print(json.dumps({
  "sources":attempts,"driver":dataset.GetDriver().ShortName,
  "dimensions":{"columns":dataset.RasterXSize,"rows":dataset.RasterYSize},
  "geotransform":gt,"projection":projection,
  "minMetres":float(np.nanmin(array)),"maxMetres":float(np.nanmax(array)),
  "binaryBytes":len(binary),"binarySha256":hashlib.sha256(binary).hexdigest(),
+ "gzipBytes":len(compressed),
+ "gzipSha256":hashlib.sha256(compressed).hexdigest(),
+ "committedAssetBytes":len(stored_compressed),
+ "committedAssetMatchesSource":True,
  "encoding":"signed Int16 centimetres, little-endian, row 0 north, longitude -180 to +179.75, latitude +90 to -90",
  "samples":values
 },ensure_ascii=False,indent=2))
