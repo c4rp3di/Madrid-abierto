@@ -35,16 +35,30 @@ try {
     const controls = [
       { district: 'Centro', kind: 'matched', id3d: 10139808, longitude: -3.703763, latitude: 40.4163404, shapeZ: 679.250, zHuella: 647.909, maxHeight: 31.341 },
       { district: 'Centro', kind: 'unmatched', id3d: 10152485, longitude: -3.7034362, latitude: 40.416368, shapeZ: 668.980, zHuella: null, maxHeight: null },
+      { district: 'Centro', kind: 'unmatched', id3d: 10152504, longitude: -3.7031394, latitude: 40.4165688, shapeZ: 673.270, zHuella: null, maxHeight: null, area: 76.2 },
+      { district: 'Centro', kind: 'unmatched', id3d: 10030268, longitude: -3.7043523, latitude: 40.4171253, shapeZ: 673.010, zHuella: null, maxHeight: null, area: 464.3 },
       { district: 'Fuencarral-El Pardo', kind: 'matched', id3d: 10125400, longitude: -3.7169428, latitude: 40.4899219, shapeZ: 710.110, zHuella: 688.024, maxHeight: 22.086 },
       { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10150558, longitude: -3.7173356, latitude: 40.4911753, shapeZ: 702.940, zHuella: null, maxHeight: null },
+      { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10125135, longitude: -3.7207852, latitude: 40.4891926, shapeZ: 688.300, zHuella: null, maxHeight: null, area: 68.4 },
+      { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10141637, longitude: -3.7173782, latitude: 40.4881603, shapeZ: 708.800, zHuella: null, maxHeight: null, area: 118.8 },
+      { district: 'Fuencarral-El Pardo', kind: 'unmatched', id3d: 10141809, longitude: -3.7215795, latitude: 40.4900902, shapeZ: 679.610, zHuella: null, maxHeight: null, area: 711.1 },
       { district: 'Hortaleza', kind: 'matched', id3d: 10117793, longitude: -3.6497852, latitude: 40.4698897, shapeZ: 717.910, zHuella: 703.492, maxHeight: 11.318 },
       { district: 'Hortaleza', kind: 'unmatched', id3d: 10117689, longitude: -3.6503719, latitude: 40.4697581, shapeZ: 719.890, zHuella: null, maxHeight: null },
+      { district: 'Hortaleza', kind: 'unmatched', id3d: 10117463, longitude: -3.6502947, latitude: 40.4692797, shapeZ: 712.900, zHuella: null, maxHeight: null, area: 33.4 },
+      { district: 'Hortaleza', kind: 'unmatched', id3d: 10118072, longitude: -3.6503919, latitude: 40.4703597, shapeZ: 722.850, zHuella: null, maxHeight: null, area: 148.9 },
+      { district: 'Hortaleza', kind: 'unmatched', id3d: 10141218, longitude: -3.6488364, latitude: 40.4674464, shapeZ: 723.290, zHuella: null, maxHeight: null, area: 606.9 },
       { district: 'Villa de Vallecas', kind: 'matched', id3d: 10153430, longitude: -3.6093777, latitude: 40.3696624, shapeZ: 643.025, zHuella: 632.421, maxHeight: 10.599 },
       { district: 'Villa de Vallecas', kind: 'unmatched', id3d: 10153429, longitude: -3.6089285, latitude: 40.3705292, shapeZ: 653.679, zHuella: null, maxHeight: null },
+      { district: 'Villa de Vallecas', kind: 'unmatched', id3d: 10053340, longitude: -3.6121774, latitude: 40.3680799, shapeZ: 633.530, zHuella: null, maxHeight: null, area: 26.3 },
+      { district: 'Villa de Vallecas', kind: 'unmatched', id3d: 10136918, longitude: -3.6127174, latitude: 40.3741394, shapeZ: 637.360, zHuella: null, maxHeight: null, area: 102.9 },
+      { district: 'Villa de Vallecas', kind: 'unmatched', id3d: 10058541, longitude: -3.613107, latitude: 40.3799839, shapeZ: 659.790, zHuella: null, maxHeight: null, area: 400.2 },
       { district: 'Latina', kind: 'matched', id3d: 10023644, longitude: -3.7502702, latitude: 40.4001394, shapeZ: 666.590, zHuella: 642.076, maxHeight: 24.514 },
       { district: 'Latina', kind: 'unmatched', id3d: 10023775, longitude: -3.7481209, latitude: 40.4013349, shapeZ: 641.050, zHuella: null, maxHeight: null },
+      { district: 'Latina', kind: 'unmatched', id3d: 10023834, longitude: -3.7486104, latitude: 40.4016299, shapeZ: 638.560, zHuella: null, maxHeight: null, area: 29.5 },
+      { district: 'Latina', kind: 'unmatched', id3d: 10023690, longitude: -3.747684, latitude: 40.4011476, shapeZ: 650.360, zHuella: null, maxHeight: null, area: 180.3 },
+      { district: 'Latina', kind: 'unmatched', id3d: 10025058, longitude: -3.7450609, latitude: 40.4052569, shapeZ: 630.830, zHuella: null, maxHeight: null, area: 333.4 },
     ];
-    const source = createIgnMdt02Source({ maxCachedTiles: 8 });
+    const source = createIgnMdt02Source({ maxCachedTiles: 32 });
     const geoidResponse = await fetch('./data/geodesia/EGM08_REDNAP.asc');
     if (!geoidResponse.ok) throw new Error('No se pudo cargar EGM08-REDNAP');
     const geoidGrid = parseEsriAsciiGrid(await geoidResponse.text());
@@ -80,9 +94,9 @@ try {
     return { source: 'IGN MDT02 live WCS', controls: samples };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || result.controls.length !== 10 ||
+  if (errors.length || result.controls.length !== 25 ||
       result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
-    throw new Error('No se pudieron muestrear los diez controles de edificios contra el WCS real');
+    throw new Error('No se pudieron muestrear los veinticinco controles de edificios contra el WCS real');
   }
 } finally {
   await browser.close();
