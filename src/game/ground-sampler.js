@@ -1,0 +1,4 @@
+export const MAX_GROUND_RISE_PER_SAMPLE=0.45;
+export function getAvatarObjectsToExclude(player){if(!player)return[];return[player.body,player.head,player.leftLeg,player.rightLeg,player.shadow].filter(Boolean)}
+export async function sampleSceneGround(scene,cartographic,objectsToExclude=[]){if(!scene||typeof scene.sampleHeightMostDetailed!=='function')throw new TypeError('scene.sampleHeightMostDetailed no está disponible');const sampled=await scene.sampleHeightMostDetailed([cartographic],objectsToExclude);const height=sampled?.[0]?.height;return Number.isFinite(height)?height:null}
+export function limitGroundRise(currentHeight,candidateHeight,maxRise=MAX_GROUND_RISE_PER_SAMPLE){if(!Number.isFinite(candidateHeight))return currentHeight;if(!Number.isFinite(currentHeight))return candidateHeight;if(!Number.isFinite(maxRise)||maxRise<0)throw new RangeError('maxRise debe ser un número no negativo');return candidateHeight>currentHeight+maxRise?currentHeight:candidateHeight}
