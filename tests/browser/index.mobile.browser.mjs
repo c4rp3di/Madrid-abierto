@@ -78,12 +78,14 @@ try{
   console.log('Joystick diagnóstico:',JSON.stringify({joystickState,joyEvents,before,afterJoystick}));
   assert.ok(joystickState.x>0.3||joystickState.y>0.3||joystickState.y< -0.3,
     'el gesto debe activar el joystick y producir una entrada no nula');
-  assert.ok(Math.abs(afterJoystick.longitude-before.longitude)>1e-7||Math.abs(afterJoystick.latitude-before.latitude)>1e-7,
+  assert.ok(Math.abs(afterJoystick.lon-before.lon)>1e-7||Math.abs(afterJoystick.lat-before.lat)>1e-7,
     'el joystick táctil debe mover al personaje');
 
   const canvas=page.locator('#cesiumContainer canvas').first();
   const canvasBox=await canvas.boundingBox();
   assert.ok(canvasBox,'Cesium debe renderizar canvas en móvil');
+  const releasedJoystick=await page.evaluate(()=>window.MadridAbiertoNext.getJoystickState());
+  assert.equal(releasedJoystick.x,0,'al levantar el dedo se debe centrar el joystick');
   const cameraBefore=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
   const cx=canvasBox.x+canvasBox.width*.75, cy=canvasBox.y+canvasBox.height*.45;
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:2,radiusX:2,radiusY:2,force:1}]});
