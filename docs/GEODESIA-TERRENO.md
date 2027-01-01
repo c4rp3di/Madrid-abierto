@@ -186,3 +186,29 @@ También se leyó el WMS GetCapabilities publicado en:
 La capa `MDT_ACTUALIZADO` anuncia los CRS de visualización EPSG:3857, EPSG:25830 y CRS:84. Son referencias horizontales; no aparece un CRS vertical ni una dimensión vertical. El servicio se describe como mapa renderizado (PNG y otros formatos), por lo que su GetCapabilities no aporta los tags internos del GeoTIFF ni acredita el datum de las cotas.
 
 **Resultado acumulado:** ficha de servicio, XML de serie, XML de servicio y WMS GetCapabilities consultados; ninguno de los cuatro recursos declara la referencia vertical. Esta convergencia refuerza que la referencia vertical no está publicada en los metadatos de servicio inspeccionados, pero no permite deducir cuál se usó en origen. El bloqueo sigue vigente hasta disponer de tags de COG o confirmación oficial.
+
+
+## 12. Consulta numérica WMS en control REDNAP 847017 (2027-01-01)
+
+Se comprobó que el WMS no solo ofrece imágenes: responde a `GetFeatureInfo` para la capa `MDT_ACTUALIZADO` y devuelve el atributo numérico `ALTITUD`.
+
+Consulta realizada:
+- Servicio: `https://servpub.madrid.es/georaster/ELEVACIONES/MDT_ACTUALIZADO/ows`.
+- Operación: WMS 1.3.0 `GetFeatureInfo`, `INFO_FORMAT=application/json`.
+- Punto consultado: señal IGN REDNAP 847017, lon -3.723435028°, lat 40.437310167°.
+- Transformación horizontal WGS84 → ETRS89 / UTM30N: E=438643.273694 m, N=4476547.459954 m.
+- Respuesta WMS: `ALTITUD=644.2235717773438` m.
+- Reseña de nivelación: H=644.4481 m; diferencia raster − reseña = -0.224528 m (aprox. -22.45 cm).
+- RMSE Z declarado por el Ayuntamiento: 0.40 m.
+
+**Interpretación limitada:** la diferencia puntual queda dentro del RMSE publicado y es compatible con una superficie de terreno próxima a la cota ortométrica de la señal. No es una validación independiente del datum: la marca de nivelación puede estar sobre una estructura y no exactamente sobre la superficie del MDT; además, el WMS consulta una celda/píxel y no proporciona tags de GeoTIFF ni VCS. El valor tampoco prueba por sí solo REDNAP. No aplicar offset ni cambiar el estado BLOCKED del datum.
+
+Este resultado permite continuar con una futura batería de controles, siempre que cada punto tenga coordenadas verificadas, descripción física del monumento, cota de referencia, incertidumbre y selección de píxel documentada. La prueba actual es un primer sondeo de disponibilidad y lectura numérica WMS, no un control geodésico aceptado.
+
+| Comprobación | Estado | Evidencia |
+|---|---|---|
+| WMS GetFeatureInfo devuelve valor numérico | PASS | JSON con atributo `ALTITUD` |
+| Consulta en posición de la señal 847017 | PASS | Transformación a EPSG:25830 y respuesta reproducible en la consulta |
+| Diferencia respecto a H de reseña | PASS — dentro del RMSE publicado | -0.224528 m frente a RMSE Z 0.40 m |
+| Datum vertical del raster identificado | BLOCKED | El WMS no expone VCS/datum |
+| Control 847017 aceptado como validación del MDT | NOT RUN | Falta confirmar coincidencia física marca-superficie y exactitud de muestreo |
