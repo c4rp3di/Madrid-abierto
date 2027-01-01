@@ -266,3 +266,15 @@ Se consultaron por WMS las señales REDNAP 847001–847004 del ramal 847 y se co
 - Integración terreno/colisiones: BLOCKED.
 
 No se corrige el raster ni se asume REDNAP. La muestra está concentrada en un único ramal y no constituye una red independiente de puntos de terreno despejados.
+
+
+## Iteración geodésica 06 — recurso ASCII EGM08-REDNAP completo (2027-01-01)
+
+Se abrió el endpoint oficial completo en lectura web y se verificó la cabecera de la rejilla (841 columnas × 541 filas, origen centro -9.5°/35°, paso 0.01666666°, NODATA -999). El visor expone 45.991 líneas segmentadas, suficientes para comprobar acceso de lectura al recurso, pero no se obtuvo un fichero descargable en el entorno ni un hash. No se afirma que el parser de fichero completo esté validado ni se incorporó el fichero al repo.
+
+- Lectura web del ASCII oficial: PASS.
+- Verificación de cabecera/dimensiones declaradas: PASS.
+- Descarga binaria/textual completa al entorno: BLOCKED.
+- SHA-256 y recuento real de celdas/NODATA: NOT RUN.
+- Parser sobre rejilla completa: NOT RUN.
+- Tests existentes con fixtures 2×2: mantienen el estado anterior (80/80 CI en run #107).
