@@ -160,7 +160,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | COLL-003 | Datos | Cruce de huellas y ALTURAS por ID_3D | PASS parcial | 130.611 IDs coincidentes; 22.512 huellas sin altura enlazada |
 | COLL-004 | Geodesia | Contraste de Z_HUELLA con MDT02 WCS real en cinco distritos | PASS parcial | Workflow #2 `53212510532`; diferencias +0,305 a +1,849 m; datum WCS todavía inferido |
 | COLL-005 | Datos | Generador de teselas CPU con shapefiles sintéticos | PASS | Workflow #2 `53212680651`; valida ZIP, cruce ID, delta-coding, gzip y altura máxima |
-| COLL-006 | Física | Runtime CPU punto-en-polígono | PASS (unitaria) | Suite #360 `53212837150`; gzip, holes, multipartes, radio, teselas vacías, caché y errores |
+| COLL-006 | Física | Runtime CPU punto-en-polígono | PASS (unitaria) | Suite #364 `53213103846`; 133/133 Node PASS; gzip, holes, multipartes, radio, teselas vacías, caché LRU y errores |
 | COLL-007 | Datos | Generar e inspeccionar 473 teselas reales desde ZIP de Biblioteca | PASS (exploratoria local) | 136.567 copias de huellas, 2.481.585 vértices, 10.973.276 bytes gzip; cinco controles dentro de su huella |
 | COLL-001 | Física | Colisiones jugables con edificios | NOT RUN | Runtime aún no conectado al jugador y paquete real aún no versionado en el juego |
 | PLAY-005 | Juego | Movimiento a pie bloqueado por huellas reales | NOT RUN | Requiere publicar paquete, conectar precarga fail-closed y prueba de navegador |
