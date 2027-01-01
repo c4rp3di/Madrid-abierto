@@ -430,3 +430,16 @@ CI principal run #237 `53200011887`: **116/116 Node PASS**, InputRouter BROWSER 
 - Smoke de integración de terreno #9 `53201299113`: **PASS**.
 - CI principal #250 `53201321875`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
 - Sigue sin haber aceptación en Android físico/Xiaomi: **NOT RUN**.
+
+
+## Iteración de datos 16 — inventario Multipatch y bloqueo de acceso HTTP (2027-01-01)
+
+Se inspeccionó la ficha dinámica oficial de descargas del dataset 3D. La categoría `SHAPE-MULTIPACH-DISTRITOS` publica 21 ZIP por distrito; se añadió `data/buildings/multipatch-district-manifest.json` y `tests/multipatch-manifest.test.mjs`.
+
+- Suma de tamaños publicados: 222.38 MB; no hay Content-Length confirmado. La estimación anterior de 231.56 MB sigue sin reconciliar.
+- GitHub Actions HEAD + GET Range: 21/21 HTTP 403.
+- Navegador stealth: Moratalaz ZIP no muestra Access Denied y parece iniciar descarga, pero el entorno no permite confirmar transferencia completa ni recuperar el archivo.
+- CORS fetch desde origen externo: NOT RUN (la herramienta no ejecuta JS arbitrario en página).
+- Otras categorías por barrio/manzana requieren selección en mapa y no publican enlaces de paquete. No hay I3S/SLPK en esa ficha.
+
+Estado: inventario y enlaces PASS; descarga binaria completa NOT RUN; integración Multipatch BLOCKED. No se han alterado los edificios del motor ni se ha fingido que los ZIP están instalados.
