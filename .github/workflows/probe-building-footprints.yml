@@ -1,0 +1,20 @@
+name: Inspect official Madrid 2D building footprints
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-building-footprints.py'
+      - '.github/workflows/probe-building-footprints.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download and inspect official 2D footprints linked by ID_3D
+        run: python3 scripts/probe-building-footprints.py
