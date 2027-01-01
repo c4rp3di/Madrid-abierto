@@ -16,7 +16,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 ## Versión actual
 
 - [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`.
-- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js` y `src/game/terrain-runtime.js`.
+- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js` y `src/game/terrain-runtime.js` y `src/game/building-colliders.js` (runtime CPU en preparación; aún no conectado al jugador).
 - Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable. Prueba real en Puerta del Sol: cota 648,227 m ortométrica + N EGM08 51,111680 m = 699,339129 m elipsoidal; 9 teselas reales cargadas y reutilizadas sin fallos en Cesium.
 - Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
 - Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB).
