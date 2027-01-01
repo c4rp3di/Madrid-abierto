@@ -103,11 +103,33 @@ jobs:
           }
           tag_commit v0.4 997ae1e86d30d62ff671ad51f6818055d010f4de "Madrid Abierto Next v0.4"
           tag_commit v0.5 4c83a967ff36e17f4ab98d1d5fbd2594be6b0bdc "Madrid Abierto Next v0.5"
-          tag_commit v0.6 24690b113ae88a40a939bd379ee0b79c7e81ec0a "Madrid Abierto Next v0.6"
-          tag_commit v0.7 b5fcbfc84dbb47c0d35c79be18e0c5ca496d06fb "Madrid Abierto Next v0.7"
-          tag_commit v0.8 0697b85bd34b25593f3e99fece50e77d8ffdb98f "Madrid Abierto Next v0.8"
           tag_commit v0.9 "$GH_SHA" "Madrid Abierto Next v0.9"
-          git push origin refs/tags/v0.4 refs/tags/v0.5 refs/tags/v0.6 refs/tags/v0.7 refs/tags/v0.8 refs/tags/v0.9
+          # Los commits originales v0.6-v0.8 modifican .github/workflows/test.yml.
+          # El token de GitHub Actions no tiene permiso workflows, así que se
+          # crean snapshots equivalentes de código sin ese archivo de CI.
+          snapshot_tag() {
+            name="$1"; source_sha="$2"; parent_sha="$3"
+            if git rev-parse "refs/tags/$name" >/dev/null 2>&1; then
+              echo "$name already exists"; return
+            fi
+            tree_sha="$(git rev-parse "$source_sha^{tree}")"
+            index_file="$(mktemp)"
+            GIT_INDEX_FILE="$index_file" git read-tree "$tree_sha"
+            GIT_INDEX_FILE="$index_file" git rm --cached --ignore-unmatch -f .github/workflows/test.yml >/dev/null
+            snapshot_tree="$(GIT_INDEX_FILE="$index_file" git write-tree)"
+            rm -f "$index_file"
+            snapshot_commit="$(printf 'Snapshot %s (CI workflow omitted: token permission boundary)\\n' "$name" | git commit-tree "$snapshot_tree" -p "$parent_sha")"
+            git tag -a "$name" "$snapshot_commit" -m "Madrid Abierto Next $name — snapshot without CI workflow"
+            echo "$name $snapshot_commit"
+            SNAPSHOT_PARENT="$snapshot_commit"
+          }
+          parent=4c83a967ff36e17f4ab98d1d5fbd2594be6b0bdc
+          snapshot_tag v0.6 24690b113ae88a40a939bd379ee0b79c7e81ec0a "$parent"
+          parent="$SNAPSHOT_PARENT"
+          snapshot_tag v0.7 b5fcbfc84dbb47c0d35c79be18e0c5ca496d06fb "$parent"
+          parent="$SNAPSHOT_PARENT"
+          snapshot_tag v0.8 0697b85bd34b25593f3e99fece50e77d8ffdb98f "$parent"
+          git push origin refs/tags/v0.6 refs/tags/v0.7 refs/tags/v0.8
           python3 - <<'PY'
           import pathlib, zipfile, shutil
           source = pathlib.Path('legacy/Game.zip')
