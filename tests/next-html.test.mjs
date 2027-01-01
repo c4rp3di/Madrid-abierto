@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('index v0.9 declara la versión correcta', () => {
-  assert.match(html, /const VERSION='0\.6';/);
-  assert.match(html, /Madrid Abierto Next · v0\.6/);
+  assert.match(html, /const VERSION='0\.9';/);
+  assert.match(html, /Madrid Abierto Next · v0\.9/);
 });
 
 test('la cruceta táctil contiene las cuatro direcciones', () => {
