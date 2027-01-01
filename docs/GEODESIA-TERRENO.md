@@ -381,7 +381,7 @@ Se añadieron:
 - `index.html`: el personaje usa ahora la altura del MDT02 convertida a WGS84 elipsoidal; la malla de terreno se renderiza bajo el jugador y las teselas se actualizan al cambiar de cuadrícula UTM. La instalación municipal completa se ejecuta en segundo plano.
 
 Pruebas:
-- CI principal run #205 (`53197805079`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- CI principal run #212 (`53198290098`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
 - El smoke integrado de `index.html` utiliza WCS sintético y tilesets simulados; comprueba el runtime local, el geoide real versionado, el Primitive de terreno, altura del personaje, sombra, reinicio, movimiento y consola limpia.
 - Prueba independiente con WCS real + CesiumJS 1.148.1: tesela real convertida en Primitive, tesela guardada en OPFS, segunda actualización reutiliza la misma malla; PASS (run #3 `53198047080`).
 - Pruebas unitarias de geometría, store, instalador y runtime incluidas en la suite principal.
