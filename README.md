@@ -16,7 +16,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 
 - [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`.
 - Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js`.
-- Módulo geodésico: `src/geo/egm08-rednap.js` (todavía no conectado al proveedor de terreno).
+- Módulos geodésicos: `src/geo/egm08-rednap.js` y `src/geo/height-datum.js` (conversión vertical estricta; aún no conectados al proveedor MDT).
 
 ## Historial Next
 
