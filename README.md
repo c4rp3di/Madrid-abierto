@@ -11,6 +11,7 @@ Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **
 
 ## Base de desarrollo
 
+- [Madrid-Abierto-Next-v0.8.html](Madrid-Abierto-Next-v0.8.html) — integra CameraRig independiente para cámara y movimiento relativo.
 - [Madrid-Abierto-Next-v0.7.html](Madrid-Abierto-Next-v0.7.html) — integra InputRouter modular y diagnóstico de entrada.
 - [Madrid-Abierto-Next-v0.6.html](Madrid-Abierto-Next-v0.6.html) — añade controles direccionales táctiles visibles.
 - [Madrid-Abierto-Next-v0.5.html](Madrid-Abierto-Next-v0.5.html) — primera integración del controlador de movimiento modular.
