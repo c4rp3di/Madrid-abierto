@@ -16,5 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Download and inspect official 2D footprints linked by ID_3D
+      - name: Probe direct ZIP download (may be blocked by CDN)
         run: python3 scripts/probe-building-footprints.py
+      - name: Query municipal polygon footprints with ID_3D from FeatureServer
+        run: python3 scripts/probe-building-footprints-service.py
