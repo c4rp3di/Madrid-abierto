@@ -62,6 +62,9 @@ try{
   nodePageRequestCount:nodePageRequests.length,
   nonSuccessRequests:network.filter(x=>x.status<200||x.status>=300),
   pageErrors,
+  webgl:report.webgl,
+  totals:report.totals,
+  camera:report.camera,
   viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio}))
  };
  console.log('MADRID I3S INTEGRATION REPORT '+JSON.stringify(output));
@@ -73,6 +76,9 @@ try{
  assert.equal(report.buildings.tilesFailed,0,'I3S geoid worker conversion must not fail any tiles: '+JSON.stringify(report.buildings.errors));
  assert.deepEqual(report.buildings.errors,[],'I3S geoid worker conversion must remain error-free');
  assert.ok(report.gameplay.ready,'player should start after I3S is attached');
+ assert.ok(output.webgl?.supported,'Cesium must create a WebGL context');
+ assert.ok(output.totals?.frames>0,'Cesium must render frames in the mobile viewport');
+ assert.ok(report.buildings.tilesVisible>0,'I3S buildings must become visible in the scene');
  assert.ok(geometryRequests.length>0,'I3S must stream actual building geometry');
  assert.ok(nodePageRequests.length>0,'I3S must stream node pages');
  assert.equal(output.nonSuccessRequests.length,0,'all observed I3S requests should succeed');
