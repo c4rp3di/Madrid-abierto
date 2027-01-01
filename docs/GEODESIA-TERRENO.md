@@ -58,15 +58,15 @@ En `src/geo/egm08-rednap.js` ya existe:
 - Conversión ortométrica-elipsoidal en ambos sentidos.
 - Conversión puntual que devuelve `null` fuera de la rejilla.
 
-En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Estas pruebas **no equivalen** a cargar el archivo oficial completo ni a validar el datum del MDT. El módulo sigue sin conectarse a `ground-sampler.js` o a un proveedor de terreno real.
+En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` contiene una ventana 2×2 extraída de la rejilla oficial para una regresión puntual en Puerta del Sol; `tests/egm08-rednap-official-sample.test.mjs` comprueba la interpolación sobre esa muestra. Esto **no equivale** a incorporar ni validar las 841×541 celdas completas ni a validar el datum del MDT. El módulo sigue sin conectarse a `ground-sampler.js` o a un proveedor de terreno real.
 
-La ejecución GitHub Actions más reciente verificada en esta revisión es run #89, ID `53187091038`, sobre commit `8dc33632d3b7413873d5aba5d9704a730ca2c18d`: estado completed/success; los pasos de pruebas Node, smoke de InputRouter y smoke de `index.html` terminaron correctamente.
+GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192eac4f9e81c`: **77/77 pruebas Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. El run #94 (`53188799164`) también terminó success para la documentación geodésica. Estos resultados no prueban datos COG municipales ni Android.
 
 ## 6. Siguiente secuencia obligatoria
 
 1. Obtener y conservar los metadatos XML completos del MDT y de sus ficheros COG; identificar VCS/datum vertical, unidades, nodata y cualquier transformación aplicada.
 2. Descargar una muestra real del COG y de las líneas de ruptura; inspeccionar tags GeoTIFF, CRS, escala, nodata y valores, sin asumir el datum por el nombre del producto.
-3. Reproducir con el archivo ASC oficial el valor geoidal de varios puntos de Madrid, incluidos los cuatro controles existentes; añadir una prueba de regresión basada en datos oficiales.
+3. Descargar y verificar el ASC oficial completo, calcular N en varios puntos (incluidos controles y distritos distintos) y ampliar la fixture parcial actual, que solo valida una muestra 2×2 en Puerta del Sol.
 4. Si el MDT resulta estar en REDNAP, implementar un adaptador tipado que convierta `H` a `h` con EGM08-REDNAP. Si usa otro datum, documentar y probar la transformación correspondiente antes de conectar el motor.
 5. Contrastar el MDT con más controles independientes y distribuidos por la ciudad; no ajustar un offset a partir de cuatro puntos.
 6. Crear un proveedor de alturas en EPSG:25830 con interpolación raster y caché, más un adaptador a coordenadas Cesium. Mantener el datum como campo obligatorio y rechazar `UNDECLARED`.
@@ -78,10 +78,11 @@ La ejecución GitHub Actions más reciente verificada en esta revisión es run #
 |---|---|---|
 | Fuente oficial EGM08-REDNAP localizada | PASS | Rejilla ASCII y documentación IGN consultadas |
 | Convención `h=H+N` documentada | PASS | Documentación IGN y módulo actual |
-| Parser/interpolador EGM08 con pruebas sintéticas | PASS | Suite Node/CI; sin archivo completo oficial |
+| Parser/interpolador EGM08 con pruebas sintéticas | PASS | Suite Node/CI |
+| Muestra 2×2 extraída de la rejilla oficial IGN en Puerta del Sol | PASS | Fixture oficial parcial; interpolación reproducible, no valida el archivo completo |
 | MDT municipal 1 m identificado | PASS | Ficha y descarga municipal localizadas |
 | Datum vertical del MDT | BLOCKED | No queda declarado inequívocamente en ficha consultada |
-| Validación de rejilla oficial completa | NOT RUN | Falta prueba reproducible contra el ASC descargado |
+| Validación de rejilla oficial completa (841×541) | NOT RUN | Fixture 2×2 verificada; falta descargar y verificar el ASC completo |
 | Integración EGM08 con el proveedor de terreno | NOT RUN | El módulo está aislado |
 | Proveedor MDT y colisiones | BLOCKED | Depende de datum y controles |
 | Jugabilidad Android sobre terreno real | NOT RUN | Sin build integrada de terreno |
@@ -109,7 +110,7 @@ Se incorpora `src/geo/height-datum.js`:
 - Fuera de cobertura o NODATA: rechazo explícito.
 - EPSG:25830 nunca se acepta como datum vertical.
 
-Se añaden siete pruebas dirigidas en `tests/height-datum.test.mjs`. Resultado local aislado en Node.js/Linux: **7 PASS, 0 FAIL**. Esta ejecución comprueba el conversor con una rejilla sintética; no equivale a la suite completa ni a una prueba con el ASC oficial. Los commits de código son `9c9178096aaa1503afc57a0e4ff4c8d279250b27` y `8af990027800cb7b426908241ff192eac4f9e81c`; no se ha observado aún un run CI asociado a esos commits.
+Se añaden siete pruebas dirigidas en `tests/height-datum.test.mjs`. Las siete pruebas dirigidas del conversor pasaron en Node.js/Linux y quedaron incluidas en GitHub Actions run #93. La suite del run #93 obtuvo **77/77 PASS**, más los dos smoke tests Chromium. Después se incorporó `tests/fixtures/egm08-rednap-madrid-sample.asc`, una ventana 2×2 extraída del fichero oficial IGN, y `tests/egm08-rednap-official-sample.test.mjs`. La fixture se atribuye al IGN y solo representa cuatro celdas, no la rejilla completa. Los commits del conversor son `9c9178096aaa1503afc57a0e4ff4c8d279250b27` y `8af990027800cb7b426908241ff192eac4f9e81c`; la fixture y su prueba se añadieron en `3ba9f14ea251f5f891a7649afe3c34ea59b82db3` y `bb277641218a11e9b1652c33525c1bb03bdafccd`.
 
 ### Decisión técnica
 
@@ -120,5 +121,17 @@ No conectar todavía el conversor a `ground-sampler.js`: el módulo define el co
 1. Descargar el ZIP COG y extraer al menos una tesela de Madrid; registrar URL final, tamaño, SHA-256, tags GeoTIFF, CRS, unidades, nodata y valores.
 2. Obtener respuesta del Departamento de Cartografía sobre el datum vertical del MDT y la relación de las cotas con REDNAP/Alicante.
 3. Obtener/leer el XML bruto ISO del registro de serie y del servicio, no solo el resumen HTML del catálogo.
-4. Descargar el ASC oficial IGN, verificar cabecera y SHA-256 y contrastar puntos conocidos con interpolación del parser.
+4. Descargar el ASC oficial IGN completo, verificar cabecera y SHA-256, probar las 454.981 celdas y contrastar varios puntos con interpolación del parser. La fixture actual solo valida cuatro valores del entorno de Puerta del Sol.
 5. Ampliar controles independientes por varios distritos y comparar los puntos contra el raster, registrando la referencia vertical de cada control.
+
+
+### Muestra oficial IGN — Puerta del Sol
+
+La rejilla oficial se abrió directamente desde el servidor del IGN. Se verificaron las cuatro celdas contiguas usadas por la fixture, correspondientes a las filas 214–215 y columnas 347–348 (índices desde cero). La fixture conserva sus centros de celda y valores publicados con precisión de milímetro:
+
+- Fila norte: 51.113, 51.111 m.
+- Fila sur: 51.114, 51.111 m.
+- Punto de consulta: longitud -3.70379°, latitud 40.41678°.
+- Interpolación bilineal calculada con los valores publicados: N = 51.1116802568 m.
+
+La prueba automatizada usa tolerancia de 1 micrómetro respecto al resultado calculado a partir de esos cuatro valores redondeados. Esto verifica orientación de filas, georreferenciación de la ventana e interpolación del parser con una muestra real; no demuestra la precisión absoluta del geoide en ese punto ni sustituye la descarga/hash de la rejilla completa. Atribución: IGN, EGM08-REDNAP, CC BY 4.0.
