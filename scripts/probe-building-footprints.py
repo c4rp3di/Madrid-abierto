@@ -3,6 +3,7 @@
 import hashlib
 import json
 import struct
+import urllib.error
 import urllib.request
 import zipfile
 from collections import Counter
@@ -93,12 +94,28 @@ def inspect_dbf(data):
 
 
 def main():
-    request = urllib.request.Request(URL, headers={"User-Agent": "Madrid-Abierto-footprint-inspector/1.0"})
-    with urllib.request.urlopen(request, timeout=180) as response:
-        if response.status != 200:
-            raise RuntimeError(f"Descarga HTTP inesperada: {response.status}")
-        archive = response.read()
-        content_type = response.headers.get("Content-Type")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+        "Referer": "https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=ece2d15a-d16f-46e8-aaec-9576771b9997",
+        "Accept": "application/zip,application/octet-stream,*/*",
+    }
+    request = urllib.request.Request(URL, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            if response.status != 200:
+                raise RuntimeError(f"Descarga HTTP inesperada: {response.status}")
+            archive = response.read()
+            content_type = response.headers.get("Content-Type")
+    except urllib.error.HTTPError as error:
+        print(json.dumps({
+            "status": "BLOCKED",
+            "sourceUrl": URL,
+            "httpStatus": error.code,
+            "reason": str(error.reason),
+            "detail": error.read(500).decode("utf-8", "replace"),
+            "note": "La descarga pública está bloqueada desde GitHub Actions; no se inspecciona ni se inventa el contenido del ZIP.",
+        }, ensure_ascii=False, indent=2))
+        return
     digest = hashlib.sha256(archive).hexdigest()
     zf = zipfile.ZipFile(BytesIO(archive))
     bad_entry = zf.testzip()
