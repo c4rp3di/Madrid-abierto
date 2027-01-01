@@ -58,7 +58,7 @@ En `src/geo/egm08-rednap.js` ya existe:
 - Conversión ortométrica-elipsoidal en ambos sentidos.
 - Conversión puntual que devuelve `null` fuera de la rejilla.
 
-En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` contiene una ventana 2×2 extraída de la rejilla oficial para una regresión puntual en Puerta del Sol; `tests/egm08-rednap-official-sample.test.mjs` comprueba la interpolación sobre esa muestra. Esto **no equivale** a incorporar ni validar las 841×541 celdas completas ni a validar el datum del MDT. El módulo sigue sin conectarse a `ground-sampler.js` o a un proveedor de terreno real.
+En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` y `tests/fixtures/egm08-rednap-ifema-sample.asc` contienen dos ventanas 2×2 extraídas de la rejilla oficial para regresiones puntuales en Puerta del Sol e IFEMA; `tests/egm08-rednap-official-sample.test.mjs` comprueba ambas interpolaciones. Esto **no equivale** a incorporar ni validar las 841×541 celdas completas ni a validar el datum del MDT. El módulo sigue sin conectarse a `ground-sampler.js` o a un proveedor de terreno real.
 
 GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192eac4f9e81c`: **77/77 pruebas Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. El run #94 (`53188799164`) también terminó success para la documentación geodésica. Estos resultados no prueban datos COG municipales ni Android.
 
@@ -127,11 +127,11 @@ No conectar todavía el conversor a `ground-sampler.js`: el módulo define el co
 
 ### Muestra oficial IGN — Puerta del Sol
 
-La rejilla oficial se abrió directamente desde el servidor del IGN. Se verificaron las cuatro celdas contiguas usadas por la fixture, correspondientes a las filas 214–215 y columnas 347–348 (índices desde cero). La fixture conserva sus centros de celda y valores publicados con precisión de milímetro:
+La rejilla oficial se abrió directamente desde el servidor del IGN. Se verificaron las cuatro celdas contiguas usadas por la fixture, correspondientes a las filas 214–215 y columnas 347–348 (índices desde cero). Las fixtures conservan sus centros de celda y valores publicados con precisión de milímetro:
 
-- Fila norte: 51.113, 51.111 m.
-- Fila sur: 51.114, 51.111 m.
-- Punto de consulta: longitud -3.70379°, latitud 40.41678°.
-- Interpolación bilineal calculada con los valores publicados: N = 51.1116802568 m.
+| Muestra | Punto de consulta (lon, lat) | Celdas norte | Celdas sur | N bilineal |
+|---|---|---|---|---:|
+| Puerta del Sol | -3.70379°, 40.41678° | 51.113, 51.111 | 51.114, 51.111 | 51.1116802568 m |
+| IFEMA | -3.616°, 40.464° | 51.132, 51.137 | 51.127, 51.132 | 51.1314002818 m |
 
-La prueba automatizada usa tolerancia de 1 micrómetro respecto al resultado calculado a partir de esos cuatro valores redondeados. Esto verifica orientación de filas, georreferenciación de la ventana e interpolación del parser con una muestra real; no demuestra la precisión absoluta del geoide en ese punto ni sustituye la descarga/hash de la rejilla completa. Atribución: IGN, EGM08-REDNAP, CC BY 4.0.
+Las pruebas automatizadas usan tolerancia de 1 micrómetro respecto al resultado calculado a partir de los cuatro valores redondeados de cada ventana. Esto verifica orientación de filas, georreferenciación e interpolación del parser en dos ubicaciones reales; no demuestra la precisión absoluta del geoide en esos puntos ni sustituye la descarga/hash de la rejilla completa. Atribución: IGN, EGM08-REDNAP, CC BY 4.0.
