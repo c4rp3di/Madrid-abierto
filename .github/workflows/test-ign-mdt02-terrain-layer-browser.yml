@@ -1,0 +1,35 @@
+name: Test live Madrid terrain streaming layer in Cesium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/ign-mdt02-terrain-mesh.browser.mjs'
+      - '.github/workflows/test-ign-mdt02-terrain-layer-browser.yml'
+      - 'src/geo/terrain-mesh-layer.js'
+      - 'src/geo/terrain-mesh.js'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/terrain-tile-store.js'
+      - 'src/geo/terrain-tile-codec.js'
+      - 'src/geo/utm30.js'
+      - 'src/geo/egm08-rednap.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  terrain-layer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Stream a real terrain tile into Cesium and reload from OPFS
+        run: node tests/browser/ign-mdt02-terrain-mesh.browser.mjs
