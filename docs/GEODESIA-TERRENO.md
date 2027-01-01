@@ -91,3 +91,34 @@ La ejecución GitHub Actions más reciente verificada en esta revisión es run #
 - IGN: atribuir el modelo EGM08-REDNAP al Instituto Geográfico Nacional y conservar referencia a la fuente oficial.
 - Ayuntamiento de Madrid: atribuir el MDT y sus derivados al Ayuntamiento de Madrid / Departamento de Cartografía; la ficha consultada indica CC BY 4.0.
 - Antes de redistribuir paquetes derivados, verificar las condiciones específicas de cada conjunto de datos y conservar licencia, versión, fecha y procedencia en el manifiesto.
+
+
+## 9. Revisión ampliada de metadatos y contrato vertical (2027-01-01)
+
+Se consultó también el registro de serie ISO 19115 publicado por el catálogo IDE de la Comunidad de Madrid:
+- Identificador: `SPA_28079_SERIE_MDT_MOSAICO_ACTUALIZADO`.
+- CRS declarado: EPSG:25830 / ETRS89 UTM30N (referencia horizontal).
+- Procedencia: entidades cartográficas restituidas a cota suelo, levantamientos topográficos y líneas de ruptura; generación de TIN, rasterización a COG por cuadrículas de 1 km.
+- El mosaico de 10 cm se generaliza a 1 m mediante remuestreo por vecino más próximo.
+- El registro consultable no expone un identificador de sistema vertical ni una transformación vertical. La ficha de servicio tampoco lo identifica. El XML bruto y los tags de los COG no pudieron descargarse en este entorno durante esta iteración; por ello la ausencia de datum en los metadatos consultables es un **bloqueo de evidencia**, no una demostración de qué datum se utilizó internamente.
+
+Se incorpora `src/geo/height-datum.js`:
+- `ELLIPSOIDAL_WGS84`: pasa la altura sin corrección.
+- `ORTHOMETRIC_EGM08_REDNAP`: exige rejilla EGM08-REDNAP, longitud/latitud y aplica `h=H+N`.
+- `UNDECLARED`, datum vacío o desconocido: rechazo explícito.
+- Fuera de cobertura o NODATA: rechazo explícito.
+- EPSG:25830 nunca se acepta como datum vertical.
+
+Se añaden siete pruebas dirigidas en `tests/height-datum.test.mjs`. Resultado local aislado en Node.js/Linux: **7 PASS, 0 FAIL**. Esta ejecución comprueba el conversor con una rejilla sintética; no equivale a la suite completa ni a una prueba con el ASC oficial. Los commits de código son `9c9178096aaa1503afc57a0e4ff4c8d279250b27` y `8af990027800cb7b426908241ff192eac4f9e81c`; no se ha observado aún un run CI asociado a esos commits.
+
+### Decisión técnica
+
+No conectar todavía el conversor a `ground-sampler.js`: el módulo define el contrato de conversión y evita alturas ambiguas, pero el MDT municipal no puede etiquetarse como REDNAP hasta verificar su fuente vertical. El proveedor de terreno deberá recibir un datum vertical explícito desde el manifiesto/metadata del paquete, nunca inferirlo del EPSG horizontal.
+
+### Próximas comprobaciones bloqueantes
+
+1. Descargar el ZIP COG y extraer al menos una tesela de Madrid; registrar URL final, tamaño, SHA-256, tags GeoTIFF, CRS, unidades, nodata y valores.
+2. Obtener respuesta del Departamento de Cartografía sobre el datum vertical del MDT y la relación de las cotas con REDNAP/Alicante.
+3. Obtener/leer el XML bruto ISO del registro de serie y del servicio, no solo el resumen HTML del catálogo.
+4. Descargar el ASC oficial IGN, verificar cabecera y SHA-256 y contrastar puntos conocidos con interpolación del parser.
+5. Ampliar controles independientes por varios distritos y comparar los puntos contra el raster, registrando la referencia vertical de cada control.
