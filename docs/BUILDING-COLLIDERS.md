@@ -104,7 +104,7 @@ La prueba sintética valida el runtime y el bucle del jugador, no colisiones rea
 | Semántica relativa de ALTURA | PASS | Linaje XML y 0 discrepancias aritméticas en 492.776 registros |
 | Contraste vertical MDT02 | PASS parcial | 40/40 controles reales; datum de Z superior sigue inferido |
 | Generador y pack v2 | PASS (fixture + verificación local) | Builder #14 `53215940194`; 497 bloques verificados localmente con el verificador completo |
-| Runtime CPU | PASS (Node.js/CI) | Suite principal #416 `53215512654`: 136/136 PASS; paquete v2, LRU, holes, multipartes y fallback |
+| Runtime CPU | PASS (Node.js/CI) | Suite principal #447 `53216552227`: 136/136 PASS; paquete v2, LRU, holes, multipartes y fallback |
 | Integración de movimiento sintética | PASS (Chromium) | Browser #15; fallback topZ y fail-closed |
 | Colisión real en el juego | NOT RUN | Paquete aún no publicado en el repo |
 | Rendimiento con paquete real en Android | NOT RUN | Requiere paquete publicado y dispositivo |
