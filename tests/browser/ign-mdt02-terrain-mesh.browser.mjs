@@ -39,7 +39,8 @@ try {
     const Cesium = window.Cesium;
     const { createIgnMdt02Source } = await import('./src/geo/ign-mdt02-source.js');
     const { parseEsriAsciiGrid } = await import('./src/geo/egm08-rednap.js');
-    const { buildTerrainMeshGeometry, createCesiumTerrainPrimitive } = await import('./src/geo/terrain-mesh.js');
+    const { createTerrainMeshLayer } = await import('./src/geo/terrain-mesh-layer.js');
+    const { createTerrainTileStore } = await import('./src/geo/terrain-tile-store.js');
 
     const lon = -3.70379, lat = 40.41678;
     const source = createIgnMdt02Source({ maxCachedTiles: 2 });
@@ -49,54 +50,38 @@ try {
     if (!geoidResponse.ok) throw new Error('No se pudo cargar EGM08 local');
     const geoidGrid = parseEsriAsciiGrid(await geoidResponse.text());
 
-    const mesh = buildTerrainMeshGeometry({
-      grid: tile.grid,
-      geoidGrid,
-      tileEasting: tile.tileEasting,
-      tileNorthing: tile.tileNorthing,
-      stride: 8,
-      cartesianFromDegrees: (longitude, latitude, height) =>
-        Cesium.Cartesian3.fromDegrees(longitude, latitude, height),
-    });
     const viewer = new Cesium.Viewer('cesiumContainer', {
       animation: false, timeline: false, baseLayer: false,
       geocoder: false, homeButton: false, sceneModePicker: false,
       navigationHelpButton: false, infoBox: false, selectionIndicator: false,
       fullscreenButton: false, terrainProvider: new Cesium.EllipsoidTerrainProvider(),
     });
-    const primitive = createCesiumTerrainPrimitive(Cesium, mesh);
-    viewer.scene.primitives.add(primitive);
-    viewer.scene.camera.setView({
-      destination: Cesium.Cartesian3.fromDegrees(lon, lat, 1400),
-      orientation: { heading: 0, pitch: Cesium.Math.toRadians(-80), roll: 0 },
+    const store = await createTerrainTileStore();
+    const layer = createTerrainMeshLayer({
+      Cesium, viewer, source, store, geoidGrid,
+      radiusTiles: 0, maxConcurrent: 1, centerStride: 8, neighbourStride: 8,
     });
-    const started = Date.now();
-    while (!primitive.ready && Date.now() - started < 20000) {
-      await new Promise(resolve => setTimeout(resolve, 25));
-    }
-    if (primitive.ready) viewer.scene.render();
+    const first = await layer.updateAroundGeographic(lon, lat);
+    const second = await layer.updateAroundGeographic(lon, lat);
     const result = {
       cesiumVersion: Cesium.VERSION,
       source: sample.source,
       resolutionMetres: sample.resolutionMetres,
-      mesh: {
-        width: mesh.width, height: mesh.height,
-        vertexCount: mesh.vertexCount,
-        triangleCount: mesh.triangleCount,
-        minOrthometricHeight: mesh.minOrthometricHeight,
-        maxOrthometricHeight: mesh.maxOrthometricHeight,
-      },
-      primitiveReady: primitive.ready,
+      firstUpdate: first,
+      secondUpdate: second,
+      activeTileCount: layer.activeTileCount,
+      activeTileIds: layer.activeTileIds,
       primitiveCount: viewer.scene.primitives.length,
-      boundingSphereRadius: primitive.ready ? primitive._boundingSphere?.radius ?? null : null,
+      storedTileBytes: (await store.get(sample.tileEasting + '_' + sample.tileNorthing))?.length ?? 0,
     };
-    viewer.scene.primitives.remove(primitive);
+    layer.dispose();
     viewer.destroy();
     return result;
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || !result.primitiveReady || result.mesh.vertexCount < 1000 ||
-      result.mesh.triangleCount < 1000 || result.resolutionMetres !== 2) {
+  if (errors.length || result.firstUpdate.loaded !== 1 || result.firstUpdate.failed !== 0 ||
+      result.secondUpdate.reused !== 1 || result.activeTileCount !== 1 ||
+      result.primitiveCount < 1 || result.storedTileBytes <= 0 || result.resolutionMetres !== 2) {
     throw new Error('La malla de terreno real no llegó a estar lista en Cesium');
   }
 } finally {
