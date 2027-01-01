@@ -104,7 +104,7 @@ export function createIgnMdt02Source({
 
   const cache = new Map();
 
-  async function fetchTile(tileEasting, tileNorthing) {
+  async function fetchTile(tileEasting, tileNorthing, { signal } = {}) {
     validateTileOrigin(tileEasting, 'tileEasting', tileSizeMetres);
     validateTileOrigin(tileNorthing, 'tileNorthing', tileSizeMetres);
     const key = tileEasting + ':' + tileNorthing;
@@ -119,7 +119,7 @@ export function createIgnMdt02Source({
       const url = buildIgnMdt02TileUrl({
         tileEasting, tileNorthing, baseUrl, tileSizeMetres, tilePixels,
       });
-      const response = await fetchImpl(url);
+      const response = await fetchImpl(url, signal ? { signal } : undefined);
       if (!response || !response.ok) {
         throw new Error('No se pudo descargar la tesela MDT02 (' + (response?.status ?? 'sin respuesta') + ')');
       }
