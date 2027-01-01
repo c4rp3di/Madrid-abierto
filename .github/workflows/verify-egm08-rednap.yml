@@ -1,0 +1,30 @@
+name: Verify official IGN EGM08-REDNAP grid
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-egm08-rednap.mjs'
+      - '.github/workflows/verify-egm08-rednap.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-grid:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Download official IGN grid
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://datos-geodesia.ign.es/geoide/ascii/EGM08_REDNAP.asc \
+            --output EGM08_REDNAP.asc
+      - name: Verify all cells, metadata and Madrid controls
+        run: node scripts/verify-egm08-rednap.mjs EGM08_REDNAP.asc
