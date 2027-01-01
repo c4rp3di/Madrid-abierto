@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root=resolve(process.cwd());
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.asc':'text/plain; charset=utf-8'};
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    const file=resolve(root,'.'+pathname);
+    if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403);res.end();return}
+    const body=await readFile(file);
+    res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream','cache-control':'no-store'});
+    res.end(body);
+  }catch{res.writeHead(404);res.end('Not found')}
+});
+await new Promise(resolveListen=>server.listen(0,'127.0.0.1',resolveListen));
+const address=server.address();
+const browser=await chromium.launch({headless:true});
+try{
+  const context=await browser.newContext({
+    viewport:{width:412,height:915},
+    deviceScaleFactor:2,
+    isMobile:true,
+    hasTouch:true,
+  });
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const tileset={
+    asset:{version:'1.0'},geometricError:1000,
+    root:{boundingVolume:{region:[-3.80,40.30,-3.60,40.50,0,1200]},geometricError:1000,refine:'REPLACE',children:[]}
+  };
+  const blankPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL+nwAAAABJRU5ErkJggg==','base64');
+  await page.route('https://tiles-eu1.arcgis.com/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(tileset)}));
+  await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:blankPng}));
+  await page.route('https://servicios.idee.es/wcs-inspire/mdt**',async route=>{
+    const url=new URL(route.request().url());
+    const subsets=url.searchParams.getAll('subset');
+    const east=Number(subsets[0].match(/x\(([-0-9.]+)/)[1]);
+    const north=Number(subsets[1].match(/y\(([-0-9.]+)/)[1]);
+    const row=Array(500).fill('650.123').join(' ');
+    const asc='ncols 500\nnrows 500\nxllcorner '+east+'\nyllcorner '+north+'\ncellsize 2\nNODATA_value -999\n'+Array(500).fill(row).join('\n')+'\n';
+    const body='--wcs\r\nContent-Type: application/asc\r\nContent-Description: coverage data\r\n\r\n'+asc+'\r\n--wcs--\r\n';
+    await route.fulfill({status:200,headers:{'content-type':'multipart/related; boundary=wcs'},body});
+  });
+
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html?test=1',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9',null,{timeout:90000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:90000});
+
+  const layout=await page.evaluate(()=>({
+    width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+    joy:document.querySelector('#joy').getBoundingClientRect().toJSON(),
+    pad:document.querySelector('#pad').getBoundingClientRect().toJSON(),
+    buttons:[...document.querySelectorAll('#pad button')].map(b=>({label:b.getAttribute('aria-label')||b.textContent,rect:b.getBoundingClientRect().toJSON()})),
+  }));
+  assert.equal(layout.width,412);
+  assert.ok(layout.scrollWidth<=layout.width+1,'no debe existir scroll horizontal');
+  assert.ok(layout.joy.width>100&&layout.joy.left>=0&&layout.joy.right<=layout.width,'el joystick debe caber en la pantalla');
+  assert.ok(layout.pad.right<=layout.width&&layout.pad.width>130,'los controles direccionales deben caber en pantalla');
+
+  const cdp=await context.newCDPSession(page);
+  const joy=layout.joy;
+  const sx=joy.x+joy.width/2, sy=joy.y+joy.height/2;
+  const before=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+32,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
+  await page.waitForTimeout(750);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const afterJoystick=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  assert.ok(Math.abs(afterJoystick.longitude-before.longitude)>1e-7||Math.abs(afterJoystick.latitude-before.latitude)>1e-7,
+    'el joystick táctil debe mover al personaje');
+
+  const canvas=page.locator('#cesiumContainer canvas').first();
+  const canvasBox=await canvas.boundingBox();
+  assert.ok(canvasBox,'Cesium debe renderizar canvas en móvil');
+  const cameraBefore=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
+  const cx=canvasBox.x+canvasBox.width*.75, cy=canvasBox.y+canvasBox.height*.45;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:2,radiusX:2,radiusY:2,force:1}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+45,y:cy+12,id:2,radiusX:2,radiusY:2,force:1}]});
+  await page.waitForTimeout(100);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const cameraAfter=await page.evaluate(()=>window.MadridAbiertoNext.getCameraState());
+  assert.notEqual(cameraAfter.yaw,cameraBefore.yaw,'el gesto táctil debe girar la cámara');
+
+  const right=layout.buttons.find(b=>b.label==='Desplazarse lateralmente a la derecha');
+  assert.ok(right,'el control táctil derecho debe estar disponible');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.rect.x+right.rect.width/2,y:right.rect.y+right.rect.height/2,id:3,radiusX:2,radiusY:2,force:1}]});
+  const rightActive=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().right);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const rightReleased=await page.evaluate(()=>window.MadridAbiertoNext.getInputState().right);
+  assert.equal(rightActive,true,'el botón táctil debe activar movimiento mientras se mantiene pulsado');
+  assert.equal(rightReleased,false,'al levantar el dedo se debe liberar el movimiento');
+  assert.deepEqual(errors,[],'no debe haber excepciones JavaScript en móvil');
+
+  console.log('MOBILE CHROMIUM PASS: viewport 412×915, joystick táctil, drag-look táctil, botones direccionales, terreno local y sin overflow.');
+  await context.close();
+}finally{
+  await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+}
