@@ -59,7 +59,7 @@ try {
     const store = await createTerrainTileStore();
     const layer = createTerrainMeshLayer({
       Cesium, viewer, source, store, geoidGrid,
-      radiusTiles: 0, maxConcurrent: 1, centerStride: 8, neighbourStride: 8,
+      radiusTiles: 1, maxConcurrent: 2, centerStride: 2, neighbourStride: 4,
     });
     const first = await layer.updateAroundGeographic(lon, lat);
     const second = await layer.updateAroundGeographic(lon, lat);
@@ -79,8 +79,8 @@ try {
     return result;
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || result.firstUpdate.loaded !== 1 || result.firstUpdate.failed !== 0 ||
-      result.secondUpdate.reused !== 1 || result.activeTileCount !== 1 ||
+  if (errors.length || result.firstUpdate.loaded !== 9 || result.firstUpdate.failed !== 0 ||
+      result.secondUpdate.reused !== 9 || result.activeTileCount !== 9 ||
       result.primitiveCount < 1 || result.storedTileBytes <= 0 || result.resolutionMetres !== 2) {
     throw new Error('La malla de terreno real no llegó a estar lista en Cesium');
   }
