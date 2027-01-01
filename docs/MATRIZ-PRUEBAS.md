@@ -147,3 +147,6 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | FOOTPRINT-001 | Datos | Consultar huellas oficiales 2D por ZIP o FeatureServer/MapServer | BLOCKED | Workflow #5 (`53209988339`): ZIP SHP_ID3D y cinco endpoints (incl. EDIFICIOS_ALTURAS con `ID_3D`/`Z_EDIFICIO_HUELLA`) devuelven HTTP 403 desde runner; solo metadata pública visible |
 | COLL-001 | Colisión | Crear colliders horizontales a partir de huellas municipales | BLOCKED | No hay geometría descargable validada; requiere huellas con `ID_3D` o copia local verificable |
 | CI-014 | Automatización | Suite completa tras ampliar test de WCS real y conversión EGM08 | PASS | Run #333 (`53209710962`): suite Node, InputRouter BROWSER e INDEX v0.9 BROWSER PASS |
+
+| INTEG-001 | Integración | Cargar edificios I3S oficiales y MDT02 WCS real simultáneamente en Cesium | PASS (Chromium móvil emulado) | Workflow #1 (`53210144390`): WCS HTTP 200, 1 tesela MDT activa; jugador groundHeight 700,1 m; 44 teselas I3S, 898 eventos visibles, 141 geometrías/48.709.252 bytes, 70 páginas, 0 fallos, 0 errores JS, WebGL2 y 102 frames; cinco distritos con eventos positivos |
+| CI-015 | Automatización | Suite principal después del test integrado de fuentes reales | PASS | Run #343 (`53210144454`): Node, InputRouter BROWSER e INDEX v0.9 BROWSER PASS |
