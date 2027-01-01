@@ -30,7 +30,7 @@ def write_zip(path, stem, shape_type, fields, records):
         writer.polyz(rings)
         writer.record(*values)
     writer.close()
-    base.with_suffix(".prj").write_text(
+    Path(str(base) + ".prj").write_text(
         'PROJCS["ETRS_1989_UTM_Zone_30N",AUTHORITY["EPSG","25830"]]',
         encoding="utf-8",
     )
