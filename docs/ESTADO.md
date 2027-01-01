@@ -481,3 +481,21 @@ Estados que permanecen: continuidad de cotas edificio/terreno NOT RUN; colisione
 ## Bloqueo de descarga de huellas 2D municipales (2027-01-01)
 
 La ficha oficial del dataset de edificaciones indica que las 13 capas poligonales 2D incluyen `ID_3D`, identificador también presente en los objetos 3D. Se añadió `scripts/probe-building-footprints.py` y el workflow `Inspect official Madrid 2D building footprints` para descargar e inspeccionar el ZIP sin versionarlo. El workflow #1 falló con HTTP 403; tras endurecer el registro de errores, el workflow #2 (`53209249330`) terminó y emitió `status=BLOCKED`, HTTP 403 Access Denied de la CDN. No se inventan campos, conteos ni geometrías a partir de la ficha. La integración de huellas como colliders queda BLOCKED hasta disponer de una copia descargable/adjunta o un endpoint accesible.
+
+
+## Iteración 19 — WCS MDT02 real, conversión EGM08 y malla ECEF (2027-01-01)
+
+Se amplió `tests/browser/ign-mdt02-terrain-mesh.browser.mjs` para registrar la muestra WCS real, la conversión a altura elipsoidal y el rango de la tesela, evitando además un `spread` masivo sobre 250.000 muestras que había causado un fallo del test en la iteración anterior.
+
+**Workflow Render real IGN terrain mesh #7 (`53209711097`) PASS** y **workflow Test live Madrid terrain streaming layer #7 (`53209710916`) PASS**, con Chromium headless, CesiumJS 1.148.1 y el WCS IGN real:
+- Punto: lon −3.703790°, lat 40.416780°; EPSG:25830 E=440291.2888, N=4474255.1553.
+- Cota ortométrica WCS: **648.227449 m**; rejilla EGM08-REDNAP: **N=51.111680 m**; altura elipsoidal calculada: **699.339129 m** (WGS84).
+- Evidencia vertical del WCS: `INFERRED_FROM_NATIONAL_REFERENCE`; el servicio no publica VCS explícito.
+- Tesela real 500×500, paso 2 m, 250.000 celdas válidas, rango ortométrico 634.869–668.007 m.
+- Streaming de 9 teselas reales en ventana 3×3 km: 9 cargadas, 0 fallidas; segunda actualización reutiliza las 9; 9 primitivas Cesium y 333.847 bytes almacenados para la tesela central; 0 errores JS.
+
+Suite principal #333 (`53209710962`) PASS. El WCS real ya está probado como fuente y malla en ese punto/ventana; esto no acredita cobertura de las 707 teselas, exactitud global, Android ni coincidencia de bases I3S.
+
+### Huellas 2D y colisiones
+
+El workflow de inspección de huellas #4 (`53209476588`) ejecutó el probe: el ZIP oficial SHP_ID3D devolvió HTTP 403 y los cuatro endpoints probados (FeatureServer/MapServer, CARTOBASE_GRIS y CARTOBASE_GRIS_2023) también devolvieron HTTP 403 desde GitHub Actions. La metadata pública indexada confirma que las capas tienen geometría poligonal, Z y campo `ID_3D`, pero no se obtuvo ninguna geometría descargable. La ingesta de huellas y los colliders siguen BLOCKED; no se ha inventado ni generado geometría de colisión.
