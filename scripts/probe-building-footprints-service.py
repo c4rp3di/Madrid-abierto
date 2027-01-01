@@ -6,6 +6,7 @@ import urllib.parse
 import urllib.request
 
 BASES = [
+    "https://sigma.madrid.es/hosted/rest/services/cartografia/EDIFICIOS_ALTURAS/MapServer/0",
     "https://sigma.madrid.es/vector/rest/services/MAPAS_BASE/CARTOBASE_GRIS/FeatureServer/409",
     "https://sigma.madrid.es/vector/rest/services/MAPAS_BASE/CARTOBASE_GRIS/MapServer/409",
     "https://sigma.madrid.es/vector/rest/services/MAPAS_BASE/CARTOBASE_GRIS_2023/FeatureServer/409",
@@ -52,7 +53,7 @@ def main():
                 "spatialRel": "esriSpatialRelIntersects",
                 "inSR": 4326,
                 "outSR": 25830,
-                "outFields": "OBJECTID,ID_3D,NIVEL,ORIGEN",
+                "outFields": ",".join(name for name in ["OBJECTID", "ID_3D", "NIVEL", "ORIGEN", "ALTURA", "Z_EDIFICIO_HUELLA", "Z_EDIFICIO_CAMBIO_ALTURA"] if name in fields),
                 "returnGeometry": "true",
                 "resultRecordCount": 10,
                 "f": "pjson",
@@ -76,6 +77,9 @@ def main():
                 summaries.append({
                     "objectId": attrs.get("OBJECTID"), "id3d": attrs.get("ID_3D"),
                     "nivel": attrs.get("NIVEL"), "origen": attrs.get("ORIGEN"),
+                    "buildingHeight": attrs.get("ALTURA"),
+                    "footprintZ": attrs.get("Z_EDIFICIO_HUELLA"),
+                    "heightChangeZ": attrs.get("Z_EDIFICIO_CAMBIO_ALTURA"),
                     "rings": len(rings), "vertices": vertices,
                     "zMin": min(z_values) if z_values else None,
                     "zMax": max(z_values) if z_values else None,
