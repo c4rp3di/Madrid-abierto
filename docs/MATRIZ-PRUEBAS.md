@@ -95,3 +95,6 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CORE-012 | CameraRig | Sensibilidad, yaw, pitch y límites de cámara | PASS (Node.js/CI) | Run #29: 9 pruebas unitarias; yaw normalizado, pitch acotado y reset |
 | CORE-013 | Integración | Next v0.8 utiliza CameraRig para arrastre, seguimiento y movimiento relativo | PASS (CI estática) | Run #29: importación, rotación, pose y yaw de movimiento comprobados; navegador NOT RUN |
 | CI-005 | Automatización | Suite completa con CameraRig y Next v0.8 | PASS | Run #29 (`53183417433`), commit `0697b85bd34b25593f3e99fece50e77d8ffdb98f`: 43/43 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
+
+| BROWSER-001 | InputRouter | Eventos reales DOM en Chromium: teclado, combinación tacto/teclado, multitáctil, cancelación y carrera | PASS (Chromium headless/CI) | Run #37 (`53183564577`), commit `249d9fd2fd95dcb48e374b8b63ec134214903c78`; harness local HTTP. No carga Cesium ni la página completa del juego |
+| CI-006 | Automatización | Suite Node + smoke test Chromium | PASS | Run #37: 47/47 Node PASS y salida BROWSER PASS; Ubuntu 24.04, Node 22, Chromium |
