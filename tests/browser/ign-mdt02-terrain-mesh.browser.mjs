@@ -39,6 +39,7 @@ try {
     const Cesium = window.Cesium;
     const { createIgnMdt02Source } = await import('./src/geo/ign-mdt02-source.js');
     const { parseEsriAsciiGrid } = await import('./src/geo/egm08-rednap.js');
+    const { toCesiumEllipsoidalHeight } = await import('./src/geo/height-datum.js');
     const { createTerrainMeshLayer } = await import('./src/geo/terrain-mesh-layer.js');
     const { createTerrainTileStore } = await import('./src/geo/terrain-tile-store.js');
 
@@ -49,6 +50,13 @@ try {
     const geoidResponse = await fetch('./data/geodesia/EGM08_REDNAP.asc');
     if (!geoidResponse.ok) throw new Error('No se pudo cargar EGM08 local');
     const geoidGrid = parseEsriAsciiGrid(await geoidResponse.text());
+    const heightConversion = toCesiumEllipsoidalHeight({
+      height: sample.orthometricHeight,
+      verticalDatum: sample.verticalDatum,
+      longitudeDegrees: lon,
+      latitudeDegrees: lat,
+      geoidGrid,
+    });
 
     const viewer = new Cesium.Viewer('cesiumContainer', {
       animation: false, timeline: false, baseLayer: false,
@@ -80,7 +88,10 @@ try {
         easting: sample.easting,
         northing: sample.northing,
         orthometricHeight: sample.orthometricHeight,
-        verticalDatum: sample.verticalDatum,
+        geoidUndulation: heightConversion.geoidUndulation,
+        ellipsoidalHeight: heightConversion.ellipsoidalHeight,
+        sourceVerticalDatum: heightConversion.sourceVerticalDatum,
+        targetVerticalDatum: heightConversion.targetVerticalDatum,
         verticalDatumEvidence: sample.verticalDatumEvidence?.status,
         tileEasting: sample.tileEasting,
         tileNorthing: sample.tileNorthing,
@@ -106,7 +117,7 @@ try {
     return result;
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || !Number.isFinite(result.sample.orthometricHeight) || result.tile.validCells <= 0 || result.firstUpdate.loaded !== 9 || result.firstUpdate.failed !== 0 ||
+  if (errors.length || !Number.isFinite(result.sample.orthometricHeight) || !Number.isFinite(result.sample.ellipsoidalHeight) || result.tile.validCells <= 0 || result.firstUpdate.loaded !== 9 || result.firstUpdate.failed !== 0 ||
       result.secondUpdate.reused !== 9 || result.activeTileCount !== 9 ||
       result.primitiveCount < 1 || result.storedTileBytes <= 0 || result.resolutionMetres !== 2) {
     throw new Error('La malla de terreno real no llegó a estar lista en Cesium');
