@@ -531,7 +531,7 @@ Se añadieron:
 Evidencia:
 - Workflow de alineación #2 `53212510532`: cinco muestras WCS reales satisfactorias. Diferencia `MDT02 ortométrica - Z_HUELLA` entre +0,305 m y +1,849 m; el VCS sigue marcado `INFERRED_FROM_NATIONAL_REFERENCE`, no confirmado explícitamente.
 - Workflow del generador #2 `53212680651`: prueba de fixture Python PASS.
-- Suite principal #364 `53213103846`: 133/133 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS; incluye prueba de expulsión LRU de teselas.
+- Suite principal #366 `53213175502`: 133/133 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS; incluye prueba de expulsión LRU de teselas.
 - Ejecución exploratoria local sobre los ZIP reales: 473 teselas ocupadas, 136.567 copias de huellas, 154.405 anillos y 2.481.585 vértices; 10.973.276 bytes comprimidos. Los cinco puntos de control caen dentro de sus huellas generadas.
 
 **Límites actuales:** el paquete real de 473 teselas no está versionado en `data/buildings/colliders-v1/`; el runtime no está conectado al bucle del jugador. Las 22.512 huellas sin altura enlazada no reciben una altura inventada. Por tanto, colisiones jugables siguen **NOT RUN** y Fase 2 sigue **BLOCKED** hasta publicar el paquete, integrar la consulta fail-closed y ejecutar pruebas de movimiento en navegador. Android físico sigue **NOT RUN**.
