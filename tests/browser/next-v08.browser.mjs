@@ -46,6 +46,12 @@ try{
   assert.equal(await page.locator('#state').textContent().then(x=>x.includes('Personaje listo')),true,'el personaje debe inicializarse');
   assert.equal(await page.locator('#pad button[data-move]').count(),4,'debe mostrar cuatro controles direccionales');
 
+  const spawn=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  assert.ok(Math.abs(spawn.shadowHeight-spawn.height-0.03)<0.02,'la sombra debe quedar a la altura del suelo');
+  const groundSamplesBeforeReset=await page.evaluate(()=>window.MadridAbiertoNext.getGroundSampleCount());
+  await page.locator('#home').click();
+  await page.waitForFunction(before=>window.MadridAbiertoNext.getGroundSampleCount()>before,groundSamplesBeforeReset,{timeout:10000});
+
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
   await page.keyboard.down('w');
   await page.waitForTimeout(350);
