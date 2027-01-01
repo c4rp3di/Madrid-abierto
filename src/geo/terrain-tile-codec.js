@@ -43,7 +43,7 @@ export async function serializeTerrainTile(grid, { compress = true } = {}) {
   if (!Number.isFinite(minimum) || !Number.isFinite(maximum)) throw new RangeError('La tesela no contiene alturas válidas');
 
   const offsetMetres = Math.floor(minimum);
-  const maxCode = Math.round((maximum - offsetMetres) / SCALE_METRES);
+  const maxCode = Math.round((maximum - offsetMetres) / SCALE_METRES + 1e-7);
   const encoding = maxCode <= 32767 ? 'int16-cm-le' : 'int32-cm-le';
   const bytesPerValue = encoding === 'int16-cm-le' ? 2 : 4;
   if (maxCode > 2147483647) throw new RangeError('Rango de alturas no representable');
@@ -54,7 +54,7 @@ export async function serializeTerrainTile(grid, { compress = true } = {}) {
   for (let i = 0; i < grid.values.length; i++) {
     const value = grid.values[i];
     const valid = Number.isFinite(value) && (grid.noDataValue === null || value !== grid.noDataValue);
-    const code = valid ? Math.round((value - offsetMetres) / SCALE_METRES) : noDataSentinel;
+    const code = valid ? Math.round((value - offsetMetres) / SCALE_METRES + 1e-7) : noDataSentinel;
     if (encoding === 'int16-cm-le') view.setInt16(i * 2, code, true);
     else view.setInt32(i * 4, code, true);
   }
