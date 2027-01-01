@@ -19,5 +19,5 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install GDAL and NumPy
         run: sudo apt-get update && sudo apt-get install --yes gdal-bin python3-gdal python3-numpy
-      - name: Download, verify and sample official EGM96 grid
+      - name: Verify EGM96 source grid and compare its Madrid values with local EGM08-REDNAP
         run: /usr/bin/python3 scripts/verify-egm96-geoid-grid.py
