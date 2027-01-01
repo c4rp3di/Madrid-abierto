@@ -119,3 +119,10 @@ python scripts/build-building-colliders.py \
   --heights ALTURAS_EDIFICIOS.ZIP \
   --output data/buildings/colliders-v2
 ```
+
+
+### Microbenchmark CPU local (no dispositivo)
+
+Se midió el algoritmo de consulta sobre la tesela real más densa (`443_4471`, 2.764 huellas), con 5.000 puntos y radio de 0,34 m. En Node.js/Linux: media 0,025 ms, p50 0,0216 ms, p95 0,0354 ms, p99 0,0934 ms y máximo 2,94 ms. La tesela de mayor bloque comprimido (`440_4473`, 2.426 huellas) dio media 0,0198 ms y p95 0,0291 ms.
+
+Esto valida el coste del algoritmo CPU aislado con geometría municipal real, no el rendimiento del bucle completo, navegador móvil, GPU ni Android. La aceptación en Xiaomi continúa **NOT RUN**.
