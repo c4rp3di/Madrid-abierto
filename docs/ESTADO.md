@@ -186,3 +186,16 @@ Se añade `tests/browser/next-v08.browser.mjs`, que sirve el HTML real v0.8 por 
 **CI verificada:** run #45 (`53183902989`), commit `46e016293d7ba5d3d2470f7a5afd3f72920eea13`: **47/47 tests Node PASS**, **BROWSER PASS** para InputRouter DOM y **NEXT v0.8 BROWSER PASS** para la página completa con servicios geográficos simulados.
 
 Alcance exacto: se valida integración HTML + ES Modules + CesiumJS + avatar + movimiento + botón + cámara en Chromium headless. No se validan las URLs municipales reales, la geometría 3D real, la altura del terreno, la textura OSM real, el rendimiento con malla real ni el tacto/GPU Android. Esos puntos permanecen NOT RUN. El proyecto Vercel no está conectado; ya no bloquea el smoke test CI, que se sirve localmente dentro del runner.
+
+
+## Iteración técnica 09 — parser de rejilla EGM08-REDNAP (2027-01-01)
+
+Se añade `src/geo/egm08-rednap.js`:
+- Parser ESRI ASCII Grid con cabeceras `xllcorner/yllcorner` o `xllcenter/yllcenter`, orden de filas norte-sur y validación de dimensiones.
+- Muestreo bilineal de la ondulación geoidal, con rechazo explícito de puntos fuera de cobertura o celdas NODATA.
+- Conversiones con convención documentada `h = H + N` y `H = h - N`.
+- Función de conversión de altura ortométrica en una coordenada, que devuelve null si no hay cobertura geoidal.
+
+Pruebas sintéticas: cabeceras corner/center, orientación, interpolación, NODATA, límites, dimensiones y signo vertical. **CI verificada:** run #53 (`53184184713`), commit `916c47ca821f22dd214b6c395fa89367e09f3655`, Node.js 22: **57/57 tests PASS**, más los dos smoke tests Chromium (InputRouter y Next v0.8).
+
+**Límite:** no se ha incorporado la rejilla IGN real al repo ni probado este parser contra el archivo oficial completo. Tampoco se ha conectado al terreno/altura del jugador. La referencia vertical de los edificios/MDT sigue siendo bloqueo para colisiones.
