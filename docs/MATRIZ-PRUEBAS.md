@@ -125,3 +125,10 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CI-010 | Automatización | CI v0.9 y consolidación del repositorio | PASS | Run #85 (`53186641885`): 70/70 Node PASS, InputRouter BROWSER PASS, INDEX v0.9 BROWSER PASS y job de consolidación PASS |
 
 | CI-011 | Automatización | CI limpia después de consolidar index.html y extraer Legacy | PASS | Run #88 (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: 70/70 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+
+
+| I3S-001 | Edificios | Cargar la capa oficial MODELADO_3D_MADRID y hacer streaming de geometrías/nodos | PASS (Chromium móvil emulado) | Workflow I3S #6 (`53205001096`), CesiumJS 1.148.1, viewport 412×915 DPR2: 113 geometrías, 36.169.260 bytes, 53 páginas de nodos, 262 eventos visibles, 0 HTTP no satisfactorios y 0 errores JS |
+| I3S-002 | Geodesia | Conversión de alturas I3S EGM96 mediante rejilla local y Web Worker | PASS (Chromium/CI) | Capa declara EGM96_height / WKID 5773; 1 geoid tile; 0 teselas fallidas y 0 errores. Se corrigió la proyección no clonable |
+| CI-012 | Automatización | Suite completa tras integrar I3S y corregir proyección EGM96 | PASS | Run #307 (`53205001038`), commit `0cd624ba6d847b1ffac33db47c2c372db01cfec8`: 125/125 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+| ANDROID-002 | Dispositivo | Validar edificios I3S, controles, FPS, RAM y estabilidad en Android físico | NOT RUN | Chromium móvil emulado no sustituye al Xiaomi/Android real |
+| I3S-003 | Cobertura | Comprobar continuidad de edificios en todos los distritos de Madrid | NOT RUN | La prueba valida streaming en la vista/ventana de cámara del test; no recorre toda la extensión municipal |

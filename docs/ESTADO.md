@@ -443,3 +443,23 @@ Se inspeccionó la ficha dinámica oficial de descargas del dataset 3D. La categ
 - Otras categorías por barrio/manzana requieren selección en mapa y no publican enlaces de paquete. No hay I3S/SLPK en esa ficha.
 
 Estado: inventario y enlaces PASS; descarga binaria completa NOT RUN; integración Multipatch BLOCKED. No se han alterado los edificios del motor ni se ha fingido que los ZIP están instalados.
+
+
+## Iteración 17 — edificios oficiales I3S y corrección del worker geoidal (2027-01-01)
+
+Se conecta la capa oficial `MODELADO_3D_MADRID` del Geoportal mediante `Cesium.I3SDataProvider`, manteniendo el fallback a los tilesets previos si el servicio I3S no inicializa.
+
+La primera prueba integrada real detectó 23 fallos de teselas: el adaptador EGM96 entregaba a Cesium una proyección literal con una función `project` propia, que no puede transferirse mediante structured clone al Web Worker. Se sustituyó por `Cesium.GeographicProjection` con un elipsoide de radio `180/π`, conservando coordenadas proyectadas en grados para la rejilla global EGM96. Se endureció el smoke test para exigir cero fallos de tesela y cero errores del adaptador.
+
+Evidencia en `main`, commit `0cd624ba6d847b1ffac33db47c2c372db01cfec8`:
+- Workflow dedicado I3S #6 (`53205001096`): **PASS** con CesiumJS 1.148.1 y capa municipal oficial real.
+- Workflow principal #307 (`53205001038`): **125/125 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- Viewport Chromium móvil emulado: 412×915, DPR 2.
+- 113 solicitudes de geometría, 36.169.260 bytes informados por Content-Length, 53 páginas de nodos y 262 eventos de tesela visible.
+- **0 teselas fallidas, 0 errores del runtime I3S, 0 errores JavaScript y 0 respuestas HTTP no satisfactorias observadas**.
+- Capa: `MODELADO_3D_MADRID`, una layer, referencia vertical `EGM96_height`, VCS WKID 5773, una tesela geoidal local.
+- El runtime de terreno informa una tesela activa de 707 del manifiesto MDT02; la respuesta WCS y los tiles OSM del test están simulados. No se declara validación de elevación municipal real por esta prueba.
+
+Alcance: PASS de streaming de edificios I3S oficiales en Chromium móvil emulado durante la ventana del test. No equivale a cobertura visual completa de toda la ciudad ni a aceptación en Android físico. Xiaomi/Android, GPU, RAM, temperatura y rendimiento: **NOT RUN**.
+
+Siguiente: probar el mismo HTML en Android físico; medir memoria/FPS y estabilidad de streaming; inspeccionar cobertura de edificios por distritos y validar alturas/posicionamiento contra puntos conocidos.

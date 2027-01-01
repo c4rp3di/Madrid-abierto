@@ -31,3 +31,16 @@ La consolidación usa un índice Git temporal nuevo para construir snapshots his
 ## CI final de la rama consolidada
 
 GitHub Actions run #88 (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: **70/70 pruebas Node PASS**, **InputRouter BROWSER PASS** e **INDEX v0.9 BROWSER PASS**. El workflow queda limpio, sin pasos temporales de extracción ni job de mantenimiento. Los datos geográficos del smoke test siguen simulados.
+
+
+## Edificios oficiales I3S — actualización 2027-01-01
+
+Se integra la capa municipal `MODELADO_3D_MADRID` con `Cesium.I3SDataProvider` y transformación geoidal local EGM96. El fallback a los tilesets anteriores se conserva si I3S no está disponible.
+
+La primera ejecución detectó fallos al clonar una función de proyección dentro del Web Worker. La proyección se sustituyó por la clase nativa `Cesium.GeographicProjection`, ajustada para devolver grados, y el test ahora falla si se registra cualquier tesela fallida.
+
+- Workflow I3S #6 (`53205001096`): **PASS**.
+- Workflow principal #307 (`53205001038`): **125/125 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- Viewport 412×915, DPR 2; 113 geometrías, 53 páginas de nodos, 262 teselas visibles, 0 teselas fallidas, 0 errores JS y 0 respuestas HTTP fallidas observadas.
+
+El test obtiene edificios desde el servicio ArcGIS oficial real. OSM y WCS MDT02 se simulan; por tanto, no certifica terreno municipal real ni alturas del MDT. Android físico y rendimiento de GPU siguen NOT RUN.
