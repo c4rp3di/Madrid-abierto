@@ -1,6 +1,6 @@
 import { geographicToUtm30 } from '../geo/utm30.js';
 
-const PACK_MAGIC = 'MDCOLV2\\0';
+const PACK_MAGIC = 'MDCOLV2\0';
 const PACK_HEADER_BYTES = 12;
 const DEFAULT_TILE_SIZE = 1000;
 const DEFAULT_AVATAR_HEIGHT = 1.65;
@@ -154,7 +154,7 @@ export function createBuildingCollidersRuntime({
         }
         const dataLength = bytes.length - dataStart;
         for (const tile of value.tiles) {
-          if (!tile || typeof tile.tile !== 'string' || !/^-?\\d+_-?\\d+$/.test(tile.tile) ||
+          if (!tile || typeof tile.tile !== 'string' || !/^-?\d+_-?\\d+$/.test(tile.tile) ||
               !Number.isInteger(tile.featureCount) || tile.featureCount < 0 ||
               !Number.isSafeInteger(tile.offset) || tile.offset < 0 ||
               !Number.isSafeInteger(tile.length) || tile.length < 0 ||
