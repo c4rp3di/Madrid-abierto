@@ -86,7 +86,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CORE-008 | InputRouter | Mapeo teclado WASD/flechas/Shift y exclusión de campos de texto | PASS (Node.js/CI) | Run #18: eventos simulados y liberación al perder foco |
 | CORE-009 | InputRouter | Entradas simultáneas teclado/táctil y múltiples punteros | PASS (Node.js/CI) | Run #18: las fuentes no se cancelan prematuramente; pointerup/cancel/lostcapture |
 | CORE-010 | Integración | Next v0.7 importa InputRouter y expone diagnóstico de entrada | PASS (CI estática) | Run #18: importación, binding, cruceta y estado DEBUG comprobados |
-| APP-005 | Navegador | Abrir Next v0.7 en navegador real y comprobar carga/movimiento/cámara | BLOCKED | No hay URL HTTP(S) de preview disponible; no se encontró proyecto Vercel conectado a este repo. No sustituir por lectura estática |
+| APP-005 | Navegador | Arranque de Next v0.8, avatar, movimiento W, botón direccional y drag-look | PASS (Chromium headless/CI; servicios simulados) | Run #45 (`53183902989`): Cesium real, tilesets ArcGIS y OSM simulados; 0 excepciones JS no controladas |
 | CI-003 | Automatización | Suite completa con InputRouter y Next v0.7 | PASS | Run #18 (`53183065129`), commit `ddf3a4b9eb94a51def229ce09d4c4cc9066669b4`: 33/33 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
 
 | CORE-011 | InputRouter | Normalización de mayúsculas/minúsculas en keydown/keyup | PASS (Node.js/CI) | Run #24: Shift+W seguido de keyup w libera movimiento y carrera correctamente |
@@ -98,3 +98,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 
 | BROWSER-001 | InputRouter | Eventos reales DOM en Chromium: teclado, combinación tacto/teclado, multitáctil, cancelación y carrera | PASS (Chromium headless/CI) | Run #37 (`53183564577`), commit `249d9fd2fd95dcb48e374b8b63ec134214903c78`; harness local HTTP. No carga Cesium ni la página completa del juego |
 | CI-006 | Automatización | Suite Node + smoke test Chromium | PASS | Run #37: 47/47 Node PASS y salida BROWSER PASS; Ubuntu 24.04, Node 22, Chromium |
+
+| APP-006 | Navegador/datos | Carga de las ocho zonas municipales y OSM reales en Next v0.8 | NOT RUN | El smoke test simula los endpoints para aislar la integración; falta validar disponibilidad, CORS, contenido y geometría real |
+| BROWSER-002 | Next v0.8 | Integración de la página completa con Cesium, avatar, movimiento, controles y cámara | PASS (Chromium headless/CI) | Run #45 (`53183902989`), commit `46e016293d7ba5d3d2470f7a5afd3f72920eea13`; 3D Tiles/OSM simulados, no prueba de datos reales |
+| CI-007 | Automatización | Suite Node + harness DOM + Next v0.8 con Cesium | PASS | Run #45: 47/47 Node PASS; InputRouter BROWSER PASS; Next v0.8 BROWSER PASS; Ubuntu 24.04, Node 22, Chromium |
