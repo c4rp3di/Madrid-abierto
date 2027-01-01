@@ -41,8 +41,8 @@ try{
     status:200,contentType:'image/png',body:blankPng
   }));
   await page.goto('http://127.0.0.1:'+address.port+'/Madrid-Abierto-Next-v0.8.html',{waitUntil:'domcontentloaded',timeout:120000});
-  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.8',{timeout:90000});
-  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,{timeout:90000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.8',null,{timeout:90000});
+  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:90000});
   assert.equal(await page.locator('#state').textContent().then(x=>x.includes('Personaje listo')),true,'el personaje debe inicializarse');
   assert.equal(await page.locator('#pad button[data-move]').count(),4,'debe mostrar cuatro controles direccionales');
 
