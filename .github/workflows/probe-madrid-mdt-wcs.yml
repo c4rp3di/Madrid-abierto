@@ -1,0 +1,20 @@
+name: Probe Madrid MDT WCS and raster formats
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-mdt-wcs.py'
+      - '.github/workflows/probe-madrid-mdt-wcs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe municipal WCS and WMS raster formats
+        run: python3 scripts/probe-madrid-mdt-wcs.py
