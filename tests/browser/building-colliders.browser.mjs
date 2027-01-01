@@ -81,22 +81,24 @@ try {
     features: [[777001, 0, 66000, [x0, y0, x1, y1], [ring]]],
   };
   const tileGzip = gzipSync(Buffer.from(JSON.stringify(tilePayload)));
-  await page.route('**/data/buildings/colliders-v2/manifest.json', route => route.fulfill({
+  const packManifest = {
+    version: 2,
+    packFormat: 'MDCOLV2',
+    crs: 'EPSG:25830',
+    tileSizeMetres: 1000,
+    fallbackMarginMeters: 4,
+    counts: { matchedBuildingIds: 0, missingHeightFootprints: 1, fallbackHeightFootprints: 1 },
+    tiles: [{ tile: '440_4474', featureCount: 1, offset: 0, length: tileGzip.length }],
+  };
+  const manifestBytes = Buffer.from(JSON.stringify(packManifest));
+  const packHeader = Buffer.alloc(12);
+  Buffer.from([0x4d, 0x44, 0x43, 0x4f, 0x4c, 0x56, 0x32, 0x00]).copy(packHeader);
+  packHeader.writeUInt32LE(manifestBytes.length, 8);
+  const packBytes = Buffer.concat([packHeader, manifestBytes, tileGzip]);
+  await page.route('**/data/buildings/colliders-v2.pack', route => route.fulfill({
     status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      version: 2,
-      crs: 'EPSG:25830',
-      tileSizeMetres: 1000,
-      fallbackMarginMeters: 4,
-      counts: { matchedBuildingIds: 1, missingHeightFootprints: 0 },
-      tiles: [{ tile: '440_4474', featureCount: 1, bytes: tileGzip.length }],
-    }),
-  }));
-  await page.route('**/data/buildings/colliders-v2/440_4474.json.gz', route => route.fulfill({
-    status: 200,
-    contentType: 'application/gzip',
-    body: tileGzip,
+    contentType: 'application/octet-stream',
+    body: packBytes,
   }));
 
   await page.goto(
@@ -147,7 +149,7 @@ try {
       asc + '\r\n--wcs--\r\n';
     await route.fulfill({ status: 200, headers: { 'content-type': 'multipart/related; boundary=wcs' }, body });
   });
-  await missingPage.route('**/data/buildings/colliders-v2/manifest.json', route => route.fulfill({
+  await missingPage.route('**/data/buildings/colliders-v2.pack', route => route.fulfill({
     status: 404, contentType: 'text/plain', body: 'collider manifest unavailable',
   }));
   await missingPage.goto(
