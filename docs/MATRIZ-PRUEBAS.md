@@ -82,3 +82,9 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CORE-007 | Integración | Carga del controlador modular y llamada desde Next v0.6 | PASS (CI estática) | Run #6: importación ES Module y llamada a stepWalking presentes; navegador real todavía NOT RUN |
 
 | CI-002 | Automatización | Suite completa con pruebas estáticas v0.6 | PASS | Run #6 (`53182371695`), commit `36c7cf752db2c1efad7712ffbc98d56bad2c8786`: 18/18 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
+
+| CORE-008 | InputRouter | Mapeo teclado WASD/flechas/Shift y exclusión de campos de texto | PASS (Node.js/CI) | Run #18: eventos simulados y liberación al perder foco |
+| CORE-009 | InputRouter | Entradas simultáneas teclado/táctil y múltiples punteros | PASS (Node.js/CI) | Run #18: las fuentes no se cancelan prematuramente; pointerup/cancel/lostcapture |
+| CORE-010 | Integración | Next v0.7 importa InputRouter y expone diagnóstico de entrada | PASS (CI estática) | Run #18: importación, binding, cruceta y estado DEBUG comprobados |
+| APP-005 | Navegador | Abrir Next v0.7 en navegador real y comprobar carga/movimiento/cámara | BLOCKED | No hay URL HTTP(S) de preview disponible; no se encontró proyecto Vercel conectado a este repo. No sustituir por lectura estática |
+| CI-003 | Automatización | Suite completa con InputRouter y Next v0.7 | PASS | Run #18 (`53183065129`), commit `ddf3a4b9eb94a51def229ce09d4c4cc9066669b4`: 33/33 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
