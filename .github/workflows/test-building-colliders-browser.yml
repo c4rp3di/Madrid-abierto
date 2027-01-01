@@ -17,6 +17,7 @@ on:
       - 'data/geodesia/EGM08_REDNAP.asc'
       - 'data/buildings/colliders-v2.pack'
       - 'tests/browser/building-colliders-real-pack.browser.mjs'
+      - 'tests/browser/building-colliders-real-player.browser.mjs'
 
 permissions:
   contents: read
@@ -44,3 +45,5 @@ jobs:
         run: node tests/browser/building-colliders.browser.mjs /tmp/colliders-v2.pack
       - name: Exercise real municipal pack in Chromium
         run: node tests/browser/building-colliders-real-pack.browser.mjs data/buildings/colliders-v2.pack
+      - name: Verify integrated player collision with real buildings and IGN MDT02
+        run: node tests/browser/building-colliders-real-player.browser.mjs data/buildings/colliders-v2.pack
