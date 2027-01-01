@@ -58,7 +58,7 @@ En `src/geo/egm08-rednap.js` ya existe:
 - Conversión ortométrica-elipsoidal en ambos sentidos.
 - Conversión puntual que devuelve `null` fuera de la rejilla.
 
-En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` y `tests/fixtures/egm08-rednap-ifema-sample.asc` contienen dos ventanas 2×2 extraídas de la rejilla oficial para regresiones puntuales en Puerta del Sol e IFEMA. `tests/fixtures/egm08-rednap-control-847017.asc` añade una tercera ventana en una señal oficial REDNAP de Madrid; `tests/egm08-rednap-official-sample.test.mjs` comprueba las tres interpolaciones y contrasta la señal. Esto **no equivale** a validar la elevación de un MDT municipal real ni a demostrar el datum del WCS. El runtime de terreno ya incorpora la rejilla EGM08-REDNAP y convierte muestras etiquetadas como `ORTHOMETRIC_EGM08_REDNAP` a altura elipsoidal; falta verificar que la fuente WCS esté efectivamente referida a REDNAP.
+En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc`, `egm08-rednap-ifema-sample.asc` y `egm08-rednap-control-847017.asc` contienen ventanas 2×2 extraídas de la rejilla oficial para regresiones puntuales. La rejilla completa 841×541 está versionada en `data/geodesia/EGM08_REDNAP.asc`: `terrain-runtime.js` la lee, valida sus dimensiones y la usa para convertir muestras del MDT etiquetadas como `ORTHOMETRIC_EGM08_REDNAP` a altura elipsoidal. El smoke test integrado confirma el cableado y render ECEF, aunque su respuesta WCS está simulada; esto no demuestra todavía que el WCS real use REDNAP.
 
 GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192eac4f9e81c`: **77/77 pruebas Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. El run #94 (`53188799164`) también terminó success para la documentación geodésica. Estos resultados no prueban datos COG municipales ni Android.
 
@@ -82,9 +82,10 @@ GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192ea
 | Muestra 2×2 extraída de la rejilla oficial IGN en Puerta del Sol | PASS | Fixture oficial parcial; interpolación reproducible, no valida el archivo completo |
 | MDT municipal 1 m identificado | PASS | Ficha y descarga municipal localizadas |
 | Datum vertical del MDT | BLOCKED | No queda declarado inequívocamente en ficha consultada |
-| Validación de rejilla oficial completa (841×541) | NOT RUN | Fixture 2×2 verificada; falta descargar y verificar el ASC completo |
-| Integración EGM08 con el proveedor de terreno | NOT RUN | El módulo está aislado |
-| Proveedor MDT y colisiones | BLOCKED | Depende de datum y controles |
+| Carga de rejilla EGM08 completa (841×541) | PASS (runtime/Chromium) | Archivo completo versionado, dimensiones validadas por `terrain-runtime.js` y usado para la conversión; el WCS del smoke test es simulado |
+| Integración EGM08 con runtime de terreno y malla ECEF | PASS parcial (Chromium) | `terrain-runtime.js` carga el ASC completo y `terrain-mesh.js` aplica `h=H+N`; WCS simulado en el smoke test |
+| Datum vertical del WCS MDT02 | BLOCKED | El WCS no publica VCS explícito; la etiqueta REDNAP sigue inferida |
+| Colliders de edificios y terreno | BLOCKED | La malla visual no constituye colisión; pendiente integrar huellas 2D municipales |
 | Jugabilidad Android sobre terreno real | NOT RUN | Sin build integrada de terreno |
 
 ## 8. Atribución y licencias
