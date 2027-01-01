@@ -587,3 +587,10 @@ La tesela real contiene 500×500 celdas de 2 m (250.000 válidas), con rango H 6
 Este resultado valida el camino de datos WCS real → interpolación → conversión EGM08 → malla ECEF en esa zona. La identificación del datum REDNAP continúa inferida, no confirmada por VCS explícito. No demuestra exactitud en toda la ciudad ni coincidencia con bases I3S.
 
 La descarga del ZIP de huellas 2D y los endpoints FeatureServer/MapServer alternativos fueron bloqueados por HTTP 403 en GitHub Actions. Por tanto, no hay aún huellas descargadas con las que generar colliders o medir las bases I3S.
+
+
+### Integración simultánea de edificios y terreno reales
+
+Workflow #1 (`53210144390`) cargó la capa I3S oficial y el WCS IGN MDT02 real en la misma instancia de CesiumJS 1.148.1. La petición WCS respondió HTTP 200; el runtime mantuvo una tesela MDT activa y el personaje reportó groundHeight=700,1 m elipsoidales en 40.41695°N, −3.70345°E. En paralelo, I3S cargó 44 teselas, generó 898 eventos visibles, 141 solicitudes de geometría y 70 páginas de nodos, sin fallos ni errores JS; las cinco zonas muestreadas tuvieron streaming visible. WebGL 2 y 102 frames.
+
+La integración demuestra coexistencia de ambas fuentes reales, pero no una comparación de base de edificio con MDT en el mismo XY. La cota del jugador no es una muestra de base I3S. El datum vertical del WCS continúa inferido.
