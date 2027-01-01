@@ -48,7 +48,21 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/index.html?test=1&i3s=1',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9'&&window.MadridAbiertoNext.getBuildingsState?.().status==='ready',null,{timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:120000});
- await page.waitForTimeout(15000);
+ await page.waitForTimeout(12000);
+ const districtChecks=[];
+ for(const point of [
+  {district:'Centro',lon:-3.70345,lat:40.41695},
+  {district:'Fuencarral-El Pardo',lon:-3.768,lat:40.505},
+  {district:'Hortaleza',lon:-3.635,lat:40.468},
+  {district:'Villa de Vallecas',lon:-3.615,lat:40.375},
+  {district:'Latina',lon:-3.755,lat:40.395}
+ ]){
+  const before=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
+  await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,850),point);
+  await page.waitForTimeout(3500);
+  const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
+  districtChecks.push({...point,visibleEventsDelta:after-before,tilesVisibleTotal:after});
+ }
  const report=await page.evaluate(()=>window.MadridAbiertoNext.report());
  const geometryRequests=network.filter(x=>x.url.includes('/geometries/'));
  const nodePageRequests=network.filter(x=>x.url.includes('/nodepages/'));
@@ -65,7 +79,7 @@ try{
   webgl:report.webgl,
   totals:report.totals,
   camera:report.camera,
-  viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio}))
+  districtChecks,\n  viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio}))
  };
  console.log('MADRID I3S INTEGRATION REPORT '+JSON.stringify(output));
  assert.equal(report.buildings.status,'ready');
@@ -78,7 +92,7 @@ try{
  assert.ok(report.gameplay.ready,'player should start after I3S is attached');
  assert.ok(output.webgl?.supported,'Cesium must create a WebGL context');
  assert.ok(output.totals?.frames>0,'Cesium must render frames in the mobile viewport');
- assert.ok(report.buildings.tilesVisible>0,'I3S buildings must become visible in the scene');
+ assert.ok(report.buildings.tilesVisible>0,'I3S buildings must become visible in the scene');\n assert.ok(districtChecks.filter(x=>x.visibleEventsDelta>0).length>=3,'I3S should stream visible buildings in at least 3 sampled Madrid districts: '+JSON.stringify(districtChecks));
  assert.ok(geometryRequests.length>0,'I3S must stream actual building geometry');
  assert.ok(nodePageRequests.length>0,'I3S must stream node pages');
  assert.equal(output.nonSuccessRequests.length,0,'all observed I3S requests should succeed');
