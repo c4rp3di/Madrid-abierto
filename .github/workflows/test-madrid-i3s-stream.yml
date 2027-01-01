@@ -1,0 +1,28 @@
+name: Test Madrid I3S building streaming with Cesium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/i3s-stream-test.html'
+      - 'tests/browser/i3s-stream.browser.mjs'
+      - '.github/workflows/test-madrid-i3s-stream.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  i3s:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Load the official Madrid I3S SceneServer in CesiumJS 1.148.1
+        run: node tests/browser/i3s-stream.browser.mjs
