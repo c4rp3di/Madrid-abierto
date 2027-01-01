@@ -1,0 +1,37 @@
+name: Test real Madrid I3S buildings with real IGN terrain
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/i3s-stream.browser.mjs'
+      - '.github/workflows/test-madrid-i3s-real-terrain.yml'
+      - 'index.html'
+      - 'src/game/buildings-runtime.js'
+      - 'src/game/terrain-runtime.js'
+      - 'src/geo/terrain-mesh.js'
+      - 'src/geo/terrain-mesh-layer.js'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/egm08-rednap.js'
+      - 'src/geo/egm96-geoid.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+      - 'data/geodesia/EGM96_15CM_LE.bin.gz.b64'
+
+permissions:
+  contents: read
+
+jobs:
+  integrated-real-sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Stream official Madrid I3S and live IGN MDT02 together
+        run: node tests/browser/i3s-stream.browser.mjs --real-wcs
