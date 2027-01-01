@@ -1,0 +1,23 @@
+# Next v0.9 — consolidación
+
+La página ejecutable de la rama principal pasa a ser `index.html`. La revisión v0.9 corrige los seis hallazgos de la inspección de v0.8:
+
+1. El muestreo periódico excluye las cinco entidades del avatar.
+2. El muestreo rechaza ascensos mayores de 0,45 m por muestra; es una protección provisional, no sustituye al MDT.
+3. Los controles ◀ ▶ se describen como desplazamiento lateral, que es su comportamiento actual.
+4. La sombra se sitúa y actualiza a la altura del suelo + 0,03 m.
+5. La apertura por `file://` muestra un aviso claro para usar HTTP(S).
+6. Reiniciar vuelve a muestrear el suelo y espera a que termine una muestra anterior.
+
+## Evidencia
+
+GitHub Actions run #75 (`53185957666`), commit `2f1b2901e2fe59bf5ddbb99244e0ddc3ac34e63d`:
+- 70/70 pruebas Node PASS.
+- InputRouter BROWSER PASS.
+- INDEX v0.9 BROWSER PASS en Chromium headless.
+
+El test de página completa usa CesiumJS real con respuestas ArcGIS/OSM simuladas. No valida las capas municipales reales, el MDT, la referencia vertical ni Android.
+
+## Archivo Legacy
+
+Se preservan los hitos Next v0.4–v0.8 mediante tags Git. El paquete `legacy/Game.zip` se extrae a `legacy/Game/` excluyendo `__pycache__` y `.pyc`. Ningún código Legacy pasa a ser dependencia de Next.
