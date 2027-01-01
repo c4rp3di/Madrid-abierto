@@ -278,3 +278,18 @@ Se abrió el endpoint oficial completo en lectura web y se verificó la cabecera
 - SHA-256 y recuento real de celdas/NODATA: NOT RUN.
 - Parser sobre rejilla completa: NOT RUN.
 - Tests existentes con fixtures 2×2: mantienen el estado anterior (80/80 CI en run #107).
+
+
+## Iteración geodésica 07 — rejilla EGM08-REDNAP completa verificada y versionada (2027-01-01)
+
+Se incorporó un verificador ejecutable en CI y se descargó el ASCII oficial del IGN directamente desde su servidor. Tres ejecuciones del workflow terminaron success (runs #1–#3: `53190792007`, `53190866864`, `53190916423`). La ejecución más reciente verifica dimensiones, georreferenciación, NODATA y tres controles de Madrid, y fija la rejilla en el repositorio.
+
+- Fichero: `data/geodesia/EGM08_REDNAP.asc` (4.094.921 bytes).
+- SHA-256: `cb19d6da658d06a6f31a06c55113218bde6a0381ab995927ef55b88c3d9d5d61`.
+- 841 × 541 = 454.981 celdas; NODATA=0; rango 38.772–58.118 m.
+- Puerta del Sol, IFEMA y REDNAP 847017: interpolación concordante con muestras previas.
+- Verificación de rejilla completa y parser real: PASS.
+
+Nuevos archivos: `scripts/verify-egm08-rednap.mjs`, `.github/workflows/verify-egm08-rednap.yml`, `data/geodesia/EGM08_REDNAP.asc`, checksum y README de atribución IGN. La rejilla ya no requiere descarga externa para su futura integración al cliente.
+
+El bloqueo del datum vertical del MDT municipal no cambia: los metadatos de servicio/serie no declaran VCS; no se puede asumir que sus cotas sean REDNAP. Proveedor de terreno y colisiones siguen BLOCKED.
