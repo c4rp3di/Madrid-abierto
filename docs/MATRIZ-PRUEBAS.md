@@ -220,3 +220,22 @@ El flag `?collisions=1` permanece optativo. Los PASS de Chromium usan un paquete
 | CI-016 | Automatización | Suite principal después de añadir test del paquete real | PASS | Run 53217570309: 136/136 Node PASS, 0 FAIL; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
 
 **Límite importante:** COLL-011 prueba el runtime de colisiones directamente contra dos huellas municipales reales en Chromium; no prueba todavía el bucle de movimiento del jugador situado en esas coordenadas reales. Por tanto **COLL-001 (colisión jugable municipal integrada) sigue NOT RUN**. El fallback continúa siendo inferido y depende de la muestra MDT02 suministrada; no se declara datum vertical oficial. Android físico/Xiaomi y rendimiento Android: **NOT RUN**.
+
+
+## Aceptación integrada con paquete municipal real (2027-01-02)
+
+Las filas históricas COLL-001 anteriores quedan supersedidas por el resultado siguiente.
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| COLL-001 | Juego/física | Jugador bloqueado por edificios municipales reales dentro del bucle de movimiento | PASS (Chromium móvil emulado + WCS IGN real) | Workflow #25 `53219235871`: ID 10076933 con ALTURA 2,93 m bloquea tras 0,465 m; ID 10058541 con fallback topZ−MDT02−4 m ≈16,103 m bloquea tras 0,310 m. Velocidad final 0 en ambos |
+| COLL-012 | Geodesia/terreno | Muestrear MDT02 real en las coordenadas de los controles de colisión | PASS (WCS real) | Dos teselas WCS HTTP 200; H=653,545077 m y H=639,687180 m; conversiones elipsoidales mediante EGM08 local. VCS REDNAP continúa inferido |
+| COLL-013 | Integración | Cargar pack municipal y bloquear jugador con ALTURA enlazada y fallback | PASS (Chromium 412×915 DPR2) | Paquete 12.641.691 bytes, 497 teselas, 153.123 huellas; IDs bloqueados 10076933 y 10058541 |
+| CI-017 | Automatización | Suite principal después del test integrado de jugador/MDT02 | PASS | Run `53219015899`: 136/136 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+| ANDROID-003 | Dispositivo | Repetir colisiones, controles, FPS y memoria en Xiaomi/Android físico | NOT RUN | Chromium móvil emulado no equivale a dispositivo físico |
+
+### Observaciones del control fallback
+
+El control `10148193` no se acepta como positivo: MDT02 real H=682,216 m y topZ=682,28 m; el fallback conservador no estima una altura superior a la del avatar y no bloquea. Esto evita un falso positivo, pero muestra que las 22.512 huellas sin ALTURA no tendrán todas una colisión vertical afirmativa. La cobertura de fallback debe evaluarse con controles WCS adicionales, sin relajar el margen ni atribuir datum oficial a topZ.
+
+Los primeros fallos de la prueba integrada fueron del propio test harness (conversión grados→metros y punto de aproximación calculado desde bbox en vez del borde local), no del motor. El workflow final #25 `53219235871` terminó PASS. Android físico/Xiaomi y rendimiento real permanecen NOT RUN.
