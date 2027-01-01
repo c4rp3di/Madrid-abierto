@@ -168,3 +168,21 @@ Se recuperó el recurso XML enlazado desde el registro IDE de la Comunidad de Ma
 ### Consulta técnica pendiente al Ayuntamiento
 
 Solicitar que indiquen explícitamente: (1) datum vertical de las cotas Z del MDT 10 cm y del COG 1 m; (2) si están referidas a REDNAP, nivel medio del mar en Alicante, otro datum o alturas elipsoidales; (3) si se aplicó una transformación geoidal y cuál; (4) si las líneas de ruptura y los TIN usan la misma referencia; (5) si pueden facilitar un punto de control con coordenadas ETRS89, cota Z y reseña topográfica/nivelación. No inferir la respuesta a partir del EPSG horizontal.
+
+
+## 11. Registro ISO del servicio y WMS GetCapabilities (2027-01-01)
+
+Se amplió la comprobación al registro del **servicio** (además del registro de serie):
+
+- XML del servicio: https://idem.comunidad.madrid/catalogocartografia/catalogocartografia/api/records/SPA_28079_SERVICIO_MDT_MOSAICO_ACTUALIZADO/formatters/xml
+- Identificador: `SPA_28079_SERVICIO_MDT_MOSAICO_ACTUALIZADO`.
+- Fecha de revisión: 2026-03-01; CRS publicado: EPSG:25830.
+- El XML del servicio repite el origen fotogramétrico 2023–2024, malla 10 cm, RMSE Z 0,40 m y COG 1 m; no declara VCS/datum vertical ni operación de transformación.
+
+También se leyó el WMS GetCapabilities publicado en:
+
+`https://servpub.madrid.es/georaster/ELEVACIONES/MDT_ACTUALIZADO/ows?service=WMS&version=1.3.0&request=GetCapabilities`
+
+La capa `MDT_ACTUALIZADO` anuncia los CRS de visualización EPSG:3857, EPSG:25830 y CRS:84. Son referencias horizontales; no aparece un CRS vertical ni una dimensión vertical. El servicio se describe como mapa renderizado (PNG y otros formatos), por lo que su GetCapabilities no aporta los tags internos del GeoTIFF ni acredita el datum de las cotas.
+
+**Resultado acumulado:** ficha de servicio, XML de serie, XML de servicio y WMS GetCapabilities consultados; ninguno de los cuatro recursos declara la referencia vertical. Esta convergencia refuerza que la referencia vertical no está publicada en los metadatos de servicio inspeccionados, pero no permite deducir cuál se usó en origen. El bloqueo sigue vigente hasta disponer de tags de COG o confirmación oficial.
