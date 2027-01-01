@@ -1,0 +1,33 @@
+name: Test player movement against CPU building colliders
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'src/game/building-colliders.js'
+      - 'tests/browser/building-colliders.browser.mjs'
+      - '.github/workflows/test-building-colliders-browser.yml'
+      - 'src/geo/utm30.js'
+      - 'src/game/player-controller.js'
+      - 'src/game/terrain-runtime.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  player-collision:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Verify the player is blocked by a loaded building footprint
+        run: node tests/browser/building-colliders.browser.mjs
