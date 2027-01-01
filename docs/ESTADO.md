@@ -475,7 +475,7 @@ Se corrigió el test multidistrito que no arrancaba por dos secuencias de salto 
 
 **Colisiones físicas siguen BLOCKED.** El bucle del jugador no tiene prueba de intersección horizontal contra edificios; el muestreo de altura del suelo no resuelve colisiones laterales. Cesium documenta `Scene.pickFromRay` como API privada y discusiones recientes describen coste y limitaciones para raycast frecuente. La ficha oficial municipal confirma que existen polígonos 2D enlazados con los objetos 3D mediante `ID_3D`; se investigará esa vía para crear colliders CPU/locales sin depender del raycast privado. Las bases de edificios todavía no se han comparado con MDT en puntos coincidentes.
 
-Estados que permanecen: continuidad de cotas edificio/terreno NOT RUN; colisiones BLOCKED; Android físico/GPU/RAM/temperatura NOT RUN; cobertura completa de toda la ciudad NOT RUN.
+Estado de aquella iteración (histórico): continuidad de cotas edificio/terreno NOT RUN; colisiones BLOCKED; Android físico/GPU/RAM/temperatura NOT RUN. La situación de colisiones se actualiza en la sección v2 posterior de este documento.
 
 
 ## Bloqueo de descarga de huellas 2D municipales (2027-01-01)
@@ -512,7 +512,7 @@ La misma instancia CesiumJS 1.148.1 / Chromium móvil emulado 412×915 DPR2 carg
 - Cinco ventanas de cámara: Centro +115 eventos; Fuencarral-El Pardo +90; Hortaleza +97; Villa de Vallecas +97; Latina +83.
 - Cero respuestas I3S no satisfactorias, cero errores JavaScript, WebGL 2 disponible y 102 frames renderizados.
 
-Esto valida que los dos orígenes reales conviven en la misma escena y que el jugador recibe altura desde el terreno real. No prueba que la base de un edificio coincida con el MDT: el jugador estaba en una coordenada y no se extrajo una base I3S en ese mismo XY. El VCS del WCS continúa inferido. Android físico, rendimiento GPU y colisiones siguen NOT RUN/BLOCKED.
+Esto valida que los dos orígenes reales conviven en la misma escena y que el jugador recibe altura desde el terreno real. No prueba que la base de un edificio coincida con el MDT: el jugador estaba en una coordenada y no se extrajo una base I3S en ese mismo XY. El VCS del WCS continúa inferido. Android físico y rendimiento GPU siguen NOT RUN. La colisión real se actualiza en la sección v2 posterior.
 
 
 ## Iteración técnica 2027-01-01 — huellas y colisionadores municipales
@@ -532,7 +532,7 @@ Evidencia:
 - Workflow de alineación #2 `53212510532`: cinco muestras WCS reales satisfactorias. Diferencia `MDT02 ortométrica - Z_HUELLA` entre +0,305 m y +1,849 m; el VCS sigue marcado `INFERRED_FROM_NATIONAL_REFERENCE`, no confirmado explícitamente.
 - Workflow del generador #2 `53212680651`: prueba de fixture Python PASS.
 - Suite principal #366 `53213175502`: 133/133 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS; incluye prueba de expulsión LRU de teselas.
-- Ejecución exploratoria local sobre los ZIP reales: 473 teselas ocupadas, 136.567 copias de huellas, 154.405 anillos y 2.481.585 vértices; 10.973.276 bytes comprimidos. Los cinco puntos de control caen dentro de sus huellas generadas.
+- Ejecución exploratoria inicial v1 sobre los ZIP reales (histórica, supersedida por v2): 473 teselas ocupadas, 136.567 copias, 154.405 anillos, 2.481.585 vértices y 10.973.276 bytes comprimidos.
 
 **Límites actuales:** el paquete v2 real se generó y verificó localmente (497 teselas, 12.641.691 bytes), incluyendo las 22.512 huellas sin `ALTURA` mediante un fallback `Z_superior - MDT02 - 4 m` marcado INFERRED. El runtime ya está conectado al movimiento detrás de `?collisions=1` y pasa pruebas sintéticas en Chromium. El archivo `data/buildings/colliders-v2.pack` todavía no está publicado en el repositorio; la colisión jugable con edificios municipales reales sigue **NOT RUN**. Android físico sigue **NOT RUN**.
 
