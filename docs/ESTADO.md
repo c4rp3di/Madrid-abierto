@@ -421,3 +421,12 @@ CI principal run #237 `53200011887`: **116/116 Node PASS**, InputRouter BROWSER 
 - Acceso desde GitHub Actions: 21/21 ZIP distritales y 4 recursos alternativos probados (I3S ciudad, I3S en construcción, shapefile 2D ID_3D y ZIP tema 01) HTTP 403 en HEAD y GET Range.
 - Una sesión de navegador inició aparentemente la descarga de Moratalaz sin Access Denied, pero no se pudo verificar su finalización ni obtener el archivo. No cuenta como PASS de descarga.
 - Edificios LOD2 offline: **BLOCKED**. No se ha importado ningún paquete. Android/Xiaomi: **NOT RUN**.
+
+
+### Revalidación final de esta tanda
+
+- Instrumentación del joystick/salto restringida a `?test=1`.
+- Test móvil #7 `53201299130`: **PASS** (Chromium móvil emulado, 412×915; joystick, cámara, 4 direcciones, correr, saltar).
+- Smoke de integración de terreno #9 `53201299113`: **PASS**.
+- CI principal #250 `53201321875`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- Sigue sin haber aceptación en Android físico/Xiaomi: **NOT RUN**.
