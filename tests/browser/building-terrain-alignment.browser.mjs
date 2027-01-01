@@ -58,6 +58,11 @@ try {
       { district: 'Latina', kind: 'unmatched', id3d: 10023834, longitude: -3.7486104, latitude: 40.4016299, shapeZ: 638.560, zHuella: null, maxHeight: null, area: 29.5 },
       { district: 'Latina', kind: 'unmatched', id3d: 10023690, longitude: -3.747684, latitude: 40.4011476, shapeZ: 650.360, zHuella: null, maxHeight: null, area: 180.3 },
       { district: 'Latina', kind: 'unmatched', id3d: 10025058, longitude: -3.7450609, latitude: 40.4052569, shapeZ: 630.830, zHuella: null, maxHeight: null, area: 333.4 },
+      { district: 'Centro', kind: 'matched', id3d: 10152394, longitude: -3.7040941, latitude: 40.4163206, shapeZ: 668.980, zHuella: 647.746, maxHeight: 21.234 },
+      { district: 'Fuencarral-El Pardo', kind: 'matched', id3d: 10150497, longitude: -3.716899, latitude: 40.4900951, shapeZ: 709.740, zHuella: 687.343, maxHeight: 22.397 },
+      { district: 'Hortaleza', kind: 'matched', id3d: 10118033, longitude: -3.649895, latitude: 40.470208, shapeZ: 719.600, zHuella: 703.235, maxHeight: 16.365 },
+      { district: 'Villa de Vallecas', kind: 'matched', id3d: 10053681, longitude: -3.6104012, latitude: 40.3705977, shapeZ: 655.610, zHuella: 631.193, maxHeight: 24.417 },
+      { district: 'Latina', kind: 'matched', id3d: 10023649, longitude: -3.7499162, latitude: 40.40068, shapeZ: 662.650, zHuella: 636.760, maxHeight: 25.890 },
     ];
     const source = createIgnMdt02Source({ maxCachedTiles: 32 });
     const geoidResponse = await fetch('./data/geodesia/EGM08_REDNAP.asc');
@@ -95,9 +100,9 @@ try {
     return { source: 'IGN MDT02 live WCS', controls: samples };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || result.controls.length !== 25 ||
+  if (errors.length || result.controls.length !== 30 ||
       result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
-    throw new Error('No se pudieron muestrear los veinticinco controles de edificios contra el WCS real');
+    throw new Error('No se pudieron muestrear los treinta controles de edificios contra el WCS real');
   }
 } finally {
   await browser.close();
