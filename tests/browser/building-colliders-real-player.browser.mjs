@@ -137,12 +137,12 @@ try {
     latitude: 40.41616074607808,
   });
 
-  // Point is 1.084 m north of fallback footprint ID_3D 10058541; prior live WCS control showed topZ-terrain ≈ 20.04 m.
+  // Point is 0.8 m north of the actual polygon edge at this easting for fallback footprint ID_3D 10058541; prior live WCS control showed topZ-terrain ≈ 20.04 m.
   const fallback = await attemptControl({
     id: 10058541,
     label: 'TOPZ_TERRAIN_INFERRED',
-    longitude: -3.6131078840103714,
-    latitude: 40.380081925898885,
+    longitude: -3.6131076989493427,
+    latitude: 40.38006151220137,
   });
 
   assert.ok(wcsSamples.length >= 2, 'deben existir peticiones WCS reales para ambas teselas de control');
