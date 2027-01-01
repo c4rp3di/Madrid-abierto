@@ -424,3 +424,24 @@ El WMS devuelve atributos de elevación para las señales 847001, 847003, 847004
 Estos cuatro puntos están sobre bordillos, base de fuente u otras superficies construidas, no forman una muestra homogénea de terreno abierto. Los residuales son compatibles con el RMSE municipal publicado (0.40 m), pero no validan el datum vertical. Tampoco se ha identificado un VCS explícito en las capacidades WMS.
 
 **Conclusión:** WMS es útil para visualización y consulta puntual, pero el GeoTIFF paletizado no es un DEM numérico y WCS está deshabilitado. No sustituye al WCS numérico del IGN MDT02 para la malla de terreno. Se mantiene la cautela sobre la inferencia REDNAP de la fuente IGN.
+
+
+## 22. Metadatos de producción WMS y contraste actualizado (2027-01-01)
+
+Se recuperó el contenido de GetCapabilities de ambos servicios municipales. El WMS de MDT_2025 describe un modelo generado a partir del vuelo fotogramétrico de verano de 2023, con regeneración de cuadrículas afectadas por actualizaciones topográficas durante 2025. MDT_ACTUALIZADO describe datos de vuelos de verano de 2023 y 2024, entidades restituidas a cota suelo y líneas de ruptura para excluir elementos elevados de la triangulación.
+
+Ambos publican paso de malla de 10 cm y error medio cuadrático en coordenada Z de 0,40 m. Los CRS anunciados por WMS son EPSG:3857, EPSG:25830 y CRS:84, que son referencias horizontales. Las capacidades no declaran sistema vertical, VCS, datum altimétrico ni transformación de alturas. El texto confirma que son modelos de terreno (no DSM de cubiertas), pero no permite asignar sus cotas a REDNAP.
+
+### Segunda consulta puntual reproducible
+
+Workflow `.github/workflows/probe-madrid-mdt-wms.yml`, run `53198290111`, commit `d3be3d05da6924e3fe134866afaadb47927d54f7`: PASS. Consultó GetCapabilities y GetFeatureInfo en cuatro señales REDNAP. Resultados MDT_ACTUALIZADO (m): 847001 666.5700073; 847003 668.8114624; 847004 658.1801147; 847017 644.2235718. Frente a H REDNAP, residuales +0.3975, +0.4433, +0.1069 y -0.2245 m. No son correcciones de datum: incluyen el error de MDT y la posible diferencia física entre la señal y el terreno rasterizado.
+
+### Estado de aceptación
+
+- Metadatos de producción, resolución nominal y RMSE Z publicados: PASS.
+- CRS horizontal identificados: PASS.
+- VCS/datum vertical identificado en WMS: NOT FOUND.
+- Contraste puntual en cuatro señales: PASS como comprobación exploratoria; NO PASS como validación geodésica.
+- Aplicar EGM08-REDNAP a las cotas municipales: BLOCKED hasta obtener declaración vertical inequívoca o validación independiente adecuada.
+
+No se cambia el proveedor de terreno del juego ni se calibra el MDT con estos cuatro residuales.
