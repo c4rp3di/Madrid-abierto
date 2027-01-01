@@ -1,0 +1,22 @@
+name: Inspect Madrid MDT WMS GeoTIFF responses
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/inspect-madrid-mdt-wms-geotiff.py'
+      - '.github/workflows/inspect-madrid-mdt-wms-geotiff.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: sudo apt-get update && sudo apt-get install --yes gdal-bin
+      - name: Download and inspect four REDNAP control windows
+        run: python3 scripts/inspect-madrid-mdt-wms-geotiff.py
