@@ -377,3 +377,18 @@ La sonda `scripts/probe-madrid-mdt-raster.py`, run `53199363267`, confirmó WCS 
 - WCS municipal: BLOCKED (servicio raster deshabilitado).
 - Clasificación numérica del GeoTIFF WMS: NOT RUN hasta finalizar la repetición corregida.
 - Aplicar EGM08 al MDT municipal: BLOCKED.
+
+
+## Iteración geodésica 17 — clasificación interna del GeoTIFF WMS (2027-01-01)
+
+Se corrigió el detector de cabecera TIFF de la sonda (el primer intento no entraba en la lectura GDAL) y se añadió inspección de interpretación de banda y tabla de colores. Workflow `.github/workflows/probe-madrid-mdt-raster.yml`, run #3 `53199507781`, commit `1f529865df59fbe74a2f6a21d0a597345f9ac286`: success.
+
+En cuatro ventanas 200 × 200 de `image/geotiff` sobre MDT_ACTUALIZADO, GDAL/rasterio confirma GTiff, EPSG:25830, resolución 0,10 m, una banda `uint8`, `colorinterp=palette` y tabla de 256 entradas. Los rangos de índices de píxel observados fueron 142–147, 147–150, 127–128 y 100–103. Por tanto, aunque el servidor entrega un TIFF georreferenciado, la banda codifica índices de color, no elevaciones en metros. No usarlo como DEM ni derivar cotas de los índices.
+
+El WCS sigue deshabilitado (`Service Raster is disabled`) en versiones 1.0.0, 1.1.1 y 2.0.1. El WMS GetFeatureInfo sigue siendo la única salida numérica puntual comprobada, no un mecanismo para descargar una malla numérica.
+
+- Lectura interna GeoTIFF con GDAL: PASS.
+- Detección de paleta de 256 colores: PASS.
+- Raster WMS utilizable como DEM: FAIL (banda paletizada, no altitudes).
+- WCS municipal: BLOCKED (servicio deshabilitado).
+- Fuente de terreno del juego: se mantiene IGN PNOA MDT02; sin cambios de datum ni de runtime.
