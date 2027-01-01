@@ -1,0 +1,21 @@
+name: Check IGN MDT02 WCS coverage across Madrid
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-ign-mdt02-coverage-samples.py'
+      - '.github/workflows/check-ign-mdt02-coverage-samples.yml'
+      - 'data/terrain/ign-mdt02-madrid-tiles.json'
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download representative 1 km WCS tiles
+        run: python3 scripts/check-ign-mdt02-coverage-samples.py
