@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Query district, barrio and manzana URLs and probe both municipal hosts
+      - name: Probe direct download URLs from all districts and sample neighborhoods/blocks
         run: python3 scripts/probe-madrid-feature-download-urls.py
