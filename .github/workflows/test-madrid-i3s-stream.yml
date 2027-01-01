@@ -24,5 +24,5 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.52.0
           npx playwright install --with-deps chromium
-      - name: Load the official Madrid I3S SceneServer in CesiumJS 1.148.1
+      - name: Load and inspect the official Madrid I3S buildings layer in CesiumJS 1.148.1
         run: node tests/browser/i3s-stream.browser.mjs
