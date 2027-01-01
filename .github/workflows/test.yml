@@ -110,7 +110,8 @@ jobs:
           snapshot_tag() {
             name="$1"; source_sha="$2"; parent_sha="$3"
             if git rev-parse "refs/tags/$name" >/dev/null 2>&1; then
-              echo "$name already exists"; return
+              SNAPSHOT_PARENT="$(git rev-parse "refs/tags/$name^{commit}")"
+              echo "$name already exists at $SNAPSHOT_PARENT"; return
             fi
             tree_sha="$(git rev-parse "$source_sha^{tree}")"
             index_file="$(mktemp)"
