@@ -141,3 +141,9 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 
 | FOOTPRINT-001 | Datos | Descargar e inspeccionar el ZIP municipal de huellas 2D con ID_3D | BLOCKED | Workflow dedicado #2 (`53209249330`): HTTP 403 Access Denied desde GitHub Actions, también con User-Agent y Referer de navegador; ZIP no inspeccionado en esta ejecución |
 | COLL-001 | Colisión | Crear colliders horizontales a partir de huellas municipales | BLOCKED | La ficha oficial confirma polígonos 2D con `ID_3D`, pero el ZIP no se puede descargar desde el runner; no se ha implementado ni validado collider |
+
+| TERRAIN-001 | Terreno | Descargar tesela WCS IGN real, muestrear altura y construir malla Cesium | PASS (Chromium/CI) | Workflows #7 (`53209711097`, `53209710916`): tesela 500×500 a 2 m, 250.000 celdas, muestra H=648,227449 m, 9 teselas reales cargadas, 0 fallos, segunda actualización reutiliza 9, 9 primitivas y 0 errores JS |
+| GEO-010 | Geodesia | Convertir muestra WCS real con rejilla EGM08-REDNAP | PASS parcial (CI) | En −3.703790°, 40.416780°: N=51,111680 m; h=699,339129 m. El WCS no declara VCS explícito; etiqueta REDNAP inferida |
+| FOOTPRINT-001 | Datos | Consultar huellas oficiales 2D por ZIP o FeatureServer/MapServer | BLOCKED | Workflow #4 (`53209476588`): ZIP SHP_ID3D y cuatro endpoints alternativos devuelven HTTP 403 desde runner; solo metadata pública visible |
+| COLL-001 | Colisión | Crear colliders horizontales a partir de huellas municipales | BLOCKED | No hay geometría descargable validada; requiere huellas con `ID_3D` o copia local verificable |
+| CI-014 | Automatización | Suite completa tras ampliar test de WCS real y conversión EGM08 | PASS | Run #333 (`53209710962`): suite Node, InputRouter BROWSER e INDEX v0.9 BROWSER PASS |
