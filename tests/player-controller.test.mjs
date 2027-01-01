@@ -42,3 +42,12 @@ test('usa radio terrestre y no muta el estado', () => {
 test('rechaza coordenadas no finitas', () => {
   assert.throws(()=>stepWalking({longitude:NaN,latitude:0},{},.01),TypeError);
 });
+test('la orientación de cámara rota el avance al este con yaw de 90 grados', () => {
+  const r = stepWalking(origin, composeMovementInput({forward:true}), .05, Math.PI/2);
+  assert.ok(r.eastMeters > 0);
+  close(r.northMeters, 0, 1e-12);
+});
+test('compensa entradas opuestas del joystick y teclado', () => {
+  const i = composeMovementInput({joystickX:1,left:true});
+  close(i.x,0); close(i.magnitude,0);
+});

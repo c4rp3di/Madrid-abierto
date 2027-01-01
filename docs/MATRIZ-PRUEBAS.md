@@ -67,7 +67,12 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | LEG-001 | Legacy | Identificar motor WebGL2 y separar archivo histórico de Next | PASS (inspección estática) | Archivo movido sin cambios a `legacy/`; WebGL2 propio y datos OSM/Overpass; auditoría funcional y prueba dinámica NOT RUN |
 
 
-| CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 9 pruebas unitarias ejecutadas; lógica aislada, no integrada en el HTML |
-| CORE-002 | Movimiento | Integración del controlador en Next v0.4 | NOT RUN | Pendiente adaptar el bucle de juego y comprobar regresiones |
+| CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 11 pruebas unitarias ejecutadas; lógica aislada y verificada por CI |
+| CORE-002 | Movimiento | Integración estática del controlador en Next v0.5 | PASS (estática) | Nuevo HTML ES Module importa el controlador y delega el paso de movimiento; navegador aún NOT RUN |
 | CORE-003 | Movimiento | Dirección relativa a cámara y conversión local | PASS (unitaria limitada) | Casos cardinales con yaw cero y radio terrestre; faltan pruebas de yaw no nulo y latitudes reales |
 | CORE-004 | Movimiento | Controles táctiles simultáneos en Android | NOT RUN | Requiere build integrada y dispositivo |
+
+| CORE-005 | Integración | Inspección estática del cableado HTML v0.5 | PASS (GitHub Actions) | Versión 0.5, `type=module`, importación relativa y delegación de `tick` comprobadas en checkout completo |
+| CORE-006 | Navegador | Carga ES Module, movimiento y cámara en navegador | NOT RUN | CI comprueba fuente; falta navegador real servido por HTTP(S), consola, movimiento y cámara |
+
+| CI-001 | Automatización | Ejecutar suite Node en GitHub Actions | PASS | Run #2, commit `21d42bff4625670fb4d0501df5104073cf1321dc`: 13/13 PASS, 0 fallos, 0 omitidas |
