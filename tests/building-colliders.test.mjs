@@ -100,6 +100,31 @@ test('rejects invalid manifest and invalid tile records', async () => {
   await assert.rejects(runtime.preloadAt(10, 10), /Anillo de colisión inválido/);
 });
 
+test('evicts the least recently used tile when the cache limit is reached', async () => {
+  const keys = ['0_0', '1_0', '2_0'];
+  const manifest = {
+    version: 1, crs: 'EPSG:25830', tileSizeMetres: 1000,
+    tiles: keys.map(tile => ({ tile, featureCount: 1 })),
+  };
+  const fetchImpl = async url => {
+    if (url.endsWith('manifest.json')) return new Response(JSON.stringify(manifest));
+    const key = url.split('/').pop().replace('.json.gz', '');
+    const payload = {
+      version: 1, crs: 'EPSG:25830', tileSizeMetres: 1000, tile: key,
+      features: [[Number(key[0]) + 1, 2000, [0, 0, 100, 100], [square(0, 0, 100, 100)]]],
+    };
+    return new Response(gzipSync(Buffer.from(JSON.stringify(payload))));
+  };
+  const runtime = createBuildingCollidersRuntime({
+    fetchImpl, projection, baseUrl: '/colliders/', maxCachedTiles: 2,
+  });
+  await runtime.preloadAt(10, 10);
+  await runtime.preloadAt(1010, 10);
+  await runtime.preloadAt(2010, 10);
+  assert.deepEqual(runtime.getState().cachedTileKeys, ['1_0', '2_0']);
+  assert.equal(runtime.testPoint(10, 10).status, 'not-loaded');
+});
+
 test('disposal clears cache and prevents further loading', async () => {
   const fixture = fixtureFetch([]);
   const runtime = createBuildingCollidersRuntime({ fetchImpl: fixture.fetchImpl, projection, baseUrl: '/colliders/' });
