@@ -171,7 +171,7 @@ try {
   assert.deepEqual(missingErrors, [], 'la ausencia del manifiesto debe gestionarse sin excepciones');
   await missingPage.close();
 
-  process.stdout.write('BUILDING COLLIDERS BROWSER PASS: gzip real, tesela CPU cargada y movimiento del jugador detenido por huella sintética.\n');
+  process.stdout.write('BUILDING COLLIDERS BROWSER PASS: gzip, colisión de huella sintética y fail-closed sin manifiesto.\n');
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
