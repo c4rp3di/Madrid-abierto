@@ -264,3 +264,33 @@ Se consiguió abrir directamente el recurso ASCII completo del IGN en el visor w
 - Los fixtures locales 2×2 oficiales siguen siendo las únicas muestras usadas por las pruebas automatizadas actuales.
 
 Próximo paso: conseguir una copia binaria/textual descargable del ASCII para calcular hash, validar las 541×841 celdas, contar NODATA y ejecutar el parser completo; mientras tanto, mantener el adaptador geoidal limitado a la rejilla local/muestras y sin extrapolación.
+
+
+## 15. Verificación integral y fijación de EGM08-REDNAP (2027-01-01)
+
+Se creó `scripts/verify-egm08-rednap.mjs` y el workflow aislado `.github/workflows/verify-egm08-rednap.yml`. El workflow descarga el fichero oficial del IGN, lo analiza con el parser del proyecto, valida georreferenciación/dimensiones y contrasta tres muestras de Madrid; después fija la rejilla y su suma SHA-256 en el repositorio.
+
+**GitHub Actions — workflow “Verify official IGN EGM08-REDNAP grid”:**
+- Run #1 `53190792007`: PASS, descarga del original y verificación completa.
+- Run #2 `53190866864`: PASS, descarga/verificación y fijación del fichero en el repo.
+- Run #3 `53190916423`: PASS, verificación endurecida de dimensiones, georreferenciación y NODATA; comprobó que la fijación ya estaba sincronizada.
+
+Resultados medidos en los logs de CI:
+- Fichero: `data/geodesia/EGM08_REDNAP.asc`.
+- Tamaño: 4.094.921 bytes.
+- SHA-256: `cb19d6da658d06a6f31a06c55113218bde6a0381ab995927ef55b88c3d9d5d61`.
+- Dimensiones: 841 × 541 = 454.981 celdas.
+- NODATA: 0.
+- Paso: 0.01666666°; centro oeste -9.5°; centro norte calculado 43.9999964°; NODATA declarado -999.
+- Rango de valores: 38.772–58.118 m.
+- Puerta del Sol: N=51.111680207754105 m; diferencia frente al control de referencia de script 7.8×10⁻⁹ m.
+- IFEMA: N=51.131401361760545 m; diferencia 3.8×10⁻⁸ m.
+- REDNAP 847017: N=51.1148625926117 m; diferencia 1.9×10⁻⁷ m frente al valor esperado de la muestra.
+
+El archivo está incorporado en el repositorio junto con:
+- `data/geodesia/EGM08_REDNAP.asc.sha256`.
+- `data/geodesia/README.md`, con atribución IGN y nota de aplicación exclusiva a alturas explícitamente REDNAP.
+- `scripts/verify-egm08-rednap.mjs`, verificador reproducible.
+- `.github/workflows/verify-egm08-rednap.yml`, workflow manual y disparado al modificar verificador/workflow; fija automáticamente el fichero oficial actualizado tras verificarlo.
+
+**Conclusión:** rejilla EGM08-REDNAP íntegra y parser validado con los 454.981 valores reales: PASS. Esto elimina el bloqueo de disponibilidad/verificación de la rejilla geoidal. No elimina el bloqueo del datum vertical del MDT municipal: la rejilla solo se puede aplicar a cotas ortométricas que estén confirmadas como REDNAP. No se conecta aún al terreno ni a Cesium.
