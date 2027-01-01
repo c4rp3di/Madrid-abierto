@@ -566,3 +566,45 @@ La misma ejecución volvió a pasar la prueba del bucle del jugador con fixture 
 **No confundir los alcances:** el paquete municipal real ya está publicado y su runtime pasa consultas de dos huellas reales en Chromium; la prueba del movimiento del jugador continúa siendo sintética. **COLL-001 (colisión jugable del jugador contra edificios municipales reales) permanece NOT RUN** hasta probar el bucle en las coordenadas de edificios reales con terreno coherente. Android físico/Xiaomi, rendimiento real, GPU, RAM y temperatura permanecen **NOT RUN**.
 
 Siguiente: preparar una prueba integrada que coloque el jugador en una huella municipal de control, muestree MDT02 en esa misma posición y compruebe que el movimiento queda bloqueado; después validar cobertura y teselas adyacentes. No iniciar vehículos hasta cerrar esta aceptación.
+
+
+## Estado vigente — aceptación integrada de colisión municipal (2027-01-02)
+
+**Referencia vigente:** commit `12ee0594dbebfd2de74a14ef5e6b1bdee7565da5`, rama `main`. Esta sección supersede las filas históricas anteriores que todavía indicaban COLL-001 como NOT RUN/BLOCKED.
+
+### Resultado de aceptación integrada
+
+**COLL-001 — PASS (Chromium móvil emulado + IGN MDT02 WCS real + paquete municipal real).**
+
+Workflow de colisión #25 `53219235871`, job `player-collision`, ejecutó `tests/browser/building-colliders-real-player.browser.mjs` contra `data/buildings/colliders-v2.pack` (12.641.691 bytes, 497 teselas, 153.123 huellas). El test cargó MDT02 real de 2 m desde el WCS del IGN: dos peticiones HTTP 200 para las teselas de control. La respuesta se obtuvo del WCS real; Playwright solo añadió la cabecera CORS para que Chromium pudiera consumirla. Rejilla EGM08-REDNAP local aplicada para la altura elipsoidal. Entorno Chromium 412×915, DPR 2, táctil emulado.
+
+Controles ejecutados en el bucle real `tick()` del juego:
+- Edificio con altura enlazada, ID_3D `10076933`, tesela `440_4474`: terreno ortométrico 653,545077 m; elipsoidal 704,656107 m; ALTURA relativa 2,93 m. El jugador se detuvo con desplazamiento de 0,465 m, velocidad final 0 y `lastBlockedBuildingId=10076933`. Fuente `ALTURA_RELATIVE`.
+- Edificio sin ALTURA enlazada, ID_3D `10058541`, tesela `447_4470`: terreno ortométrico 639,687180 m; elipsoidal 690,806882 m; `topZ` 659,79 m. Con margen conservador de 4 m, altura inferida ≈16,103 m. El jugador se detuvo con desplazamiento de 0,310 m, velocidad final 0 y `lastBlockedBuildingId=10058541`. Fuente `TOPZ_TERRAIN_INFERRED`.
+
+La prueba no sustituye aceptación en Android físico. La etiqueta vertical REDNAP del WCS continúa **INFERRED**, porque el servicio no publica un VCS explícito.
+
+### Diagnósticos que ajustaron la prueba
+
+- Los intentos iniciales `53218418947` y `53218664046` llegaron a demostrar que el jugador se detenía en el ID `10076933`; fallaba la aserción del test por convertir grados directamente a metros sin pasar a radianes. Corregido el cálculo.
+- El control fallback `10148193` no era adecuado como control positivo: MDT02 real H=682,216 m y topZ=682,28 m, por lo que el fallback calculado no supera la altura del avatar. El motor hizo bien en no bloquearlo.
+- El control `10058541` se eligió a partir de la calibración WCS real previa. La primera aproximación usó el máximo del bbox, que no coincidía con el borde local del polígono en ese easting; se corrigió el punto de inicio usando la intersección real del contorno. El test final confirma bloqueo.
+
+### CI posterior
+
+- Workflow de colisiones #25 `53219235871`: **PASS**, incluidas la prueba sintética del bucle, consultas del paquete real y aceptación integrada de ambos edificios.
+- Suite principal `53219015899`: **136/136 Node PASS**, 0 fallos; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+
+### Estado de las fases
+
+| Fase | Estado vigente | Pendiente |
+|---|---|---|
+| Base Next v0.9 | PASS en CI Chromium | Aceptación Android |
+| Terreno MDT02 real | PASS en WCS/Chromium | Cobertura/continuidad amplia y datum explícito |
+| Edificios I3S | PASS en cinco zonas | Recorrido de cobertura municipal completa |
+| Colliders CPU municipales | PASS con paquete real | Más controles y bordes de tesela |
+| Movimiento del jugador contra edificios reales | PASS en dos controles y dos teselas | Cobertura amplia, esquinas/holes y teselas vecinas |
+| Android físico/Xiaomi | NOT RUN | Build y prueba en dispositivo |
+| Vehículos | NOT RUN | No iniciar hasta cerrar aceptación a pie/terreno |
+
+**Estimación revisada:** quedan aproximadamente 3–4 iteraciones para cerrar el núcleo explorable a pie antes de vehículos: (1) ampliar controles y límites/teselas, (2) estabilidad conjunta de streaming, cámara y jugador, (3) optimización y regresiones, (4) aceptación compacta en Android. El margen sigue siendo 3–5 según hallazgos del dispositivo. Esta estimación no incluye el desarrollo posterior de vehículos, vuelo, mundo vivo ni persistencia/instalador.
