@@ -9,7 +9,7 @@ on:
       - '.github/workflows/verify-egm08-rednap.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify-grid:
@@ -28,3 +28,28 @@ jobs:
             --output EGM08_REDNAP.asc
       - name: Verify all cells, metadata and Madrid controls
         run: node scripts/verify-egm08-rednap.mjs EGM08_REDNAP.asc
+
+      - name: Pin verified IGN grid in repository
+        run: |
+          mkdir -p data/geodesia
+          cp EGM08_REDNAP.asc data/geodesia/EGM08_REDNAP.asc
+          sha256sum data/geodesia/EGM08_REDNAP.asc > data/geodesia/EGM08_REDNAP.asc.sha256
+          cat > data/geodesia/README.md <<'EOF'
+          # Rejilla geoidal oficial EGM08-REDNAP
+
+          Fuente: Instituto Geográfico Nacional (IGN), servidor oficial de Geodesia.
+          URL: https://datos-geodesia.ign.es/geoide/ascii/EGM08_REDNAP.asc
+          Sistema vertical: adaptación EGM2008 al marco REDNAP.
+          Formato: ESRI ASCII Grid, 841 columnas × 541 filas, paso 0.01666666°.
+          Licencia: CC BY 4.0. Atribución: Instituto Geográfico Nacional (IGN), modelo EGM08-REDNAP.
+          La rejilla no identifica por sí misma el datum vertical de otros datasets; solo se aplica a alturas declaradas explícitamente como ortométricas REDNAP.
+
+          El SHA-256 se conserva en EGM08_REDNAP.asc.sha256. La verificación de integridad, dimensiones y controles de Madrid se ejecuta mediante scripts/verify-egm08-rednap.mjs.
+          EOF
+          git add data/geodesia/EGM08_REDNAP.asc data/geodesia/EGM08_REDNAP.asc.sha256 data/geodesia/README.md
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "data: incorporar rejilla oficial EGM08-REDNAP verificada"
+            git push
+          fi
