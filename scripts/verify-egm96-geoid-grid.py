@@ -55,12 +55,16 @@ if asc.exists():
  for line in lines[:6]:
   parts=line.split()
   if len(parts)==2: header[parts[0].lower()]=float(parts[1])
- grid=np.array([[float(v) for v in row.split()] for row in lines[6:]],dtype=np.float64)
- # IGN ASCII grid uses lower-left corner and rows from north to south.
+ samples=np.fromstring(" ".join(lines[6:]),sep=" ",dtype=np.float64)
+ if samples.size!=int(header["ncols"]*header["nrows"]):
+  raise RuntimeError(f"Unexpected EGM08-REDNAP sample count: {samples.size}")
+ grid=samples.reshape(int(header["nrows"]),int(header["ncols"]))
+ # IGN ASC is wrapped into short text lines; coordinates refer to cell centres and rows run north-to-south.
  def sample_rednap(lon,lat):
   cell=header["cellsize"]
-  x=(lon-(header["xllcorner"]+cell/2))/cell
-  y=((header["yllcorner"]+header["nrows"]*cell-cell/2)-lat)/cell
+  x=(lon-header["xllcenter"])/cell
+  north=header["yllcenter"]+(header["nrows"]-1)*cell
+  y=(north-lat)/cell
   x0=int(np.floor(x));y0=int(np.floor(y));tx=x-x0;ty=y-y0
   x1=min(x0+1,grid.shape[1]-1);y1=min(y0+1,grid.shape[0]-1)
   return float(grid[y0,x0]*(1-tx)*(1-ty)+grid[y0,x1]*tx*(1-ty)+grid[y1,x0]*(1-tx)*ty+grid[y1,x1]*tx*ty)
