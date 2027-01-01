@@ -116,7 +116,7 @@ BU aporta huellas y partes edificatorias, pero Building Extended 2D no equivale 
 - PNOA máxima actualidad WMS: https://www.ign.es/wms-inspire/pnoa-ma
 - Esri WorldElevation3D: https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer
 
-WorldElevation3D proporciona alturas ortométricas; no mezclar directamente con alturas elipsoidales de Cesium. IGN publica datos con licencias y atribuciones que deben reflejarse en el producto.
+WorldElevation3D proporciona alturas ortométricas; no mezclar directamente con alturas elipsoidales de Cesium. El IGN publica sus productos geográficos bajo CC BY 4.0 cuando están dentro del ámbito de su licencia; exige reconocimiento visible del origen y, para derivados, indicar «Obra derivada de». Atribución y condiciones: `https://datos-geodesia.ign.es/geoide/Licencia_License/Condiciones_Licencia_License.pdf`.
 
 ## 8. Trabajo de validación pendiente
 
