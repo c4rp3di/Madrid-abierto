@@ -5,13 +5,38 @@ const KEY_TO_CONTROL = Object.freeze({
   d: 'right', ArrowRight: 'right',
   Shift: 'run',
 });
+const sourcesByState = new WeakMap();
+
+function sourcesFor(state) {
+  let sources = sourcesByState.get(state);
+  if (!sources) {
+    sources = new Map();
+    for (const key of Object.keys(state)) sources.set(key, new Set());
+    sourcesByState.set(state, sources);
+  }
+  return sources;
+}
+
+function setSource(state, control, source, active) {
+  const sources = sourcesFor(state).get(control);
+  if (!sources) return;
+  if (active) sources.add(source);
+  else sources.delete(source);
+  state[control] = sources.size > 0;
+}
 
 export function createInputState() {
-  return { forward: false, back: false, left: false, right: false, run: false };
+  const state = { forward: false, back: false, left: false, right: false, run: false };
+  sourcesFor(state);
+  return state;
 }
 
 export function clearInputState(state) {
-  for (const key of Object.keys(state)) state[key] = false;
+  const sources = sourcesFor(state);
+  for (const [control, active] of sources) {
+    active.clear();
+    state[control] = false;
+  }
 }
 
 export function bindKeyboardInput(target, state) {
@@ -20,11 +45,11 @@ export function bindKeyboardInput(target, state) {
     const control = KEY_TO_CONTROL[event.key] || KEY_TO_CONTROL[event.key?.toLowerCase()];
     if (!control) return;
     event.preventDefault?.();
-    state[control] = true;
+    setSource(state, control, 'keyboard:' + event.key, true);
   };
   const up = event => {
     const control = KEY_TO_CONTROL[event.key] || KEY_TO_CONTROL[event.key?.toLowerCase()];
-    if (control) state[control] = false;
+    if (control) setSource(state, control, 'keyboard:' + event.key, false);
   };
   const blur = () => clearInputState(state);
   target.addEventListener('keydown', down);
@@ -43,14 +68,17 @@ export function bindDirectionalButtons(root, state) {
   for (const button of root.querySelectorAll('[data-move]')) {
     const control = button.dataset?.move;
     if (!['forward', 'back', 'left', 'right'].includes(control)) continue;
+    const pointers = new Set();
     const down = event => {
       event.preventDefault?.();
-      state[control] = true;
+      pointers.add(event.pointerId);
+      setSource(state, control, button, true);
       button.setPointerCapture?.(event.pointerId);
     };
     const up = event => {
       event.preventDefault?.();
-      state[control] = false;
+      pointers.delete(event.pointerId);
+      setSource(state, control, button, pointers.size > 0);
     };
     button.addEventListener('pointerdown', down);
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -61,24 +89,28 @@ export function bindDirectionalButtons(root, state) {
       for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         button.removeEventListener(name, up);
       }
+      pointers.clear();
+      setSource(state, control, button, false);
     });
   }
   return () => {
     for (const cleanup of cleanups) cleanup();
-    clearInputState(state);
   };
 }
 
 export function bindRunButton(button, state) {
   if (!button) return () => {};
+  const pointers = new Set();
   const down = event => {
     event.preventDefault?.();
-    state.run = true;
+    pointers.add(event.pointerId);
+    setSource(state, 'run', button, true);
     button.setPointerCapture?.(event.pointerId);
   };
   const up = event => {
     event.preventDefault?.();
-    state.run = false;
+    pointers.delete(event.pointerId);
+    setSource(state, 'run', button, pointers.size > 0);
   };
   button.addEventListener('pointerdown', down);
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -89,6 +121,7 @@ export function bindRunButton(button, state) {
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       button.removeEventListener(name, up);
     }
-    state.run = false;
+    pointers.clear();
+    setSource(state, 'run', button, false);
   };
 }
