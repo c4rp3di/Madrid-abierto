@@ -65,3 +65,9 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | PERF-003 | Diagnóstico | Verificar cálculo de FPS y métricas de memoria | FAIL (capacidad ausente) | El contador frames no calcula FPS temporal ni memoria |
 
 | LEG-001 | Legacy | Identificar motor WebGL2 y separar archivo histórico de Next | PASS (inspección estática) | Archivo movido sin cambios a `legacy/`; WebGL2 propio y datos OSM/Overpass; auditoría funcional y prueba dinámica NOT RUN |
+
+
+| CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 9 pruebas unitarias ejecutadas; lógica aislada, no integrada en el HTML |
+| CORE-002 | Movimiento | Integración del controlador en Next v0.4 | NOT RUN | Pendiente adaptar el bucle de juego y comprobar regresiones |
+| CORE-003 | Movimiento | Dirección relativa a cámara y conversión local | PASS (unitaria limitada) | Casos cardinales con yaw cero y radio terrestre; faltan pruebas de yaw no nulo y latitudes reales |
+| CORE-004 | Movimiento | Controles táctiles simultáneos en Android | NOT RUN | Requiere build integrada y dispositivo |
