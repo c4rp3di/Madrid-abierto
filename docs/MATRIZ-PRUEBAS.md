@@ -167,3 +167,16 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | PERF-004 | Rendimiento | Coste de consulta de colisión en dispositivo Android | NOT RUN | Requiere paquete integrado y prueba en dispositivo objetivo |
 
 La cobertura de las 22.512 huellas sin altura enlazada sigue sin fallback validado; no se asigna altura inventada. Las pruebas de runtime son unitarias y no equivalen a colisión jugable.
+
+
+## Integración del runtime CPU con el jugador (2027-01-01)
+
+| ID | Área | Prueba | Estado | Evidencia / condición |
+|---|---|---|---|---|
+| COLL-008 | Integración | Conectar runtime CPU al bucle de movimiento mediante `?collisions=1` | PASS (Chromium, sintético) | Workflow browser #2 `53213507843`; una huella gzip sintética detiene el movimiento del jugador |
+| PLAY-005 | Juego | Avance a pie bloqueado por una huella cargada | PASS (Chromium, sintético) | Mismo workflow; posición del jugador permanece estable y velocidad vuelve a cero |
+| COLL-009 | Resiliencia | Movimiento fail-closed cuando no existe manifiesto de colisiones | NOT RUN | Implementado; workflow browser #3 en ejecución para verificarlo |
+| COLL-001 | Física | Colisiones jugables con edificios municipales reales | NOT RUN | Falta publicar el paquete real de 473 teselas y probar movimiento con él |
+| PERF-005 | Rendimiento | Coste de colisión CPU con teselas municipales reales en Android | NOT RUN | Requiere paquete real y dispositivo objetivo |
+
+La prueba sintética valida el cableado del bucle y el algoritmo de consulta, no la cobertura de los edificios reales. El flag `?collisions=1` permanece desactivado por defecto.
