@@ -38,6 +38,7 @@ def verify_pack(path: Path) -> dict:
     unique_ids: set[int] = set()
     matched_ids: set[int] = set()
     fallback_ids: set[int] = set()
+    seen_geometry_ids: set[int] = set()
 
     for tile in tiles:
         key = tile.get("tile")
@@ -78,6 +79,8 @@ def verify_pack(path: Path) -> dict:
                 raise ValueError(f"Registro de huella inválido en {key}")
             unique_ids.add(feature[0])
             (matched_ids if feature[1] > 0 else fallback_ids).add(feature[0])
+            first_geometry_copy = feature[0] not in seen_geometry_ids
+            seen_geometry_ids.add(feature[0])
             min_x, min_y, max_x, max_y = feature[3]
             for ring in feature[4]:
                 if not isinstance(ring, list) or len(ring) < 8 or len(ring) % 2:
@@ -97,8 +100,9 @@ def verify_pack(path: Path) -> dict:
                     ys.append(y)
                 if min(xs) < min_x or max(xs) > max_x or min(ys) < min_y or max(ys) > max_y:
                     raise ValueError(f"Anillo fuera de su bounding box en {key}")
-                ring_count += 1
-                point_count += len(ring) // 2
+                if first_geometry_copy:
+                    ring_count += 1
+                    point_count += len(ring) // 2
             feature_copies += 1
 
         expected_offset += length
