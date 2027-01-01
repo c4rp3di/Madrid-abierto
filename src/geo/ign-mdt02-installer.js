@@ -64,9 +64,13 @@ export function createIgnMdt02Installer({
     throw new RangeError('Parámetros de instalación inválidos');
   }
 
-  async function preflight() {
+  async function preflight({ remainingTiles = manifest.tileCount } = {}) {
+    if (!Number.isInteger(remainingTiles) || remainingTiles < 0 || remainingTiles > manifest.tileCount) {
+      throw new RangeError('Número de teselas pendientes inválido');
+    }
     const storage = await storageInfo();
-    const requiredBytes = manifest.terrain.estimatedTotalBytes + safetyMarginBytes;
+    const estimatedRemainingBytes = Math.ceil(manifest.terrain.estimatedTotalBytes * remainingTiles / manifest.tileCount);
+    const requiredBytes = remainingTiles === 0 ? 0 : estimatedRemainingBytes + safetyMarginBytes;
     const availableBytes = Number.isFinite(storage?.availableBytes) ? storage.availableBytes : null;
     if (availableBytes !== null && availableBytes < requiredBytes) {
       const error = new RangeError('Espacio insuficiente para instalar el terreno de Madrid');
@@ -79,15 +83,15 @@ export function createIgnMdt02Installer({
       availableBytes,
       persisted: Boolean(storage?.persisted),
       storageKnown: availableBytes !== null,
-      tileCount: manifest.tileCount,
+      tileCount: remainingTiles,
     });
   }
 
   async function install({ signal, onProgress } = {}) {
-    const preflightResult = await preflight();
     if (signal?.aborted) throw abortError();
     const existing = new Set(await store.keys());
     const pending = manifest.tiles.filter(tile => !existing.has(tile.id));
+    const preflightResult = await preflight({ remainingTiles: pending.length });
     const progress = {
       total: manifest.tileCount,
       skipped: manifest.tileCount - pending.length,
