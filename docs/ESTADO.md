@@ -339,7 +339,7 @@ Se dejó de depender exclusivamente del COG municipal bloqueado por HTTP 403 y s
 - `index.html` importa `src/game/terrain-runtime.js`.
 - El jugador obtiene altura del MDT02 y la convierte a elipsoidal; el terreno local se representa con malla ECEF y se actualiza al cambiar de tesela.
 - El instalador de 707 teselas se inicia en segundo plano tras preparar la zona inicial, comprueba cuota, solicita persistencia, reanuda lo ya guardado y recomienda Wi-Fi.
-- CI principal run #205 (`53197805079`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- CI principal run #212 (`53198290098`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
 - El test integrado de navegador usa WCS sintético y tilesets simulados; las pruebas dedicadas anteriores validan WCS y Cesium con datos reales.
 
 **Cautelas y estado:**
