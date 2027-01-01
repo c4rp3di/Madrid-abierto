@@ -43,11 +43,11 @@ try{
   await page.route('https://servicios.idee.es/wcs-inspire/mdt**',async route=>{
     const url=new URL(route.request().url());
     const subsets=url.searchParams.getAll('subset');
-    const east=Number(subsets[0].match(/x\\(([-0-9.]+)/)[1]);
-    const north=Number(subsets[1].match(/y\\(([-0-9.]+)/)[1]);
+    const east=Number(subsets[0].match(/x\(([-0-9.]+)/)[1]);
+    const north=Number(subsets[1].match(/y\(([-0-9.]+)/)[1]);
     const row=Array(500).fill('650.123').join(' ');
-    const asc='ncols 500\\nnrows 500\\nxllcorner '+east+'\\nyllcorner '+north+'\\ncellsize 2\\nNODATA_value -999\\n'+Array(500).fill(row).join('\\n')+'\\n';
-    const body='--wcs\\r\\nContent-Type: application/asc\\r\\nContent-Description: coverage data\\r\\n\\r\\n'+asc+'\\r\\n--wcs--\\r\\n';
+    const asc='ncols 500\nnrows 500\nxllcorner '+east+'\nyllcorner '+north+'\ncellsize 2\nNODATA_value -999\n'+Array(500).fill(row).join('\n')+'\n';
+    const body='--wcs\r\nContent-Type: application/asc\r\nContent-Description: coverage data\r\n\r\n'+asc+'\r\n--wcs--\r\n';
     await route.fulfill({status:200,headers:{'content-type':'multipart/related; boundary=wcs'},body});
   });
   await page.goto('http://127.0.0.1:'+address.port+'/index.html?test=1',{waitUntil:'domcontentloaded',timeout:120000});
