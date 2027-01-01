@@ -208,3 +208,15 @@ El flag `?collisions=1` permanece optativo. Los PASS de Chromium usan un paquete
 | ID | Área | Prueba | Estado | Evidencia / limitación |
 |---|---|---|---|---|
 | PERF-006 | Rendimiento | Consulta CPU en la tesela municipal más densa | PASS (microbenchmark Node/Linux) | 2.764 huellas; 5.000 consultas; media 0,025 ms, p95 0,0354 ms, p99 0,0934 ms; no equivale a Android |
+
+
+## Verificación del paquete municipal publicado (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| COLL-007 | Datos | Verificar el paquete MDCOLV2 publicado en main | PASS (GitHub Actions) | Run builder 53217213376: 12.641.691 bytes, 497 teselas, 153.123 huellas únicas, 130.611 con ALTURA, 22.512 fallback; verificador estructural status PASS |
+| COLL-011 | Runtime | Cargar y consultar el paquete municipal real en Chromium | PASS (Chromium móvil emulado 412×915/DPR2) | Browser run 53217570277: 497 teselas/153.123 huellas; ID 10076933 bloquea con ALTURA relativa 2,93 m; ID 10148193 bloquea con fallback topZ-terreno inferido 28,157 m en la cota de terreno de prueba 650,123 m |
+| COLL-008 | Integración | Bloqueo del bucle de movimiento del jugador con fixture | PASS (Chromium móvil emulado) | Run 53217570277: prueba sintética existente de movimiento, joystick táctil y fail-closed |
+| CI-016 | Automatización | Suite principal después de añadir test del paquete real | PASS | Run 53217570309: 136/136 Node PASS, 0 FAIL; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
+
+**Límite importante:** COLL-011 prueba el runtime de colisiones directamente contra dos huellas municipales reales en Chromium; no prueba todavía el bucle de movimiento del jugador situado en esas coordenadas reales. Por tanto **COLL-001 (colisión jugable municipal integrada) sigue NOT RUN**. El fallback continúa siendo inferido y depende de la muestra MDT02 suministrada; no se declara datum vertical oficial. Android físico/Xiaomi y rendimiento Android: **NOT RUN**.
