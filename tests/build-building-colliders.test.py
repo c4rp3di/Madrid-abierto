@@ -72,6 +72,7 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             self.assertEqual(manifest["counts"]["heightIdsWithoutFootprint"], 0)
             self.assertEqual(manifest["counts"]["heightArithmeticMismatchCount"], 0)
             self.assertEqual(manifest["counts"]["missingHeightFootprints"], 1)
+            self.assertEqual(manifest["counts"]["fallbackHeightFootprints"], 1)
             self.assertEqual(manifest["counts"]["invalidFootprints"], 0)
             self.assertEqual(manifest["counts"]["tiles"], 1)
 
@@ -79,13 +80,18 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             with gzip.open(output / (tile_key + ".json.gz"), "rt", encoding="utf-8") as stream:
                 payload = json.load(stream)
             self.assertEqual(payload["tile"], tile_key)
-            self.assertEqual(len(payload["features"]), 1)
+            self.assertEqual(len(payload["features"]), 2)
             feature = payload["features"][0]
             self.assertEqual(feature[0], 101)
             self.assertEqual(feature[1], 700)
-            self.assertEqual(feature[2], [44010000, 447410000, 44012000, 447412000])
-            self.assertEqual(len(feature[3]), 1)
-            self.assertEqual(len(feature[3][0]), 10)
+            self.assertEqual(feature[2], 68000)
+            self.assertEqual(feature[3], [44010000, 447410000, 44012000, 447412000])
+            self.assertEqual(len(feature[4]), 1)
+            self.assertEqual(len(feature[4][0]), 10)
+            fallback_feature = payload["features"][1]
+            self.assertEqual(fallback_feature[0], 202)
+            self.assertEqual(fallback_feature[1], 0)
+            self.assertEqual(fallback_feature[2], 69000)
 
 
 if __name__ == "__main__":
