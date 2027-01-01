@@ -78,5 +78,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | CI-001 | Automatización | Ejecutar suite Node en GitHub Actions | PASS | Run #2, commit `21d42bff4625670fb4d0501df5104073cf1321dc`: 13/13 PASS, 0 fallos, 0 omitidas |
 
 
-| CORE-006 | UI táctil | Existencia de los cuatro controles direccionales en Next v0.6 | NOT RUN (CI pendiente) | Se añade test estático para forward/back/left/right, accesibilidad y liberación de punteros; no prueba tacto real |
-| CORE-007 | Integración | Carga del controlador modular y llamada desde Next v0.6 | NOT RUN (CI pendiente) | Test estático; navegador real todavía no ejecutado |
+| CORE-006 | UI táctil | Existencia de los cuatro controles direccionales en Next v0.6 | PASS (CI estática) | Run #6: botones forward/back/left/right y etiquetas accesibles presentes; no prueba tacto real |
+| CORE-007 | Integración | Carga del controlador modular y llamada desde Next v0.6 | PASS (CI estática) | Run #6: importación ES Module y llamada a stepWalking presentes; navegador real todavía NOT RUN |
+
+| CI-002 | Automatización | Suite completa con pruebas estáticas v0.6 | PASS | Run #6 (`53182371695`), commit `36c7cf752db2c1efad7712ffbc98d56bad2c8786`: 18/18 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
