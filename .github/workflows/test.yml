@@ -115,6 +115,7 @@ jobs:
             fi
             tree_sha="$(git rev-parse "$source_sha^{tree}")"
             index_file="$(mktemp)"
+            rm -f "$index_file"
             GIT_INDEX_FILE="$index_file" git read-tree "$tree_sha"
             GIT_INDEX_FILE="$index_file" git rm --cached --ignore-unmatch -f .github/workflows/test.yml >/dev/null
             snapshot_tree="$(GIT_INDEX_FILE="$index_file" git write-tree)"
