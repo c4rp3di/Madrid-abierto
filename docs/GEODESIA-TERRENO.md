@@ -445,3 +445,8 @@ Workflow `.github/workflows/probe-madrid-mdt-wms.yml`, run `53198290111`, commit
 - Aplicar EGM08-REDNAP a las cotas municipales: BLOCKED hasta obtener declaración vertical inequívoca o validación independiente adecuada.
 
 No se cambia el proveedor de terreno del juego ni se calibra el MDT con estos cuatro residuales.
+
+
+### Confirmación de formato interno GeoTIFF (run #3 `53199507781`)
+
+La repetición corregida leyó cuatro respuestas WMS `image/geotiff` con rasterio/GDAL. Todas son GTiff EPSG:25830, una banda `uint8`, interpretación `palette`, tabla de 256 colores y resolución 0,10 m. Los valores de banda son índices cromáticos (muestras observadas 100–150), no alturas en metros. Se descarta definitivamente este formato WMS como sustituto de la fuente DEM. WCS 1.0.0/1.1.1/2.0.1 devuelve `ServiceUnavailable: Service Raster is disabled`.
