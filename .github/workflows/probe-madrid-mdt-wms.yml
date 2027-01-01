@@ -1,0 +1,25 @@
+name: Probe Madrid MDT WMS metadata and controls
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-mdt-wms.py'
+      - '.github/workflows/probe-madrid-mdt-wms.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wms-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install projection libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes python3-pyproj
+      - name: Read capabilities and query official REDNAP control points
+        run: python3 scripts/probe-madrid-mdt-wms.py
