@@ -1,0 +1,26 @@
+name: Test Madrid building collider data builder
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-building-colliders.py'
+      - 'tests/build-building-colliders.test.py'
+      - '.github/workflows/test-building-collider-builder.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  builder-fixture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install shapefile reader
+        run: python -m pip install pyshp==2.3.1
+      - name: Run builder fixture tests
+        run: python -m unittest tests/build-building-colliders.test.py -v
