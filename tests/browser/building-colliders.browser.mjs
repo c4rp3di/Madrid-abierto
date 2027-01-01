@@ -121,6 +121,56 @@ try {
   assert.equal(after.speed, 0, 'la velocidad debe quedar a cero al chocar');
   assert.equal(colliderState.loadedTileCount, 1, 'la tesela de colisión debe permanecer cargada');
   assert.deepEqual(errors, [], 'no debe haber excepciones JavaScript no controladas');
+
+  // Fail-closed: if the user explicitly enables colliders but the manifest
+  // is unavailable, the player must not move without collision coverage.
+  const missingPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const missingErrors = [];
+  missingPage.on('pageerror', error => missingErrors.push(error.message));
+  await missingPage.route('https://tiles-eu1.arcgis.com/**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify(tileset),
+  }));
+  await missingPage.route('https://tile.openstreetmap.org/**', route => route.fulfill({
+    status: 200, contentType: 'image/png', body: blankPng,
+  }));
+  await missingPage.route('https://servicios.idee.es/wcs-inspire/mdt**', async route => {
+    const url = new URL(route.request().url());
+    const subsets = url.searchParams.getAll('subset');
+    const east = Number(subsets[0].match(/x\(([-0-9.]+)/)[1]);
+    const north = Number(subsets[1].match(/y\(([-0-9.]+)/)[1]);
+    const row = Array(500).fill('650.123').join(' ');
+    const asc = 'ncols 500\nnrows 500\nxllcorner ' + east + '\nyllcorner ' + north +
+      '\ncellsize 2\nNODATA_value -999\n' + Array(500).fill(row).join('\n') + '\n';
+    const body = '--wcs\r\nContent-Type: application/asc\r\nContent-Description: coverage data\r\n\r\n' +
+      asc + '\r\n--wcs--\r\n';
+    await route.fulfill({ status: 200, headers: { 'content-type': 'multipart/related; boundary=wcs' }, body });
+  });
+  await missingPage.route('**/data/buildings/colliders-v1/manifest.json', route => route.fulfill({
+    status: 404, contentType: 'text/plain', body: 'collider manifest unavailable',
+  }));
+  await missingPage.goto(
+    'http://127.0.0.1:' + address.port + '/index.html?test=1&collisions=1',
+    { waitUntil: 'domcontentloaded', timeout: 120000 },
+  );
+  await missingPage.waitForFunction(
+    () => window.MadridAbiertoNext?.getPlayer() !== null &&
+      window.MadridAbiertoNext.getBuildingCollidersState()?.unavailable === true,
+    null,
+    { timeout: 90000 },
+  );
+  const missingBefore = await missingPage.evaluate(() => window.MadridAbiertoNext.getPlayer());
+  await missingPage.keyboard.down('w');
+  await missingPage.waitForTimeout(300);
+  await missingPage.keyboard.up('w');
+  const missingAfter = await missingPage.evaluate(() => window.MadridAbiertoNext.getPlayer());
+  assert.ok(Math.abs(missingAfter.lat - missingBefore.lat) < 1e-10,
+    'sin manifiesto de colisión, el movimiento debe permanecer bloqueado');
+  assert.ok(Math.abs(missingAfter.lon - missingBefore.lon) < 1e-10,
+    'sin manifiesto de colisión, el desplazamiento lateral debe permanecer bloqueado');
+  assert.equal(missingAfter.speed, 0, 'la velocidad debe seguir a cero sin cobertura');
+  assert.deepEqual(missingErrors, [], 'la ausencia del manifiesto debe gestionarse sin excepciones');
+  await missingPage.close();
+
   process.stdout.write('BUILDING COLLIDERS BROWSER PASS: gzip real, tesela CPU cargada y movimiento del jugador detenido por huella sintética.\n');
 } finally {
   await browser.close();
