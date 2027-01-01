@@ -63,13 +63,14 @@ test('keeps disjoint polygon parts and ignores buildings shorter than the avatar
   const parts = [square(1000, 1000, 1200, 1200), square(1800, 1800, 2200, 2200)];
   const fixture = fixtureFetch([
     [8, 500, [1000, 1000, 2200, 2200], parts],
-    [9, 300, [3000, 3000, 4000, 4000], [square(3000, 3000, 4000, 4000)]],
+    [9, 100, [3000, 3000, 4000, 4000], [square(3000, 3000, 4000, 4000)]],
   ]);
   const runtime = createBuildingCollidersRuntime({ fetchImpl: fixture.fetchImpl, projection, baseUrl: '/colliders/' });
   await runtime.preloadAt(10, 10);
-  assert.equal(runtime.testPoint(11, 11, { collisionRadiusMeters: 0 }).status, 'clear');
-  assert.equal(runtime.testPoint(19, 19, { collisionRadiusMeters: 0 }).status, 'clear');
+  assert.equal(runtime.testPoint(11, 11, { collisionRadiusMeters: 0 }).status, 'blocked');
+  assert.equal(runtime.testPoint(15, 15, { collisionRadiusMeters: 0 }).status, 'clear');
   assert.equal(runtime.testPoint(20, 20, { collisionRadiusMeters: 0 }).status, 'blocked');
+  assert.equal(runtime.testPoint(35, 35, { collisionRadiusMeters: 0 }).status, 'clear');
 });
 
 test('an indexed empty tile is clear without a network request', async () => {
