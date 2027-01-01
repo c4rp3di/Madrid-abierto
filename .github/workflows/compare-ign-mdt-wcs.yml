@@ -1,0 +1,24 @@
+name: Compare IGN MDT WCS coverage resolutions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-ign-mdt02-wcs.py'
+      - '.github/workflows/compare-ign-mdt-wcs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+      - name: Compare WCS coverage IDs and scaling
+        run: python3 scripts/test-ign-mdt02-wcs.py
