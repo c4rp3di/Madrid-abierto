@@ -98,6 +98,6 @@ python scripts/build-building-colliders.py \
 
 ### Integración con el jugador
 
-`index.html?collisions=1` activa el runtime de forma optativa. El jugador precarga la tesela de su posición inicial; antes de aceptar cada paso, el bucle consulta el punto candidato. Una huella bloquea el paso. Una tesela vecina no cargada detiene temporalmente el movimiento mientras se descarga. Si el manifiesto inicial no está disponible, el flag deja el movimiento detenido (fail-closed). El modo normal sin query param conserva el comportamiento anterior.
+`index.html?collisions=1` activa el runtime de forma optativa. El jugador precarga la tesela de su posición inicial; antes de aceptar cada paso, el bucle consulta el punto candidato. Una huella bloquea el paso. Una tesela vecina no cargada detiene temporalmente el movimiento mientras se descarga. Si el manifiesto inicial no está disponible, el flag deja el movimiento detenido (fail-closed); el caso está verificado en Chromium por el workflow #5 (`53213724897`). El modo normal sin query param conserva el comportamiento anterior.
 
 La prueba browser #2 confirma el bloqueo con un edificio sintético. No se debe interpretar como validación de los 130.611 edificios enlazados: falta publicar el paquete real y ejecutar la prueba contra teselas producidas desde los ZIP municipales.
