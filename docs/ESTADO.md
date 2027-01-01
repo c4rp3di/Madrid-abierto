@@ -499,3 +499,17 @@ Suite principal #333 (`53209710962`) PASS. El WCS real ya está probado como fue
 ### Huellas 2D y colisiones
 
 El workflow de inspección de huellas #5 (`53209988339`) ejecutó el probe: el ZIP oficial SHP_ID3D devolvió HTTP 403 y los cinco endpoints probados (EDIFICIOS_ALTURAS, FeatureServer/MapServer de CARTOBASE_GRIS y CARTOBASE_GRIS_2023) también devolvieron HTTP 403 desde GitHub Actions. La ficha de EDIFICIOS_ALTURAS expone los campos `ID_3D`, `Z_EDIFICIO_HUELLA` y `ALTURA`, pero sus geometrías siguen sin poder consultarse desde el runner. La metadata pública indexada confirma que las capas tienen geometría poligonal, Z y campo `ID_3D`, pero no se obtuvo ninguna geometría descargable. La ingesta de huellas y los colliders siguen BLOCKED; no se ha inventado ni generado geometría de colisión.
+
+
+## Iteración 20 — integración simultánea I3S + WCS real (2027-01-01)
+
+Se creó `.github/workflows/test-madrid-i3s-real-terrain.yml` para ejecutar el test I3S multidistrito sin interceptar el WCS. **Workflow #1 (`53210144390`) PASS** y suite principal #343 (`53210144454`) PASS.
+
+La misma instancia CesiumJS 1.148.1 / Chromium móvil emulado 412×915 DPR2 cargó la capa oficial `MODELADO_3D_MADRID` y el MDT02 WCS real:
+- WCS IGN: una petición GetCoverage HTTP 200; runtime terrain listo, 1 tesela activa de 707 en manifiesto.
+- Jugador: groundHeight reportado 700,1 m elipsoidales en lon −3.70345°, lat 40.41695°.
+- I3S: 44 teselas cargadas, 898 eventos de tesela visible, 141 solicitudes de geometría (48.709.252 bytes por Content-Length), 70 páginas de nodos, 0 teselas fallidas y 0 errores del proveedor.
+- Cinco ventanas de cámara: Centro +115 eventos; Fuencarral-El Pardo +90; Hortaleza +97; Villa de Vallecas +97; Latina +83.
+- Cero respuestas I3S no satisfactorias, cero errores JavaScript, WebGL 2 disponible y 102 frames renderizados.
+
+Esto valida que los dos orígenes reales conviven en la misma escena y que el jugador recibe altura desde el terreno real. No prueba que la base de un edificio coincida con el MDT: el jugador estaba en una coordenada y no se extrajo una base I3S en ese mismo XY. El VCS del WCS continúa inferido. Android físico, rendimiento GPU y colisiones siguen NOT RUN/BLOCKED.
