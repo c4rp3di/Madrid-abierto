@@ -67,3 +67,21 @@ No se registra aquí ningún PASS de jugabilidad en Android para v0.4. Las prueb
 ## Registro de cambios
 
 - 2027-01-01: se incorpora este documento como línea base de estado; no se declara código nuevo de motor ni pruebas nuevas de aceptación.
+
+
+## Auditoría estática de v0.4 (2027-01-01)
+
+Archivo inspeccionado directamente desde `main`; versión declarada en el código: `0.4`.
+
+Hallazgos verificables en el HTML:
+- La interfaz contiene joystick analógico, botón de salto y botón de correr. No existen botones direccionales con atributo `data-move`, aunque hay código preparado para registrarlos y el texto de ayuda describe flechas. Por tanto, las flechas direccionales no están presentes en la interfaz actual.
+- La función `movement(dx,dy)` está declarada, pero no se observa invocación en el flujo actual.
+- El avatar se compone de entidades Cesium (elipsoide/cilindros/ellipse); es un marcador provisional, no un modelo de personaje.
+- La altura inicial se establece en 650 m y luego intenta sustituirse mediante `scene.sampleHeightMostDetailed`. El proveedor de terreno configurado es `EllipsoidTerrainProvider`; el muestreo de teselas 3D no demuestra que se esté usando el MDT municipal ni que se obtenga la cota del suelo.
+- El movimiento actual actualiza longitud/latitud mediante aproximación local y no consulta un mundo de colisiones.
+- No se observa sistema de colisión de edificios, física de suelo, vehículos, guardado ni instalador offline-first.
+- Los ocho tilesets se solicitan en paralelo. No hay todavía un gestor de streaming de contenido local ni manifiesto de paquetes.
+- El diagnóstico cuenta frames acumulados, pero no calcula FPS en ventanas temporales ni registra métricas de memoria.
+- La captura de cámara se conecta al canvas; el joystick tiene su propio pointer capture. La coexistencia táctil real y el comportamiento en móvil siguen NOT RUN.
+
+Estos hallazgos son inspección de código, no una prueba dinámica. No se modificó el HTML durante esta auditoría.
