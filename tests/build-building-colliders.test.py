@@ -1,6 +1,7 @@
 import gzip
 import importlib.util
 import json
+import struct
 import tempfile
 import unittest
 import zipfile
@@ -92,6 +93,16 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             self.assertEqual(fallback_feature[0], 202)
             self.assertEqual(fallback_feature[1], 0)
             self.assertEqual(fallback_feature[2], 69000)
+
+            pack_bytes = (output / "colliders-v2.pack").read_bytes()
+            self.assertEqual(pack_bytes[:8], b"MDCOLV2\\0")
+            manifest_length = struct.unpack_from("<I", pack_bytes, 8)[0]
+            packed_manifest = json.loads(pack_bytes[12:12 + manifest_length])
+            packed_tile = packed_manifest["tiles"][0]
+            start = 12 + manifest_length + packed_tile["offset"]
+            packed_payload = json.loads(gzip.decompress(pack_bytes[start:start + packed_tile["length"]]))
+            self.assertEqual(packed_manifest["version"], 2)
+            self.assertEqual(packed_payload["features"], payload["features"])
 
 
 if __name__ == "__main__":
