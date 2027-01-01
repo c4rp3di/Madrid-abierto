@@ -4,13 +4,13 @@ import { readFile } from 'node:fs/promises';
 
 let html = null;
 try {
-  html = await readFile(new URL('../Madrid-Abierto-Next-v0.5.html', import.meta.url), 'utf8');
+  html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 } catch {
   // En un checkout completo el HTML está presente; en un workspace parcial se omiten estas comprobaciones.
 }
 
-test('Next v0.5 declara versión y carga el controlador como ES Module', { skip: !html && 'HTML Next no está presente en este workspace parcial' }, () => {
-  assert.ok(html.includes("const VERSION='0.5';"));
+test('index v0.9 declara versión y carga el controlador como ES Module', { skip: !html && 'HTML Next no está presente en este workspace parcial' }, () => {
+  assert.ok(html.includes("const VERSION='0.9';"));
   assert.ok(html.includes('<script type="module">'));
   assert.ok(html.includes("import { composeMovementInput, stepWalking } from './src/game/player-controller.js';"));
 });
