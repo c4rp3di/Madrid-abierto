@@ -180,3 +180,24 @@ La cobertura de las 22.512 huellas sin altura enlazada sigue sin fallback valida
 | PERF-005 | Rendimiento | Coste de colisión CPU con teselas municipales reales en Android | NOT RUN | Requiere paquete real y dispositivo objetivo |
 
 La prueba sintética valida el cableado del bucle y el algoritmo de consulta, no la cobertura de los edificios reales. El flag `?collisions=1` permanece desactivado por defecto.
+
+
+## Estado vigente de colisiones CPU v2 (2027-01-01)
+
+Esta sección es la referencia actual; las filas COLL-001 anteriores reflejan etapas históricas de investigación y quedan supersedidas.
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| COLL-001 | Física | Colisión jugable contra edificios municipales reales | NOT RUN | El paquete real está generado localmente, pero aún no está publicado en `data/buildings/colliders-v2.pack` |
+| COLL-002 | Datos | Integridad y lectura de huellas y ALTURAS | PASS | 153.123 huellas PolygonZ, 492.776 filas ALTURAS; 0 discrepancias en `ALTURA = Z_CAMB_ALT - Z_HUELLA` |
+| COLL-003 | Datos | Cruce de huellas con ALTURAS y cobertura de fallback | PASS parcial | 130.611 huellas con ALTURA relativa; 22.512 con fallback topZ-terreno inferido |
+| COLL-004 | Geodesia | Contraste de Z superior con MDT02 real | PASS parcial | Workflow #8 `53214574391`: 40/40 WCS válidos; 20 emparejados, residual máximo absoluto 3,72 m; VCS sigue inferido |
+| COLL-005 | Datos | Generador y formato binario MDCOLV2 | PASS (fixture) | Builder #11 `53215190200`; fixture verifica offsets, cabecera, manifiesto y bloques gzip |
+| COLL-006 | Runtime | Caché LRU, holes, multipartes y fallback de altura | PENDIENTE DE CI | Suite actual ampliada; pendiente resultado de la última ejecución principal |
+| COLL-007 | Datos | Integridad estructural del paquete real local | PASS (local) | 497 teselas, 159.734 copias, 12.641.691 bytes; 40 controles encontrados dentro de sus polígonos |
+| COLL-008 | Integración | Bloqueo del jugador ante huella sin ALTURA usando topZ-terreno | PASS (Chromium, sintético) | Browser #15 `53215401205`; usa MDT02 ortométrico y margen de 4 m |
+| COLL-009 | Resiliencia | Movimiento fail-closed cuando no está el paquete | PASS (Chromium) | Browser #15 `53215401205`; jugador detenido sin excepciones JS |
+| COLL-010 | Datos | Fallback conservador de 4 m para edificios sin ALTURA | PASS (contraste + sintético) | 16/20 controles sin ALTURA quedan por encima de 1,65 m tras el margen; no es un VCS oficial |
+| PERF-005 | Rendimiento | Coste del paquete real en Android | NOT RUN | Requiere publicar el paquete y probar en dispositivo objetivo |
+
+El flag `?collisions=1` permanece optativo. Los PASS de Chromium usan un paquete sintético; el PASS local de integridad usa el paquete municipal generado en el entorno de trabajo. Ninguno equivale todavía a aceptar colisiones reales dentro del juego.
