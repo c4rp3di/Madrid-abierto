@@ -33,7 +33,8 @@ await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen))
 const address = server.address();
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const mobileOptions = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+  const page = await browser.newPage(mobileOptions);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
 
@@ -99,6 +100,28 @@ try {
   assert.ok(Math.abs(after.lat - before.lat) < 1e-10, 'la huella debe impedir el avance del personaje');
   assert.ok(Math.abs(after.lon - before.lon) < 1e-10, 'la huella debe impedir el desplazamiento lateral no solicitado');
   assert.equal(after.speed, 0, 'la velocidad debe quedar a cero al chocar');
+
+  const joyBox = await page.locator('#joy').boundingBox();
+  assert.ok(joyBox, 'el joystick táctil debe estar visible en viewport móvil');
+  const touchX = joyBox.x + joyBox.width / 2;
+  const touchY = joyBox.y + joyBox.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart', touchPoints: [{ x: touchX, y: touchY, id: 1 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove', touchPoints: [{ x: touchX, y: touchY - 36, id: 1 }],
+  });
+  await page.waitForTimeout(180);
+  const joystickDuringTouch = await page.evaluate(() => window.MadridAbiertoNext.getJoystickState());
+  assert.ok(joystickDuringTouch.y < -0.2, 'el arrastre táctil debe producir entrada hacia delante');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(180);
+  const afterTouch = await page.evaluate(() => window.MadridAbiertoNext.getPlayer());
+  assert.ok(Math.abs(afterTouch.lat - before.lat) < 1e-10, 'el joystick tampoco debe atravesar la huella');
+  assert.equal(afterTouch.speed, 0, 'la colisión debe detener también el movimiento táctil');
+  await cdp.detach();
+
   assert.equal(colliderState.loadedTileCount, 1, 'la tesela de colisión debe permanecer cargada');
   assert.equal(colliderState.fallbackHeightFootprints, 1, 'el pack real del builder debe incluir una huella con fallback');
   assert.equal(colliderState.matchedBuildingIds, 1, 'el pack debe conservar también el edificio con ALTURA relativa');
@@ -107,7 +130,7 @@ try {
 
   // Fail-closed: if the user explicitly enables colliders but the manifest
   // is unavailable, the player must not move without collision coverage.
-  const missingPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const missingPage = await browser.newPage(mobileOptions);
   const missingErrors = [];
   missingPage.on('pageerror', error => missingErrors.push(error.message));
   await missingPage.route('https://tiles-eu1.arcgis.com/**', route => route.fulfill({
