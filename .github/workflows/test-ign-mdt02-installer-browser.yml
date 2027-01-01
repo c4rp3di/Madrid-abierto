@@ -1,0 +1,33 @@
+name: Test real Madrid MDT02 installer in Chromium
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/ign-mdt02-source.browser.mjs'
+      - '.github/workflows/test-ign-mdt02-installer-browser.yml'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/ign-mdt02-installer.js'
+      - 'src/geo/terrain-tile-codec.js'
+      - 'src/geo/terrain-tile-store.js'
+      - 'data/terrain/ign-mdt02-madrid-tiles.json'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  install-real-tiles:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Install real Madrid tiles into OPFS and verify offline reload
+        run: node tests/browser/ign-mdt02-source.browser.mjs
