@@ -1,0 +1,27 @@
+name: Test IGN WCS browser CORS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/ign-wcs-cors.browser.mjs'
+      - '.github/workflows/test-ign-wcs-cors.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cors:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Test cross-origin WCS fetch in Chromium
+        run: node tests/browser/ign-wcs-cors.browser.mjs
