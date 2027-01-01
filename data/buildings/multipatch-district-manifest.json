@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "title": "Cartografía base municipal — Modelo tridimensional de edificaciones y construcciones de la cartografía actualizada",
+    "fileIdent": "ece2d15a-d16f-46e8-aaec-9576771b9997",
+    "downloadCategory": "SHAPE-MULTIPACH-DISTRITOS",
+    "format": "SHAPE-MULTIPACH",
+    "scope": "Distritos",
+    "sourcePage": "https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/descargasDisponibles.iam?fileIdent=ece2d15a-d16f-46e8-aaec-9576771b9997",
+    "baseUrl": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/"
+  },
+  "publishedSizeTotalMB": 222.38,
+  "exactTotalBytes": null,
+  "accessStatus": "BROWSER_DOWNLOAD_INITIATED_HTTP_CLIENT_403",
+  "entries": [
+    {
+      "districtCode": "01",
+      "district": "Centro",
+      "file": "01.Centro_3D.ZIP",
+      "publishedSizeMB": 18.49,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/01.Centro_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "02",
+      "district": "Arganzuela",
+      "file": "02.Arganzuela_3D.ZIP",
+      "publishedSizeMB": 5.61,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/02.Arganzuela_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "03",
+      "district": "Retiro",
+      "file": "03.Retiro_3D.ZIP",
+      "publishedSizeMB": 2.97,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/03.Retiro_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "04",
+      "district": "Salamanca",
+      "file": "04.Salamanca_3D.ZIP",
+      "publishedSizeMB": 5.99,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/04.Salamanca_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "05",
+      "district": "Chamartín",
+      "file": "05.Chamartín_3D.ZIP",
+      "publishedSizeMB": 8.01,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/05.Chamart%C3%ADn_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "06",
+      "district": "Tetuán",
+      "file": "06.Tetuán_3D.ZIP",
+      "publishedSizeMB": 7.87,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/06.Tetu%C3%A1n_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "07",
+      "district": "Chamberí",
+      "file": "07.Chamberí_3D.ZIP",
+      "publishedSizeMB": 5.25,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/07.Chamber%C3%AD_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "08",
+      "district": "Fuencarral-El Pardo",
+      "file": "08.Fuencarral-ElPardo_3D.ZIP",
+      "publishedSizeMB": 17.78,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/08.Fuencarral-ElPardo_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "09",
+      "district": "Moncloa-Aravaca",
+      "file": "09.Moncloa - Aravaca_3D.ZIP",
+      "publishedSizeMB": 20.74,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/09.Moncloa%20-%20Aravaca_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "10",
+      "district": "Latina",
+      "file": "10.Latina_3D.ZIP",
+      "publishedSizeMB": 7.94,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/10.Latina_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "11",
+      "district": "Carabanchel",
+      "file": "11.Carabanchel_3D.ZIP",
+      "publishedSizeMB": 13.75,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/11.Carabanchel_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "12",
+      "district": "Usera",
+      "file": "12.Usera_3D.ZIP",
+      "publishedSizeMB": 6.3,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/12.Usera_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "13",
+      "district": "Puente de Vallecas",
+      "file": "13.Puente de Vallecas_3D.ZIP",
+      "publishedSizeMB": 9.43,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/13.Puente%20de%20Vallecas_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "14",
+      "district": "Moratalaz",
+      "file": "14.Moratalaz_3D.ZIP",
+      "publishedSizeMB": 2.1,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/14.Moratalaz_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "15",
+      "district": "Ciudad Lineal",
+      "file": "15.Ciudad Lineal_3D.ZIP",
+      "publishedSizeMB": 30.01,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/15.Ciudad%20Lineal_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "16",
+      "district": "Hortaleza",
+      "file": "16.Hortaleza_3D.ZIP",
+      "publishedSizeMB": 21.72,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/16.Hortaleza_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "17",
+      "district": "Villaverde",
+      "file": "17.Villaverde_3D.ZIP",
+      "publishedSizeMB": 5.66,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/17.Villaverde_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "18",
+      "district": "Villa de Vallecas",
+      "file": "18.Villa de Vallecas_3D.ZIP",
+      "publishedSizeMB": 7.99,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/18.Villa%20de%20Vallecas_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "19",
+      "district": "Vicálvaro",
+      "file": "19.Vicálvaro_3D.ZIP",
+      "publishedSizeMB": 6.36,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/19.Vic%C3%A1lvaro_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "20",
+      "district": "San Blas-Canillejas",
+      "file": "20.SanBlas-Canillejas_3D.ZIP",
+      "publishedSizeMB": 11.11,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/20.SanBlas-Canillejas_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    },
+    {
+      "districtCode": "21",
+      "district": "Barajas",
+      "file": "21.Barajas_3D.ZIP",
+      "publishedSizeMB": 7.3,
+      "exactBytes": null,
+      "url": "https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/CARTOGRAFIA/CARTOGRAFIA_ACTUALIZADA/3D_EDIFICACIONES_CONSTRUCCIONES/DISTRITOS/MULTIPATCH_ACTUALIZADO/21.Barajas_3D.ZIP",
+      "downloadStatus": "NOT_VERIFIED",
+      "contentHash": null
+    }
+  ]
+}
