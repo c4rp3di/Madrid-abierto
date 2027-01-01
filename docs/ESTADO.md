@@ -199,3 +199,14 @@ Pruebas sintéticas: cabeceras corner/center, orientación, interpolación, NODA
 ## Estado vigente tras la revisión v0.9 (2027-01-01)
 
 Las pruebas de esta revisión son **PASS en Node/Chromium con datos geográficos simulados**, no en el mapa real. El ZIP de Legacy está en proceso de extracción controlada a `legacy/Game/`; se excluyen `__pycache__` y `.pyc`. Las versiones HTML v0.4–v0.8 se archivarán mediante tags Git y se retirarán de `main` tras superar la suite.
+
+## Auditoría del paquete Legacy Game (2027-01-01)
+
+Se ha inspeccionado `legacy/Game.zip` mediante GitHub Actions:
+- ZIP original: 2.184.935 bytes, 12 entradas, CRC PASS.
+- Contenía un único bytecode `Game/__pycache__/convert_madrid3d.cpython-312.pyc` (19.893 bytes). Se excluye de la extracción; no se versionan cachés Python.
+- La extracción limpia conserva 11 archivos: `index.html`, `importar3d.js`, `madrid3d.js`, `malla.js`, `vuelo.js`, `museo.js`, `limpiar.js`, `convert_madrid3d.py`, `LEEME.txt` y dos bloques JSON de `madrid3d/`.
+- El motor es un Legacy WebGL2 propio, con OSM/Overpass, elevación Terrarium, almacenamiento IndexedDB, importación local de edificios Multipatch, mapa, vehículos y vuelo arcade. Se conserva aislado; no se importan sus dependencias ni se mezcla con Next.
+- La ruta de conversión usa triangulación de anillos y fallback por envolvente convexa que puede perder patios/entrantes; no se considera fuente de colisiones fiable sin auditoría geométrica y datum.
+
+La extracción se ejecutará de forma atómica en el job de consolidación, después de que la suite pase. El ZIP se eliminará solo después de comprobar integridad y existencia de archivos extraídos.
