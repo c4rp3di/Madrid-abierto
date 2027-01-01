@@ -135,3 +135,36 @@ La rejilla oficial se abrió directamente desde el servidor del IGN. Se verifica
 | IFEMA | -3.616°, 40.464° | 51.132, 51.137 | 51.127, 51.132 | 51.1314013618 m |
 
 Las pruebas automatizadas usan tolerancia de 1 micrómetro respecto al resultado calculado a partir de los cuatro valores redondeados de cada ventana. Esto verifica orientación de filas, georreferenciación e interpolación del parser en dos ubicaciones reales; no demuestra la precisión absoluta del geoide en esos puntos ni sustituye la descarga/hash de la rejilla completa. Atribución: IGN, EGM08-REDNAP, CC BY 4.0.
+
+
+## 10. Inspección del XML ISO 19115 original (2027-01-01, continuación)
+
+Se recuperó el recurso XML enlazado desde el registro IDE de la Comunidad de Madrid:
+
+- URL del XML: https://idem.comunidad.madrid/catalogocartografia/catalogocartografia/api/records/SPA_28079_SERIE_MDT_MOSAICO_ACTUALIZADO/formatters/xml
+- Identificador: `SPA_28079_SERIE_MDT_MOSAICO_ACTUALIZADO`.
+- Norma: ISO 19115 / ISO19115:2003/Cor 1 2006.
+- CRS que figura en el XML: ETRS89 UTM30N / EPSG:25830.
+- Extensión declarada: longitud -3.888585 a -3.516245; latitud 40.311410 a 40.645133.
+- Procedencia declarada: vuelos de verano de 2023 y 2024, entidades restituidas a cota suelo, entidades de suelo de levantamientos topográficos y líneas de ruptura; generación de TIN, rasterización a COG por cuadrículas de 1 km, compresión Deflate 6 y mosaico a 10 cm y 1 m mediante vecino más próximo.
+- El XML extraído no contiene un identificador de sistema vertical, código de datum vertical ni transformación de alturas. No aparecen referencias a REDNAP, Alicante, EGM08 ni EGM96 en el contenido recuperado.
+- Contacto indicado por el propio registro: Departamento de Cartografía del Ayuntamiento de Madrid, dptocartografia@madrid.es.
+- Recursos: cuadrícula de distribución ZIP, líneas de ruptura ZIP y mosaico COG de 1 m. La ficha de servicio enlaza el ZIP del mosaico; el registro de serie describe la distribución por cuadrículas.
+
+**Conclusión reforzada:** el XML original tampoco permite asignar un datum vertical. La omisión es una limitación documental verificable, no evidencia de que las alturas sean elipsoidales ni ortométricas REDNAP. No habilita ninguna conversión automática. Debe solicitarse confirmación escrita al Departamento de Cartografía y contrastarla con los tags GeoTIFF y los controles de nivelación.
+
+### Estado de la comprobación
+
+| Comprobación | Estado | Evidencia |
+|---|---|---|
+| Ficha HTML del servicio MDT | PASS | CRS horizontal y descarga COG publicados |
+| Registro ISO 19115 consultable | PASS | Registro IDE abierto |
+| XML ISO 19115 original recuperado | PASS | Endpoint `/formatters/xml` extraído |
+| Búsqueda de VCS/datum vertical en XML | PASS — no declarado | El contenido recuperado no identifica datum vertical ni transformación |
+| Descarga e inspección de tags del COG | BLOCKED | No se ha podido obtener el ZIP/COG en este entorno |
+| Confirmación oficial del datum por Cartografía | NOT RUN | Contacto identificado; consulta pendiente |
+| Integración del MDT en el motor | BLOCKED | No etiquetar ni convertir alturas sin referencia vertical |
+
+### Consulta técnica pendiente al Ayuntamiento
+
+Solicitar que indiquen explícitamente: (1) datum vertical de las cotas Z del MDT 10 cm y del COG 1 m; (2) si están referidas a REDNAP, nivel medio del mar en Alicante, otro datum o alturas elipsoidales; (3) si se aplicó una transformación geoidal y cuál; (4) si las líneas de ruptura y los TIN usan la misma referencia; (5) si pueden facilitar un punto de control con coordenadas ETRS89, cota Z y reseña topográfica/nivelación. No inferir la respuesta a partir del EPSG horizontal.
