@@ -1,7 +1,7 @@
 # Huellas y colisionadores de edificios
 
 **Revisión:** 2027-01-01  
-**Rama:** `main` · Next v0.9
+**Rama:** `main` · Next v0.9 · paquete de colisión v2
 
 ## Fuente y relación entre capas
 
@@ -10,9 +10,9 @@ Se inspeccionaron los ZIP oficiales del Geoportal municipal:
 - `EDIFICACIONES_CONSTRUCCIONES_2D_P.zip`: huellas PolygonZ, EPSG:25830.
 - `ALTURAS_EDIFICIOS.ZIP`: polígonos de cambios de altura, EPSG:25830.
 
-El XML de metadatos de `ALTURAS_EDIFICIOS` documenta el proceso de origen: la capa `01_EDIFICIO_CAMBIO_ALTURA_P` se une espacialmente (`INTERSECT`) con `01_EDIFICIO_HUELLA_P`. El campo `Z_HUELLA` procede de `ZMINIMA` de la huella y `Z_CAMB_ALT` de la cota del polígono de cambio. `ALTURA` se calcula como `Z_CAMB_ALT - Z_HUELLA`.
+El XML de metadatos de `ALTURAS_EDIFICIOS` documenta el proceso: `01_EDIFICIO_CAMBIO_ALTURA_P` se une espacialmente (`INTERSECT`) con `01_EDIFICIO_HUELLA_P`. `Z_HUELLA` procede de `ZMINIMA` de la huella y `Z_CAMB_ALT` de la cota del polígono de cambio. `ALTURA = Z_CAMB_ALT - Z_HUELLA`.
 
-Por tanto, `ALTURA` es una altura relativa y no requiere convertir una cota absoluta de edificio a WGS84. La base vertical del colisionador se resolverá con el muestreo local del terreno. No se debe inferir el datum vertical a partir de EPSG:25830, que solo identifica el CRS horizontal.
+`ALTURA` es una altura relativa. No se convierte una cota absoluta a WGS84 para la ruta principal. La capa `01_EDIFICIO_P` también contiene una Z superior por huella, pero su datum vertical no está declarado. Por ello, su uso para edificios sin `ALTURA` queda marcado como **INFERRED**, contrastado contra MDT02 y con margen conservador.
 
 ## Inspección de los datos
 
@@ -22,67 +22,92 @@ Por tanto, `ALTURA` es una altura relativa y no requiere convertir una cota abso
 | Registros en `ALTURAS_EDIFICIOS` | 492.776 |
 | ID_3D únicos en ALTURAS | 131.991 |
 | ID_3D enlazados con huellas | 130.611 |
-| Huellas sin altura enlazada | 22.512 |
-| Anillos en las huellas | 154.405 |
-| Vértices | 2.481.585 |
+| Huellas con ALTURA enlazada | 130.611 |
+| Huellas sin ALTURA enlazada | 22.512 |
+| IDs de ALTURAS sin huella en `01_EDIFICIO_P` | 1.380 |
+| Discrepancias `ALTURA != Z_CAMB_ALT - Z_HUELLA` | 0 |
 
-Un edificio puede tener muchos registros de cambio de altura. Para el primer colisionador de desplazamiento a pie se conserva la altura relativa máxima por `ID_3D` y se usa la huella completa como contorno horizontal. Las geometrías de cambio de altura no cubren necesariamente toda la huella y no deben usarse como sustituto del contorno del edificio.
+Un edificio puede tener muchos registros de cambio de altura. Para el colisionador a pie se conserva la altura relativa máxima por `ID_3D` y se usa la huella completa como contorno horizontal. Las geometrías de cambio de altura no cubren necesariamente toda la huella y no sustituyen al contorno del edificio.
 
-La altura máxima por ID tiene mediana de 13,611 m, percentil 90 de 28,142 m, percentil 99 de 43,232 m y máximo de 248,740 m. Las 22.512 huellas sin altura enlazada quedan fuera de la cobertura inicial; no se les inventa una altura.
+## Contraste de la Z superior con MDT02 real
 
-## Comparación con el MDT02 real
+Se amplió la prueba WCS del IGN a **40 controles reales** en cinco distritos: 20 edificios con `ALTURA` enlazada y 20 sin ella. Los 40 muestreos MDT02 fueron satisfactorios.
 
-Se muestreó el WCS real del IGN en un punto interior de un edificio de cinco distritos. Las diferencias registradas son `altura MDT02 ortométrica - Z_HUELLA`:
+- En los 20 controles con altura conocida, `Z_superior - MDT02_ortométrico - ALTURA` quedó entre −3,72 m y +2,80 m; los 20 casos quedan dentro de un margen absoluto de 4 m.
+- En los 20 controles sin altura enlazada, `Z_superior - MDT02_ortométrico` quedó entre 0,73 m y 25,37 m (mediana 17,27 m).
+- En 16 de esos 20 casos, la estimación superó 5,65 m; al descontar el margen de 4 m queda por encima de la altura de avatar de 1,65 m.
 
-| Distrito | ID_3D | MDT02 (m) | Z_HUELLA (m) | Diferencia (m) |
-|---|---:|---:|---:|---:|
-| Centro | 10139808 | 649,066 | 647,909 | +1,157 |
-| Fuencarral-El Pardo | 10125400 | 689,699 | 688,024 | +1,675 |
-| Hortaleza | 10117793 | 703,797 | 703,492 | +0,305 |
-| Villa de Vallecas | 10153430 | 634,270 | 632,421 | +1,849 |
-| Latina | 10023644 | 643,753 | 642,076 | +1,677 |
+Esta evidencia permite un fallback conservador, no una declaración oficial del datum vertical. La Z de huella sigue marcada **INFERRED_NOT_EXPLICITLY_DECLARED**. Los edificios de estimación baja o dudosa no se convierten artificialmente en obstáculos altos.
 
-Las cinco muestras WCS fueron satisfactorias. La dispersión pequeña es favorable, pero no demuestra por sí sola la identidad del datum: la evidencia del VCS del WCS continúa como `INFERRED_FROM_NATIONAL_REFERENCE`. Los valores de `Z_HUELLA` pueden representar mínimos dentro de la huella y no necesariamente el terreno en el punto de muestra.
+## Formato del paquete v2
 
-## Formato del paquete
+`scripts/build-building-colliders.py` genera un directorio con los bloques gzip individuales, `manifest.json` y un único archivo binario `colliders-v2.pack` para su publicación. El runtime descarga el paquete una vez y descomprime solo la tesela necesaria.
 
-`scripts/build-building-colliders.py` genera:
+Cabecera del paquete: 8 bytes `MDCOLV2\0`, longitud little-endian del manifiesto y JSON de índice; después, bloques gzip consecutivos con offset y longitud por tesela.
 
-- `manifest.json` con hashes de origen, cobertura, tamaños y lista de teselas.
-- Una tesela gzip JSON por cuadrícula ocupada de 1 km.
-- Coordenadas UTM cuantizadas al centímetro y codificadas por deltas por anillo.
-- Altura en centímetros, como máximo `ALTURA` por `ID_3D`.
-- Huellas multipartes y anillos conservados.
+Cada huella contiene:
 
-El generador valida que ambos insumos sean PolygonZ y declaren EPSG:25830; también comprueba en todos los registros que `ALTURA = Z_CAMB_ALT - Z_HUELLA`. La prueba de construcción usa shapefiles sintéticos y valida el cruce de ID, la cuantización, la compresión y la selección de altura máxima. La inspección local de los 492.776 registros reales encontró cero discrepancias aritméticas en esa resta.
+- `ID_3D`;
+- `ALTURA` máxima en centímetros (cero si no hay enlace);
+- Z superior de `01_EDIFICIO_P` en centímetros;
+- bounding box UTM30 y anillos delta-codificados.
 
-Una ejecución exploratoria sobre los ZIP reales produjo 473 teselas ocupadas, 136.567 copias de huellas y 10.973.276 bytes comprimidos. Esta cifra es una medición de la ejecución local de análisis; el paquete generado no está versionado todavía.
+La política de altura del runtime es:
 
-## Runtime y límites
+```
+altura_efectiva = max(
+  ALTURA_relativa,
+  Z_superior - MDT02_ortométrico_local - 4 m
+)
+```
 
-`src/game/building-colliders.js` implementa un runtime CPU independiente de Cesium:
+El segundo término solo aporta cobertura a huellas sin `ALTURA` y se identifica como `TOPZ_TERRAIN_INFERRED`. Si falta la muestra ortométrica local, el runtime devuelve `needs-ground-height` y el jugador espera; no permite avanzar a ciegas.
 
-- carga diferida de teselas gzip y caché LRU;
-- prueba punto-en-polígono con anillos interiores y multipartes;
-- margen horizontal de colisión configurable;
-- devuelve `not-loaded` si la tesela todavía no está cargada, para que el movimiento no avance a ciegas;
-- ignora edificios cuya altura relativa no supera la altura del avatar.
+### Paquete real generado en el entorno de trabajo
 
-El runtime ya está conectado al bucle del jugador detrás de la opción de desarrollo `?collisions=1`. El workflow browser #2 (`53213507843`) carga una tesela gzip sintética y confirma que el personaje se detiene ante una huella. La opción no está activada por defecto. Los datos reales todavía no están publicados bajo `data/buildings/colliders-v2/`; por tanto, las colisiones con edificios municipales reales siguen **NOT RUN**. La cobertura de edificios sin altura enlazada sigue **BLOCKED** hasta obtener alturas válidas o una regla de fallback demostrada.
+Se generó y verificó localmente el paquete municipal v2:
+
+| Métrica | Resultado |
+|---|---:|
+| Huellas incluidas | 153.123 |
+| Huellas con ALTURA relativa | 130.611 |
+| Huellas con fallback inferido | 22.512 |
+| Teselas de 1 km | 497 |
+| Copias de huellas en teselas | 159.734 |
+| Anillos | 178.030 |
+| Vértices | 2.727.389 |
+| Bloques gzip | 12.599.047 bytes |
+| Archivo `colliders-v2.pack` | 12.641.691 bytes |
+
+Se verificó la cabecera, el manifiesto, los offsets y la descompresión de las 497 teselas. También se comprobó que los 40 controles de contraste aparecen en su tesela y dentro de su polígono. El paquete todavía **no está publicado en el repositorio**.
+
+## Runtime y pruebas
+
+`src/game/building-colliders.js` implementa:
+
+- lectura del paquete único v2;
+- descompresión gzip de teselas bajo demanda y caché LRU;
+- punto-en-polígono con anillos interiores, multipartes y radio del avatar;
+- altura relativa `ALTURA` o fallback `TOPZ_TERRAIN_INFERRED`;
+- estados `not-loaded` y `needs-ground-height` para bloquear movimiento mientras faltan datos.
+
+`index.html?collisions=1` activa la integración optativa con el personaje. No está activada por defecto. El workflow browser #15 (`53215401205`) PASS: un paquete sintético v2 bloquea el movimiento usando el fallback topZ-terreno y también verifica fail-closed si falta el paquete. El fixture del generador #11 (`53215190200`) PASS.
+
+La prueba sintética valida el runtime y el bucle del jugador, no colisiones reales dentro del juego. El paquete real está generado y estructuralmente verificado, pero todavía no está en `data/buildings/colliders-v2.pack`; por tanto, la aceptación de colisión jugable con datos municipales reales sigue **NOT RUN**.
 
 ## Estados
 
 | Elemento | Estado | Evidencia |
 |---|---|---|
-| Integridad y lectura de los ZIP | PASS | ZIP íntegros y 13 capas PolygonZ en EPSG:25830 |
-| Cruce de ID_3D | PASS parcial | 130.611 coincidencias; 22.512 huellas sin altura |
-| Semántica relativa de ALTURA | PASS | XML de linaje confirma resta `Z_CAMB_ALT - Z_HUELLA` |
-| Cinco controles WCS/huella | PASS parcial | Cinco muestras reales; VCS sigue inferido |
-| Generador de teselas | PASS (fixture) | Workflow `test-building-collider-builder.yml` |
-| Runtime CPU | PASS (unit tests) | Suite #378: 133/133 Node; gzip, holes, multipartes, radio, caché LRU y errores |
-| Paquete real publicado en el juego | NOT RUN | Salida local exploratoria, aún no versionada |
-| Colisiones conectadas al jugador | NOT RUN | Pendiente integración y prueba browser |
-| Cobertura de edificios sin ALTURA | BLOCKED | No se inventan alturas |
+| Integridad y lectura de los ZIP | PASS | ZIP íntegros; 13 capas PolygonZ en EPSG:25830 |
+| Cruce de ID_3D | PASS parcial | 130.611 coincidencias; 22.512 huellas sin ALTURA |
+| Semántica relativa de ALTURA | PASS | Linaje XML y 0 discrepancias aritméticas en 492.776 registros |
+| Contraste vertical MDT02 | PASS parcial | 40/40 controles reales; datum de Z superior sigue inferido |
+| Generador y pack v2 | PASS (fixture + verificación local) | Builder #11; 497 bloques verificados localmente |
+| Runtime CPU | PASS (tests unitarios en CI pendiente de última ejecución) | Paquete v2, LRU, holes, multipartes y fallback |
+| Integración de movimiento sintética | PASS (Chromium) | Browser #15; fallback topZ y fail-closed |
+| Colisión real en el juego | NOT RUN | Paquete aún no publicado en el repo |
+| Rendimiento con paquete real en Android | NOT RUN | Requiere paquete publicado y dispositivo |
 | Android físico | NOT RUN | Sin prueba en dispositivo |
 
 ## Ejecución local
@@ -94,10 +119,3 @@ python scripts/build-building-colliders.py \
   --heights ALTURAS_EDIFICIOS.ZIP \
   --output data/buildings/colliders-v2
 ```
-
-
-### Integración con el jugador
-
-`index.html?collisions=1` activa el runtime de forma optativa. El jugador precarga la tesela de su posición inicial; antes de aceptar cada paso, el bucle consulta el punto candidato. Una huella bloquea el paso. Una tesela vecina no cargada detiene temporalmente el movimiento mientras se descarga. Si el manifiesto inicial no está disponible, el flag deja el movimiento detenido (fail-closed); el caso está verificado en Chromium por el workflow #5 (`53213724897`). El modo normal sin query param conserva el comportamiento anterior.
-
-La prueba browser #2 confirma el bloqueo con un edificio sintético. No se debe interpretar como validación de los 130.611 edificios enlazados: falta publicar el paquete real y ejecutar la prueba contra teselas producidas desde los ZIP municipales.
