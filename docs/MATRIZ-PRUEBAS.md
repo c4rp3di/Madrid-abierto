@@ -175,7 +175,7 @@ La cobertura de las 22.512 huellas sin altura enlazada sigue sin fallback valida
 |---|---|---|---|---|
 | COLL-008 | Integración | Conectar runtime CPU al bucle de movimiento mediante `?collisions=1` | PASS (Chromium, sintético) | Workflow browser #2 `53213507843`; una huella gzip sintética detiene el movimiento del jugador |
 | PLAY-005 | Juego | Avance a pie bloqueado por una huella cargada | PASS (Chromium, sintético) | Mismo workflow; posición del jugador permanece estable y velocidad vuelve a cero |
-| COLL-009 | Resiliencia | Movimiento fail-closed cuando no existe manifiesto de colisiones | NOT RUN | Implementado; workflow browser #3 en ejecución para verificarlo |
+| COLL-009 | Resiliencia | Movimiento fail-closed cuando no existe manifiesto de colisiones | PASS (Chromium) | Workflow browser #5 `53213724897`; jugador detenido y sin excepciones JS |
 | COLL-001 | Física | Colisiones jugables con edificios municipales reales | NOT RUN | Falta publicar el paquete real de 473 teselas y probar movimiento con él |
 | PERF-005 | Rendimiento | Coste de colisión CPU con teselas municipales reales en Android | NOT RUN | Requiere paquete real y dispositivo objetivo |
 
