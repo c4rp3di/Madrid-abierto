@@ -14,6 +14,11 @@ SPEC = importlib.util.spec_from_file_location("build_building_colliders", SCRIPT
 BUILDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUILDER)
 
+VERIFY_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "verify_building_colliders_pack.py"
+VERIFY_SPEC = importlib.util.spec_from_file_location("verify_building_colliders_pack", VERIFY_SCRIPT)
+VERIFIER = importlib.util.module_from_spec(VERIFY_SPEC)
+VERIFY_SPEC.loader.exec_module(VERIFIER)
+
 
 def polygon_ring(x0, y0, x1, y1, z):
     return [
@@ -103,6 +108,10 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             packed_payload = json.loads(gzip.decompress(pack_bytes[start:start + packed_tile["length"]]))
             self.assertEqual(packed_manifest["version"], 2)
             self.assertEqual(packed_payload["features"], payload["features"])
+            verified = VERIFIER.verify_pack(output / "colliders-v2.pack")
+            self.assertEqual(verified["status"], "PASS")
+            self.assertEqual(verified["uniqueFootprints"], 2)
+            self.assertEqual(verified["fallbackHeightFootprints"], 1)
 
 
 if __name__ == "__main__":
