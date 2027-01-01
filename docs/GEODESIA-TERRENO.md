@@ -316,3 +316,23 @@ El resumen de la serie declara COG y TIN shapefile; sin embargo, la lista concre
 **Conclusión:** no se han obtenido bytes del COG ni tags GeoTIFF; por tanto, el VCS/datum vertical sigue sin identificarse. La descarga queda BLOCKED por el endpoint público que devuelve 403 desde GitHub Actions incluso con cabeceras de navegador, y por el recurso de cuadrícula redirigido a página de mantenimiento. El script de inspección está preparado pero no ha procesado ningún raster. No etiquetar MDT como REDNAP ni aplicar EGM08.
 
 Próximas vías: solicitar al Departamento de Cartografía un enlace de descarga operativo y la referencia vertical; comprobar si existe un endpoint alternativo del catálogo/servidor; y, si facilitan un fichero, ejecutar el inspector GDAL sin modificar el motor.
+
+
+
+## 17. Cargador local de la rejilla y regresión del núcleo (2027-01-01)
+
+Se añadió `src/geo/egm08-rednap-loader.js`:
+- Resuelve la ruta relativa `data/geodesia/EGM08_REDNAP.asc` desde el módulo de la aplicación; no consulta un servidor geoidal externo.
+- Descarga el recurso del mismo despliegue, analiza el ASC con el parser existente y exige las dimensiones oficiales 841 × 541.
+- Memoiza la promesa para que llamadas concurrentes/repetidas compartan una única carga en memoria.
+- Si la descarga o el parseo falla, limpia la promesa fallida para permitir reintentar.
+- El módulo expone también una factoría para tests con fetch simulado.
+
+Se añadieron cuatro pruebas en `tests/egm08-rednap-loader.test.mjs`: URL relativa empaquetada, carga concurrente memoizada, reintento tras HTTP fallido y rechazo de dimensiones inesperadas.
+
+**CI principal run #133** (`53191346335`), commit `d05ee59b5dfd931a888ebac28c17f0c6ba543499`:
+- 84/84 pruebas Node PASS (incluye las cuatro nuevas pruebas del cargador).
+- InputRouter BROWSER PASS.
+- INDEX v0.9 BROWSER PASS con Cesium y tilesets simulados; personaje, muestreo de suelo, límite de altura, sombra, reinicio, movimiento, drag-look y consola limpia.
+
+**Alcance:** el cargador está implementado y probado, pero no se conecta aún al módulo GroundSampler ni a Cesium. El datum vertical del MDT municipal sigue sin confirmación; cargar el geoide no autoriza a aplicarlo a una cota de datum desconocido.
