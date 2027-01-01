@@ -52,3 +52,10 @@ El test I3S #9 (`53208496394`) pasa en cinco ubicaciones de Madrid, con 158 soli
 El workflow geoidal #12 (`53208746748`) verifica el asset EGM96 contra la rejilla NGA original y compara EGM96 con EGM08-REDNAP en ocho puntos. N08−N96 varía entre −0,6126 y −0,8205 m. Se conserva la conversión por separado: MDT02/REDNAP con EGM08-REDNAP; I3S con EGM96. No se aplica un offset fijo entre ambas capas.
 
 La suite #314 (`53208746795`) pasa con 125/125 Node, InputRouter BROWSER e INDEX v0.9 BROWSER. Las cotas coincidentes de las bases de edificios y el terreno siguen NOT RUN; las colisiones horizontales siguen BLOCKED. Android físico sigue NOT RUN.
+
+
+## MDT02 real y geodesia aplicada — 2027-01-01
+
+Los workflows de terreno #7 (`53209711097`, `53209710916`) han pasado con una tesela WCS IGN real en Puerta del Sol: H=648,227449 m, N EGM08=51,111680 m y h elipsoidal=699,339129 m. Se cargaron nueve teselas de 2 m en CesiumJS 1.148.1, sin fallos, y se reutilizaron nueve en la segunda actualización. Esto es una validación real de una ventana local, no de todo Madrid. El VCS del WCS sigue inferido.
+
+La suite principal #333 (`53209710962`) pasa. La inspección de huellas #4 (`53209476588`) confirma que el ZIP SHP_ID3D y los endpoints alternativos consultados devuelven HTTP 403 desde CI; las colisiones siguen BLOCKED y las cotas coincidentes I3S/MDT02 siguen NOT RUN.
