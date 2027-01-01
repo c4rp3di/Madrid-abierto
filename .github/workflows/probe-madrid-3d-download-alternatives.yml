@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Probe official I3S and building shapefile downloads
+      - name: Probe 2026 I3S, 2D ID_3D and theme downloads
         run: python3 scripts/probe-madrid-3d-download-alternatives.py
