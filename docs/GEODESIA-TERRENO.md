@@ -507,3 +507,15 @@ Las cuatro últimas no publican URLs de archivo ni tamaños hasta seleccionar en
 - En una sesión de navegador interactiva anterior, la URL oficial de `14.Moratalaz_3D.ZIP` no mostró Access Denied y el navegador pareció iniciar una descarga, pero el entorno no expone el gestor de descargas ni permite confirmar que el archivo terminara. Por tanto, esto no es una descarga verificada ni habilita todavía la integración.
 
 **Estado de edificios LOD2 offline: BLOCKED** por acceso reproducible a los bytes. La vía de descarga mediante selección en mapa sigue sin automatizarse. No se ha integrado ningún Multipatch/IFC/OBJ/SLPK en el juego. La capa de edificios que ya se ve por streaming remoto no se considera paquete offline.
+
+
+### Revalidación tras aislar la instrumentación de prueba (2027-01-01)
+
+Se modificó `index.html` para que `getJoystickState` y `getJumpActive` solo existan cuando la URL lleva `?test=1`; el juego normal no expone esos dos accesores de diagnóstico.
+
+Tras el cambio:
+- Workflow móvil #7 `53201299130`: **PASS**, joystick analógico, drag-look, cuatro direcciones, correr, saltar, liberación y viewport 412×915.
+- Workflow de integración de terreno #9 `53201299113`: **PASS**, smoke integrado de Cesium, WCS MDT02 simulado, geoide EGM08 local, terreno ECEF, personaje, sombra, reinicio, movimiento y consola limpia.
+- CI principal #250 `53201321875`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+
+La prueba de WCS real con CesiumJS 1.148.1 y 9 teselas permanece PASS en el workflow dedicado #2 `53196713651`; el runtime municipal completo de 707 teselas continúa NOT RUN.
