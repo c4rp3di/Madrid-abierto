@@ -468,3 +468,42 @@ Los tres primeros intentos fallaron por una aserción del test que leía `longit
 **Alcance:** esto es emulación móvil en Chromium de escritorio, no prueba en Android físico. Xiaomi/Android y rendimiento real siguen NOT RUN.
 
 CI principal run #237 `53200011887`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS tras la integración de terreno.
+
+
+## 22. Prueba de controles táctiles y catálogo de descargas 3D (2027-01-01)
+
+### Prueba de interacción móvil emulada
+
+Se añadió `tests/browser/index.mobile.browser.mjs` y el workflow `.github/workflows/test-index-mobile.yml`. Chromium se configura con viewport 412 × 915, deviceScaleFactor 2, isMobile y hasTouch, y los gestos se envían mediante CDP como eventos táctiles reales para la página.
+
+Ejecución #6 `53200633644`: **PASS**. Comprueba:
+- Ausencia de overflow horizontal y controles dentro de la pantalla.
+- Joystick: pointerdown/move de tipo touch, entrada analógica no nula y desplazamiento geográfico del jugador.
+- Drag-look sobre canvas y cambio de yaw de cámara.
+- Cuatro botones: avanzar, retroceder, izquierda y derecha; activación mantenida y liberación al levantar el dedo.
+- CORRER: activación y liberación táctil.
+- SALTAR: activación de la ventana de salto.
+- Sin excepciones JavaScript.
+
+La instrumentación `getJoystickState` y `getJumpActive` queda disponible solo con `?test=1`; no se expone en el modo normal. Esta prueba es Chromium móvil emulado, no aceptación en Android físico/Xiaomi.
+
+CI principal run #245 (`53200847370`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+
+### Catálogo municipal de edificios 3D actualizado (01/07/2026)
+
+Se inspeccionó el selector dinámico oficial de descargas del conjunto `ece2d15a-d16f-46e8-aaec-9576771b9997`. Ofrece cinco categorías:
+1. `SHAPE-MULTIPACH-DISTRITOS`: 21 ZIP, tamaño publicado total 222.38 MB.
+2. `SHAPE-MULTIPACH-MDT-BARRIOS`: descarga mediante selección en mapa.
+3. `IFC4x3-MDT-BARRIOS`: descarga mediante selección en mapa.
+4. `SHAPE-MULTIPACH-MANZANAS`: descarga mediante selección en mapa.
+5. `OBJ-MANZANAS`: descarga mediante selección en mapa.
+
+Las cuatro últimas no publican URLs de archivo ni tamaños hasta seleccionar entidades en el visor dinámico. El catálogo no muestra una categoría I3S/SLPK en este selector; el SLPK de ciudad completa es un recurso independiente de la ficha del dataset.
+
+### Acceso a los paquetes y límites de la prueba
+
+- Workflow #1 `53200541027`: 21/21 distritos respondieron HTTP 403 tanto en HEAD como en GET Range desde GitHub Actions. El total publicado es 222.38 MB.
+- Workflow #2 `53200914874`: recursos SLPK de ciudad completa 2026 y de edificios en construcción, shapefile 2D con ID_3D y ZIP del tema 01 respondieron HTTP 403 en HEAD y GET Range desde GitHub Actions.
+- En una sesión de navegador interactiva anterior, la URL oficial de `14.Moratalaz_3D.ZIP` no mostró Access Denied y el navegador pareció iniciar una descarga, pero el entorno no expone el gestor de descargas ni permite confirmar que el archivo terminara. Por tanto, esto no es una descarga verificada ni habilita todavía la integración.
+
+**Estado de edificios LOD2 offline: BLOCKED** por acceso reproducible a los bytes. La vía de descarga mediante selección en mapa sigue sin automatizarse. No se ha integrado ningún Multipatch/IFC/OBJ/SLPK en el juego. La capa de edificios que ya se ve por streaming remoto no se considera paquete offline.
