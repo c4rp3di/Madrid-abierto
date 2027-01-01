@@ -40,7 +40,7 @@ export async function createBuildingsRuntime({
   let provider = null;
   try {
     const grid = await gridLoader();
-    const geoidTiledTerrainProvider = createEgm96GeoidTerrainProvider(grid);
+    const geoidTiledTerrainProvider = createEgm96GeoidTerrainProvider(grid, Cesium);
     provider = await Cesium.I3SDataProvider.fromUrl(url, {
       geoidTiledTerrainProvider,
       showFeatures: true,
