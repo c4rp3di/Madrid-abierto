@@ -139,3 +139,14 @@ Se crea `Madrid-Abierto-Next-v0.6.html` como versión nueva, manteniendo v0.5 in
 Se añade `tests/next-html.test.mjs` para comprobar versión, presencia única de las cuatro direcciones, etiquetas accesibles, liberación de punteros y conexión del controlador modular. Estas comprobaciones son estáticas; no simulan eventos táctiles ni demuestran respuesta visual.
 
 **CI verificada:** GitHub Actions run #6 (`53182371695`), commit `36c7cf752db2c1efad7712ffbc98d56bad2c8786`, Node.js 22: **18 tests, 18 PASS, 0 FAIL, 0 SKIP**. El log confirma ejecución de los tests de v0.5, v0.6 y del controlador. Navegador y Android siguen **NOT RUN**. No se declara todavía una build jugable validada. Próximo paso: ejecutar navegador real servido por HTTP(S) y revisar movimiento/cámara antes de consumir tiempo de ApkRunner.
+
+
+## Iteración técnica 04 — InputRouter independiente (2027-01-01)
+
+Se añade `src/game/input-router.js` y se integra en `Madrid-Abierto-Next-v0.7.html`. La gestión de teclado, cruceta y carrera sale del HTML y queda en un módulo independiente. El estado combina fuentes simultáneas: mantener W y el botón táctil de avanzar no provoca que una liberación anule la otra. Se contabilizan punteros por botón, se liberan entradas al perder foco y se manejan `pointerup`, `pointercancel` y `lostpointercapture`. El informe DEBUG ahora expone el estado de entrada y del joystick.
+
+También se desplaza el panel de ayuda por encima de la zona inferior para evitar que tape el joystick. v0.6 se conserva intacta.
+
+**CI verificada:** run #18 (`53183065129`), commit `ddf3a4b9eb94a51def229ce09d4c4cc9066669b4`, Node.js 22: **33 tests, 33 PASS, 0 FAIL, 0 SKIP**. Esto cubre InputRouter con eventos simulados y la integración estática de v0.7. No es prueba de navegador, GPU ni tacto real.
+
+**Siguiente bloqueo:** la prueba visual/funcional de navegador requiere servir la build mediante una URL HTTP(S) accesible. El repositorio no tiene un proyecto Vercel conectado detectado; no se ha creado ni publicado un despliegue. Android continúa NOT RUN.
