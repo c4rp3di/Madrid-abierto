@@ -450,3 +450,21 @@ No se cambia el proveedor de terreno del juego ni se calibra el MDT con estos cu
 ### Confirmación de formato interno GeoTIFF (run #3 `53199507781`)
 
 La repetición corregida leyó cuatro respuestas WMS `image/geotiff` con rasterio/GDAL. Todas son GTiff EPSG:25830, una banda `uint8`, interpretación `palette`, tabla de 256 colores y resolución 0,10 m. Los valores de banda son índices cromáticos (muestras observadas 100–150), no alturas en metros. Se descarta definitivamente este formato WMS como sustituto de la fuente DEM. WCS 1.0.0/1.1.1/2.0.1 devuelve `ServiceUnavailable: Service Raster is disabled`.
+
+
+## 22. Prueba de controles táctiles en Chromium móvil (2027-01-01)
+
+Se añadió `tests/browser/index.mobile.browser.mjs` y workflow `.github/workflows/test-index-mobile.yml` con Chromium configurado como teléfono (viewport 412 × 915, deviceScaleFactor 2, isMobile y hasTouch).
+
+Run #4 `53200011716`: PASS.
+- Joystick: eventos `pointerdown/pointermove` con `pointerType=touch`; entrada X=0.697 y movimiento real del jugador (longitud −3.7034500 → −3.7034385 en el intervalo de prueba).
+- Cámara: drag táctil cambia yaw.
+- Botón direccional: estado activo mientras se mantiene el dedo y liberado al levantarlo.
+- Joystick y panel direccional dentro del viewport; sin scroll horizontal.
+- Terreno local inicializado y cero excepciones JavaScript.
+
+Los tres primeros intentos fallaron por una aserción del test que leía `longitude/latitude` cuando la API devuelve `lon/lat`; el registro de eventos ya mostraba el joystick activo y al jugador moviéndose. Se corrigió el test y run #4 pasó. No se detectó un fallo del control táctil del juego.
+
+**Alcance:** esto es emulación móvil en Chromium de escritorio, no prueba en Android físico. Xiaomi/Android y rendimiento real siguen NOT RUN.
+
+CI principal run #237 `53200011887`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS tras la integración de terreno.
