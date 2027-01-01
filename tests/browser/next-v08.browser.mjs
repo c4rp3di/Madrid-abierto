@@ -40,7 +40,7 @@ try{
   await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({
     status:200,contentType:'image/png',body:blankPng
   }));
-  await page.goto('http://127.0.0.1:'+address.port+'/Madrid-Abierto-index.html',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9',null,{timeout:90000});
   await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:90000});
   assert.equal(await page.locator('#state').textContent().then(x=>x.includes('Personaje listo')),true,'el personaje debe inicializarse');
@@ -89,7 +89,7 @@ try{
   await filePage.waitForFunction(()=>document.querySelector('#protocolWarning')?.hidden===false,{timeout:10000});
   assert.match(await filePage.locator('#protocolWarning').textContent(),/HTTP o HTTPS/);
   await filePage.close();
-  process.stdout.write('INDEX v0.9 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, movimiento W, botón táctil, drag-look y consola sin excepciones.\n');
+  process.stdout.write('INDEX v0.9 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, suelo excluyendo avatar, limitación de altura, sombra, reinicio, movimiento lateral, drag-look, aviso file:// y consola limpia.\n');
 }finally{
   await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
