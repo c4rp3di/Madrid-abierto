@@ -110,6 +110,13 @@ Se añade una primera pieza de arquitectura para la Fase 1:
 - `tests/player-controller.test.mjs`: nueve pruebas unitarias con Node.js.
 - `package.json`: comando reproducible `npm test` usando el test runner integrado de Node, sin dependencias externas.
 
-Resultado local: **9/9 pruebas PASS** en Node.js/Linux. Esto valida únicamente la lógica matemática aislada. El módulo aún no está integrado en el HTML Next, no prueba Cesium, colisiones, altura, cámara, navegador ni controles táctiles reales. Estado de integración: **NOT RUN**.
+Resultado local: **9/9 pruebas PASS** en Node.js/Linux. Esto valida únicamente la lógica matemática aislada. El módulo se ha integrado en el nuevo `Madrid-Abierto-Next-v0.5.html`: el bucle de juego delega la composición de entrada y el paso de movimiento en `composeMovementInput` y `stepWalking`. v0.4 se conserva sin cambios. La integración estática está revisada; carga real del módulo en navegador, regresiones Cesium y controles táctiles: **NOT RUN**.
 
 Decisión: mantener el módulo puro y sin dependencia de Cesium para poder reutilizarlo en la capa de simulación y probarlo sin cargar el mundo 3D. Próximo paso: adaptar el bucle de v0.4 para consumir este módulo y mantener el comportamiento actual antes de introducir terreno o física.
+
+
+## Iteración técnica 02 — integración en Next v0.5 (2027-01-01)
+
+Se crea `Madrid-Abierto-Next-v0.5.html` como nueva versión, sin sobrescribir v0.4. El script principal pasa a ES Module e importa `src/game/player-controller.js`. El bucle `tick` usa el módulo para combinar joystick/teclas, limitar el paso temporal y actualizar longitud, latitud, rumbo, velocidad y fase de marcha.
+
+Comprobaciones estáticas: importación relativa presente, llamada a `composeMovementInput` y `stepWalking` presente, versión declarada 0.5 y bucle anterior sustituido. **PASS (inspección estática)**. Las nueve pruebas unitarias siguen **PASS** en Node.js/Linux. No se ha abierto todavía v0.5 en navegador; carga ES Module, compatibilidad Cesium, controles simultáneos, cámara y comportamiento táctil permanecen **NOT RUN**. No se declara todavía una build jugable validada.
