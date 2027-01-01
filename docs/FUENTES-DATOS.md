@@ -126,3 +126,10 @@ WorldElevation3D proporciona alturas ortométricas; no mezclar directamente con 
 4. Diseñar conversión vertical explícita y pruebas de signo/unidades.
 5. Inspeccionar licencias, redistribución y atribución para cada paquete.
 6. Registrar URLs, fecha de consulta, tamaño, hash y versión de cada descarga en el manifiesto de datos.
+
+
+## Implementación de apoyo EGM08-REDNAP (2027-01-01)
+
+Se añade `src/geo/egm08-rednap.js` para leer ESRI ASCII Grid y muestrear N por interpolación bilineal. La API contempla las dos variantes de origen de rejilla (`corner` y `center`), filas ordenadas de norte a sur y NODATA. Las funciones de altura aplican `h=H+N` y `H=h-N`.
+
+Pruebas sintéticas en `tests/egm08-rednap.test.mjs`: PASS en CI. El ASC oficial del IGN no se almacena todavía en el repositorio y no se ha validado el parser contra ese fichero real. No se aplica ningún offset fijo para Madrid.
