@@ -1,1 +1,19 @@
-# Madrid-abierto
+# Madrid Abierto
+
+Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** se desarrolla de forma independiente del motor antiguo (**Legacy**).
+
+## Documentación del proyecto
+
+- [Plan maestro](docs/PLAN-MAESTRO.md) — alcance, arquitectura, instalación offline-first y fases.
+- [Estado del proyecto](docs/ESTADO.md) — base identificada, estado real, bloqueos y próximas tareas.
+- [Fuentes de datos](docs/FUENTES-DATOS.md) — Geoportal, MDT, EGM08-REDNAP, SIGMA, Catastro e IGN.
+- [Matriz de pruebas](docs/MATRIZ-PRUEBAS.md) — pruebas, estados y criterios de aceptación.
+
+## Base de desarrollo
+
+- [Madrid-Abierto-Next-v0.4.html](Madrid-Abierto-Next-v0.4.html) — base Next identificada para continuar el desarrollo.
+- Rama principal: `main`.
+
+## Criterio de estado
+
+La documentación distingue PASS, FAIL, BLOCKED y NOT RUN. Los resultados históricos de investigación o pruebas sintéticas no se presentan como validación de jugabilidad en Android. Las funciones solo se considerarán terminadas cuando se integren y superen sus pruebas correspondientes.
