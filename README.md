@@ -12,6 +12,7 @@ Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **
 ## Base de desarrollo
 
 - [Madrid-Abierto-Next-v0.4.html](Madrid-Abierto-Next-v0.4.html) — base Next identificada para continuar el desarrollo.
+- [Legacy v1.5 — motor WebGL2](legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html) — archivo histórico separado; se conserva como referencia y no es dependencia de Next.
 - Rama principal: `main`.
 
 ## Criterio de estado
