@@ -101,3 +101,15 @@ Identificación estática del archivo:
 Clasificación: **Legacy archivado — identidad compatible con el motor WebGL2 anterior, pendiente de auditoría funcional completa**. Se mantiene aislado de Next y no se reutilizarán automáticamente su motor, geometrías ni datos como dependencias. El HTML se ha movido sin cambios de contenido; no se ha probado dinámicamente.
 
 Registro GitHub: creación del archivo en `legacy/` y retirada de la ruta anterior mediante commits separados. El README enlaza ahora ambas bases por separado.
+
+
+## Iteración técnica 01 — núcleo de movimiento aislado (2027-01-01)
+
+Se añade una primera pieza de arquitectura para la Fase 1:
+- `src/game/player-controller.js`: composición de joystick/teclas, normalización de diagonales, zona muerta, velocidades de caminar/correr, límite de delta temporal y avance geográfico local en radianes.
+- `tests/player-controller.test.mjs`: nueve pruebas unitarias con Node.js.
+- `package.json`: comando reproducible `npm test` usando el test runner integrado de Node, sin dependencias externas.
+
+Resultado local: **9/9 pruebas PASS** en Node.js/Linux. Esto valida únicamente la lógica matemática aislada. El módulo aún no está integrado en el HTML Next, no prueba Cesium, colisiones, altura, cámara, navegador ni controles táctiles reales. Estado de integración: **NOT RUN**.
+
+Decisión: mantener el módulo puro y sin dependencia de Cesium para poder reutilizarlo en la capa de simulación y probarlo sin cargar el mundo 3D. Próximo paso: adaptar el bucle de v0.4 para consumir este módulo y mantener el comportamiento actual antes de introducir terreno o física.
