@@ -19,6 +19,10 @@ Proyecto de videojuego web 3D de mundo abierto ambientado en Madrid. El motor **
 - [Legacy v1.5 — motor WebGL2](legacy/Madrid-Abierto-Legacy-v1.5-primera-tesela-webgl2.html) — archivo histórico separado; se conserva como referencia y no es dependencia de Next.
 - Rama principal: `main`.
 
+## Núcleo geodésico
+
+- `src/geo/egm08-rednap.js` — parser ASC, interpolación bilineal y conversión de alturas EGM08-REDNAP (módulo aislado; no conectado aún al terreno).
+
 ## Pruebas locales
 
 Requiere Node.js con soporte ES Modules. Ejecuta `npm test` para lanzar las pruebas unitarias. GitHub Actions ejecuta un smoke test DOM de InputRouter y un smoke test de Next v0.8 con CesiumJS en Chromium headless. Este último simula los endpoints geográficos; no valida datos municipales reales ni Android. Estas pruebas no sustituyen la integración con Cesium ni la validación en navegador o Android.
