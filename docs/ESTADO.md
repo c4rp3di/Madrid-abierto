@@ -150,3 +150,12 @@ También se desplaza el panel de ayuda por encima de la zona inferior para evita
 **CI verificada:** run #18 (`53183065129`), commit `ddf3a4b9eb94a51def229ce09d4c4cc9066669b4`, Node.js 22: **33 tests, 33 PASS, 0 FAIL, 0 SKIP**. Esto cubre InputRouter con eventos simulados y la integración estática de v0.7. No es prueba de navegador, GPU ni tacto real.
 
 **Siguiente bloqueo:** la prueba visual/funcional de navegador requiere servir la build mediante una URL HTTP(S) accesible. El repositorio no tiene un proyecto Vercel conectado detectado; no se ha creado ni publicado un despliegue. Android continúa NOT RUN.
+
+
+## Iteración técnica 05 — robustez de fuentes de teclado (2027-01-01)
+
+Se corrige un caso límite del InputRouter: si una tecla alfabética se pulsa con mayúscula (por ejemplo, Shift+W) y se libera cuando el modificador ya cambió, los eventos `keydown` y `keyup` pueden entregar `W` y `w`. La fuente de entrada ahora normaliza las teclas alfabéticas y evita que quede movimiento/carrera atascado.
+
+**CI verificada:** run #24 (`53183199178`), commit `7e39f65583a93d31e53e326f323ad87e7bdfe14a`, Node.js 22: **34 tests, 34 PASS, 0 FAIL, 0 SKIP**. El test nuevo reproduce el cambio de mayúsculas/minúsculas.
+
+Base actual del repo: `Madrid-Abierto-Next-v0.7.html`. Prueba de navegador y Android siguen sin ejecutarse; el bloqueo de URL HTTP(S) de preview permanece.
