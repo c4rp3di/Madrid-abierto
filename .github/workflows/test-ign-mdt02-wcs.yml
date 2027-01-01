@@ -1,0 +1,24 @@
+name: Download and inspect IGN MDT02 WCS Madrid sample
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-ign-mdt02-wcs.py'
+      - '.github/workflows/test-ign-mdt02-wcs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-wcs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+      - name: Download a 100 m square of official IGN MDT02
+        run: python3 scripts/test-ign-mdt02-wcs.py
