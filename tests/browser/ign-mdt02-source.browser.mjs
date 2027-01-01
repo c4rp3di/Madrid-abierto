@@ -42,6 +42,7 @@ try {
     const { sampleProjectedHeight } = await import('./src/geo/ign-mdt02-source.js');
     const { serializeTerrainTile, deserializeTerrainTile } = await import('./src/geo/terrain-tile-codec.js');
     const { createTerrainTileStore } = await import('./src/geo/terrain-tile-store.js');
+    const { createIgnMdt02Installer } = await import('./src/geo/ign-mdt02-installer.js');
 
     const longitudeDegrees = -3.70379;
     const latitudeDegrees = 40.41678;
@@ -72,6 +73,36 @@ try {
     await store.delete(tileId);
     const remainingCount = await store.count();
 
+    const manifestResponse = await fetch('./data/terrain/ign-mdt02-madrid-tiles.json');
+    if (!manifestResponse.ok) throw new Error('No se pudo cargar el manifiesto municipal');
+    const fullManifest = await manifestResponse.json();
+    const selectedTiles = [
+      fullManifest.tiles[0],
+      fullManifest.tiles[Math.floor(fullManifest.tiles.length / 2)],
+      fullManifest.tiles[fullManifest.tiles.length - 1],
+    ];
+    const installManifest = {
+      ...fullManifest,
+      tileCount: selectedTiles.length,
+      tiles: selectedTiles,
+      terrain: { ...fullManifest.terrain, estimatedTotalBytes: selectedTiles.length * 350000 },
+    };
+    const installSource = createIgnMdt02Source({ maxCachedTiles: 4 });
+    const installer = createIgnMdt02Installer({
+      manifest: installManifest,
+      store,
+      source: installSource,
+      storageInfo: async () => ({ persisted: true, availableBytes: 10000000 }),
+      safetyMarginBytes: 0,
+      maxConcurrent: 2,
+      maxRetries: 1,
+    });
+    const installReport = await installer.install();
+    const installedTileIds = await store.keys();
+    const installedTile = await deserializeTerrainTile(await store.get(selectedTiles[0].id));
+    const installedTileCount = await store.count();
+    for (const id of selectedTiles.map(tile => tile.id)) await store.delete(id);
+
     const idbFallback = await createTerrainTileStore({
       storage: { getDirectory: async () => { throw new Error('OPFS deshabilitado para prueba de fallback'); } },
       indexedDBRef: indexedDB,
@@ -95,6 +126,7 @@ try {
       ellipsoidalHeight: converted.ellipsoidalHeight,
       geoidDimensions: [geoidGrid.ncols, geoidGrid.nrows],
       persistence: { backend: store.backend, storedBytes: serialized.length, restoredHeight, storedCount, remainingCount, indexedDbBackend: idbFallback.backend, fallbackHeight },
+      installer: { complete: installReport.complete, total: installReport.total, downloaded: installReport.downloaded, skipped: installReport.skipped, failed: installReport.failed, bytesStored: installReport.bytesStored, selectedIds: selectedTiles.map(tile => tile.id), installedTileCount, installedTileIds, firstTileCells: installedTile.values.length },
     };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
@@ -106,6 +138,9 @@ try {
       Math.abs(result.persistence.fallbackHeight - result.orthometricHeight) > 0.005 ||
       result.persistence.storedCount !== 1 || result.persistence.remainingCount !== 0 ||
       result.persistence.indexedDbBackend !== 'IndexedDB' ||
+      !result.installer.complete || result.installer.total !== 3 ||
+      result.installer.downloaded !== 3 || result.installer.failed !== 0 ||
+      result.installer.installedTileCount !== 3 || result.installer.firstTileCells !== 250000 ||
       Math.abs(result.geoidUndulation - 51.1116802) > 0.0015 ||
       result.resolutionMetres !== 2 ||
       result.verticalDatum !== 'ORTHOMETRIC_EGM08_REDNAP') {
