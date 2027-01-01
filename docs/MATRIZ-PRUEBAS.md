@@ -91,3 +91,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 
 | CORE-011 | InputRouter | Normalización de mayúsculas/minúsculas en keydown/keyup | PASS (Node.js/CI) | Run #24: Shift+W seguido de keyup w libera movimiento y carrera correctamente |
 | CI-004 | Automatización | Suite completa tras corrección de normalización de teclas | PASS | Run #24 (`53183199178`), commit `7e39f65583a93d31e53e326f323ad87e7bdfe14a`: 34/34 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
+
+| CORE-012 | CameraRig | Sensibilidad, yaw, pitch y límites de cámara | PASS (Node.js/CI) | Run #29: 9 pruebas unitarias; yaw normalizado, pitch acotado y reset |
+| CORE-013 | Integración | Next v0.8 utiliza CameraRig para arrastre, seguimiento y movimiento relativo | PASS (CI estática) | Run #29: importación, rotación, pose y yaw de movimiento comprobados; navegador NOT RUN |
+| CI-005 | Automatización | Suite completa con CameraRig y Next v0.8 | PASS | Run #29 (`53183417433`), commit `0697b85bd34b25593f3e99fece50e77d8ffdb98f`: 43/43 PASS, 0 FAIL, 0 SKIP; Node.js 22 |
