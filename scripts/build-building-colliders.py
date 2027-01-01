@@ -254,13 +254,13 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
         manifest_bytes = json.dumps(manifest, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         pack_path = output / "colliders-v2.pack"
         with pack_path.open("wb") as pack:
-            pack.write(b"MDCOLV2\\0")
+            pack.write(b"MDCOLV2\0")
             pack.write(struct.pack("<I", len(manifest_bytes)))
             pack.write(manifest_bytes)
             for tile in tile_metadata:
                 pack.write((output / f"{tile['tile']}.json.gz").read_bytes())
         manifest["packBytes"] = pack_path.stat().st_size
-        (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         return manifest
     finally:
         shutil.rmtree(work, ignore_errors=True)
