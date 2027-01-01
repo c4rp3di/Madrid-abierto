@@ -168,3 +168,12 @@ Se añade `src/game/camera-rig.js`, sin dependencia de Cesium ni del DOM, para m
 **CI verificada:** run #29 (`53183417433`), commit `0697b85bd34b25593f3e99fece50e77d8ffdb98f`, Node.js 22: **43 tests, 43 PASS, 0 FAIL, 0 SKIP**. Las pruebas cubren yaw/pitch, límites, normalización, reset y conexión estática con Next v0.8.
 
 La cámara sigue sin prueba visual real; APP-005 permanece BLOCKED por ausencia de URL de preview. Android/tacto/GPU permanecen NOT RUN.
+
+
+## Iteración técnica 07 — prueba de interacción DOM en Chromium (2027-01-01)
+
+Se añade un harness aislado `tests/browser/input-router.html` y una prueba automatizada `tests/browser/input-router.browser.mjs`. GitHub Actions instala Chromium/Playwright y ejecuta el navegador real headless sobre HTTP local. Se verifican teclado, combinación teclado+táctil, dos punteros sobre un control, cancelación de puntero, liberación de carrera y ausencia de errores JavaScript en esa página de prueba.
+
+**CI verificada:** run #37 (`53183564577`), commit `249d9fd2fd95dcb48e374b8b63ec134214903c78`: **47 tests Node PASS** y **BROWSER PASS** en Chromium. El navegador probado ejecuta el módulo InputRouter en el harness DOM; no carga la escena Cesium ni el HTML completo Next. Por tanto, la aceptación de Next v0.8 en navegador sigue pendiente y la prueba Android/táctil real sigue NOT RUN.
+
+La instalación de Chromium añadió varios minutos al CI. Se conserva como smoke test de interacción; no se presenta como validación visual o de rendimiento del juego.
