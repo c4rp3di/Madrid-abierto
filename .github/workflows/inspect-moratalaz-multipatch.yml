@@ -18,5 +18,5 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install GDAL
         run: sudo apt-get update && sudo apt-get install --yes gdal-bin
-      - name: Inspect Moratalaz Multipatch archive and convert sample geometries with GDAL
+      - name: Inspect Multipatch shape type and XYZ coordinates from Moratalaz
         run: python3 scripts/inspect-moratalaz-multipatch.py
