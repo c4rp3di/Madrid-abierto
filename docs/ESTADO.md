@@ -252,3 +252,17 @@ Estado: XML de serie PASS; XML de servicio PASS; WMS GetCapabilities PASS; datum
 Se ejecutó WMS 1.3.0 GetFeatureInfo sobre `MDT_ACTUALIZADO` en la posición de la señal IGN REDNAP 847017. La respuesta JSON devolvió `ALTITUD=644.2235717773438 m`; la reseña de la señal declara H=644.4481 m. Diferencia: -0.224528 m, dentro del RMSE Z de 0.40 m publicado por el Ayuntamiento.
 
 Clasificación: consulta numérica WMS PASS; contraste exploratorio PASS (dentro del RMSE); datum vertical BLOCKED; validación geodésica del MDT NOT RUN. La marca puede estar sobre una estructura y no exactamente en la superficie raster; el WMS no aporta tags GeoTIFF/VCS. No se aplica offset ni se etiqueta el MDT como REDNAP.
+
+
+## Iteración geodésica 05 — cuatro señales adicionales IGN (2027-01-01)
+
+Se consultaron por WMS las señales REDNAP 847001–847004 del ramal 847 y se conservó el control 847017 anterior. Residuales MDT−H: 847001 +0.397507 m; 847002 -1.093874 m; 847003 +0.439905 m; 847004 +0.094036 m; 847017 -0.224528 m. La reseña de 847002 sitúa la marca sobre la huella del primer escalón de un paso inferior, por lo que su cota no es una muestra comparable con el terreno y se excluye de la estadística exploratoria de terreno. En los cuatro restantes: n=4, media +0.176730 m, MAE 0.288994 m y RMSE 0.320462 m. Sin embargo, 847001 y 847004 están en bordillos, 847003 en base de piedra de fuente y 847017 no tiene coincidencia marca-superficie verificada.
+
+- Reseñas IGN 847001–847004: PASS.
+- Consultas WMS GetFeatureInfo: PASS.
+- Clasificación física de 847002: PASS (no comparable con terreno).
+- Estadística exploratoria de cuatro señales: PASS como cálculo, NO como validación/calibración.
+- Datum vertical del MDT: BLOCKED.
+- Integración terreno/colisiones: BLOCKED.
+
+No se corrige el raster ni se asume REDNAP. La muestra está concentrada en un único ramal y no constituye una red independiente de puntos de terreno despejados.
