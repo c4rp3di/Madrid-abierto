@@ -177,3 +177,12 @@ Se añade un harness aislado `tests/browser/input-router.html` y una prueba auto
 **CI verificada:** run #37 (`53183564577`), commit `249d9fd2fd95dcb48e374b8b63ec134214903c78`: **47 tests Node PASS** y **BROWSER PASS** en Chromium. El navegador probado ejecuta el módulo InputRouter en el harness DOM; no carga la escena Cesium ni el HTML completo Next. Por tanto, la aceptación de Next v0.8 en navegador sigue pendiente y la prueba Android/táctil real sigue NOT RUN.
 
 La instalación de Chromium añadió varios minutos al CI. Se conserva como smoke test de interacción; no se presenta como validación visual o de rendimiento del juego.
+
+
+## Iteración técnica 08 — integración de Next v0.8 en Chromium (2027-01-01)
+
+Se añade `tests/browser/next-v08.browser.mjs`, que sirve el HTML real v0.8 por HTTP local y ejecuta Chromium con CesiumJS real. Para aislar la prueba del proveedor externo, las respuestas de los ocho tilesets ArcGIS y de las teselas OSM se simulan; Cesium crea el visor, el personaje se inicializa y se comprueban movimiento con W, botón direccional, drag-look y ausencia de excepciones JavaScript no controladas.
+
+**CI verificada:** run #45 (`53183902989`), commit `46e016293d7ba5d3d2470f7a5afd3f72920eea13`: **47/47 tests Node PASS**, **BROWSER PASS** para InputRouter DOM y **NEXT v0.8 BROWSER PASS** para la página completa con servicios geográficos simulados.
+
+Alcance exacto: se valida integración HTML + ES Modules + CesiumJS + avatar + movimiento + botón + cámara en Chromium headless. No se validan las URLs municipales reales, la geometría 3D real, la altura del terreno, la textura OSM real, el rendimiento con malla real ni el tacto/GPU Android. Esos puntos permanecen NOT RUN. El proyecto Vercel no está conectado; ya no bloquea el smoke test CI, que se sirve localmente dentro del runner.
