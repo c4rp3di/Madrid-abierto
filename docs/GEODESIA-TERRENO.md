@@ -131,7 +131,7 @@ La rejilla oficial se abrió directamente desde el servidor del IGN. Se verifica
 
 | Muestra | Punto de consulta (lon, lat) | Celdas norte | Celdas sur | N bilineal |
 |---|---|---|---|---:|
-| Puerta del Sol | -3.70379°, 40.41678° | 51.113, 51.111 | 51.114, 51.111 | 51.1116802568 m |
-| IFEMA | -3.616°, 40.464° | 51.132, 51.137 | 51.127, 51.132 | 51.1314002818 m |
+| Puerta del Sol | -3.70379°, 40.41678° | 51.113, 51.111 | 51.114, 51.111 | 51.1116802078 m |
+| IFEMA | -3.616°, 40.464° | 51.132, 51.137 | 51.127, 51.132 | 51.1314013618 m |
 
 Las pruebas automatizadas usan tolerancia de 1 micrómetro respecto al resultado calculado a partir de los cuatro valores redondeados de cada ventana. Esto verifica orientación de filas, georreferenciación e interpolación del parser en dos ubicaciones reales; no demuestra la precisión absoluta del geoide en esos puntos ni sustituye la descarga/hash de la rejilla completa. Atribución: IGN, EGM08-REDNAP, CC BY 4.0.
