@@ -1,0 +1,22 @@
+name: Inspect official Moratalaz Multipatch package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/inspect-moratalaz-multipatch.py'
+      - '.github/workflows/inspect-moratalaz-multipatch.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: sudo apt-get update && sudo apt-get install --yes gdal-bin
+      - name: Download one official district and inspect Multipatch geometry
+        run: python3 scripts/inspect-moratalaz-multipatch.py
