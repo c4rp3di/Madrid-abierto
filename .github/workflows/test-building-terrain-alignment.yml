@@ -27,5 +27,5 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.52.0
           npx playwright install --with-deps chromium
-      - name: Sample five building controls against live IGN MDT02
+      - name: Sample matched and unmatched building controls against live IGN MDT02
         run: node tests/browser/building-terrain-alignment.browser.mjs
