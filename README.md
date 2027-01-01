@@ -8,6 +8,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - [Estado del proyecto](docs/ESTADO.md)
 - [Fuentes de datos](docs/FUENTES-DATOS.md)
 - [Geodesia y terreno](docs/GEODESIA-TERRENO.md)
+- [Huellas y colisionadores de edificios](docs/BUILDING-COLLIDERS.md)
 - [Matriz de pruebas](docs/MATRIZ-PRUEBAS.md)
 - [Historial de versiones](docs/VERSIONES.md)
 - [Resumen de Next v0.9](docs/RELEASE-NEXT-v0.9.md)
@@ -19,7 +20,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable. Prueba real en Puerta del Sol: cota 648,227 m ortométrica + N EGM08 51,111680 m = 699,339129 m elipsoidal; 9 teselas reales cargadas y reutilizadas sin fallos en Cesium.
 - Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
 - Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB).
-- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en cinco zonas (Centro, Fuencarral-El Pardo, Hortaleza, Villa de Vallecas y Latina) en Chromium móvil emulado. Las alturas se convierten por separado desde EGM96 (I3S) y EGM08-REDNAP (MDT); falta medir bases coincidentes. Colisiones físicas aún BLOCKED. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
+- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en cinco zonas (Centro, Fuencarral-El Pardo, Hortaleza, Villa de Vallecas y Latina) en Chromium móvil emulado. Las alturas se convierten por separado desde EGM96 (I3S) y EGM08-REDNAP (MDT); falta medir bases coincidentes. Colisiones físicas en preparación: análisis de huellas y alturas, generador por teselas y runtime CPU con pruebas unitarias; integración jugable y paquete de datos aún NOT RUN. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
 
 ## Historial Next
 
