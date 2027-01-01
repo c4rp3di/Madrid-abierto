@@ -123,16 +123,18 @@ export function sampleEgm96Geoid(grid, longitude, latitude) {
  * I3SDataProvider solo necesita tilingScheme, _lodCount y requestTileGeometry.
  * La proyección devuelve grados para que el muestreo bilineal use el mismo dominio que el raster global.
  */
-export function createEgm96GeoidTerrainProvider(grid) {
+export function createEgm96GeoidTerrainProvider(grid, Cesium) {
   if (!grid || !(grid.values instanceof Int16Array)) throw new TypeError('Rejilla EGM96 inválida');
-  const projection = {
-    project(cartographic) {
-      return {
-        x: cartographic.longitude * 180 / Math.PI,
-        y: cartographic.latitude * 180 / Math.PI,
-      };
-    },
-  };
+  if (typeof Cesium?.GeographicProjection !== 'function' || typeof Cesium?.Ellipsoid !== 'function') {
+    throw new TypeError('Se requiere GeographicProjection y Ellipsoid de CesiumJS');
+  }
+  // Cesium envía esta proyección a un Web Worker mediante structured clone.
+  // Una función project propia en un objeto literal no se puede clonar. La clase
+  // nativa mantiene project en el prototipo; usamos radio 180/π para conservar
+  // el dominio en grados que necesita la rejilla global EGM96.
+  const degreeRadius = 180 / Math.PI;
+  const degreeEllipsoid = new Cesium.Ellipsoid(degreeRadius, degreeRadius, degreeRadius);
+  const projection = new Cesium.GeographicProjection(degreeEllipsoid);
   const tilingScheme = {
     _projection: projection,
     positionToTileXY() {
