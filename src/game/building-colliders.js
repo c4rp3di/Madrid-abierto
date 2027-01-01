@@ -1,5 +1,7 @@
 import { geographicToUtm30 } from '../geo/utm30.js';
 
+const PACK_MAGIC = 'MDCOLV2\\0';
+const PACK_HEADER_BYTES = 12;
 const DEFAULT_TILE_SIZE = 1000;
 const DEFAULT_AVATAR_HEIGHT = 1.65;
 const DEFAULT_COLLISION_RADIUS = 0.34;
@@ -28,42 +30,42 @@ function decodeRing(encoded) {
   return points;
 }
 
-function decodeTile(payload, expectedKey) {
+function decodeTile(payload, expectedKey, tileSizeMetres) {
   if (!payload || payload.version !== 2 || payload.crs !== 'EPSG:25830' ||
-      payload.tile !== expectedKey || !Array.isArray(payload.features)) {
+      payload.tileSizeMetres !== tileSizeMetres || payload.tile !== expectedKey ||
+      !Array.isArray(payload.features)) {
     throw new TypeError('Tesela de colisión incompatible: ' + expectedKey);
   }
-  return payload.features.map((feature) => {
+  return payload.features.map(feature => {
     if (!Array.isArray(feature) || feature.length !== 5 ||
-        !Number.isSafeInteger(feature[0]) || !Number.isSafeInteger(feature[1]) ||
+        !Number.isSafeInteger(feature[0]) || !Number.isSafeInteger(feature[1]) || feature[1] < 0 ||
         !Number.isSafeInteger(feature[2]) || !Array.isArray(feature[3]) ||
         feature[3].length !== 4 || !feature[3].every(Number.isSafeInteger) ||
+        feature[3][0] > feature[3][2] || feature[3][1] > feature[3][3] ||
         !Array.isArray(feature[4]) || feature[4].length === 0) {
       throw new TypeError('Registro de colisión inválido');
     }
-    const rings = feature[3].map(decodeRing);
     return Object.freeze({
       id3d: feature[0],
       heightMeters: feature[1] / 100,
-      bounds: feature[2],
-      rings,
+      topZMeters: feature[2] / 100,
+      bounds: feature[3],
+      rings: feature[4].map(decodeRing),
     });
   });
 }
 
-async function parseTileResponse(response, key) {
-  if (!response?.ok) throw new Error('No se pudo cargar la tesela de colisión ' + key);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  let raw = bytes;
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    if (typeof DecompressionStream !== 'function') {
-      throw new Error('El navegador no admite descompresión gzip para colisiones');
-    }
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    raw = new Uint8Array(await new Response(stream).arrayBuffer());
+async function parseTileBytes(bytes, key, tileSizeMetres) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 2 ||
+      bytes[0] !== 0x1f || bytes[1] !== 0x8b) {
+    throw new TypeError('Bloque gzip de colisión inválido: ' + key);
   }
-  const payload = JSON.parse(new TextDecoder().decode(raw));
-  return decodeTile(payload, key);
+  if (typeof DecompressionStream !== 'function') {
+    throw new Error('El navegador no admite descompresión gzip para colisiones');
+  }
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const raw = new Uint8Array(await new Response(stream).arrayBuffer());
+  return decodeTile(JSON.parse(new TextDecoder().decode(raw)), key, tileSizeMetres);
 }
 
 function ringContainsOrNear(x, y, ring, radiusSquared) {
@@ -102,26 +104,26 @@ function featureContainsPoint(feature, x, y, radiusCm) {
 }
 
 /**
- * Local CPU footprint collision. Heights are relative ALTURA values; the
- * player remains grounded by the terrain runtime, so no absolute building
- * vertical datum is assumed here.
+ * Local CPU footprint collision. ALTURA is used where available. For unmatched
+ * footprints, topZ is compared with local MDT02 orthometric height using the
+ * conservative margin recorded in the packed manifest.
  */
 export function createBuildingCollidersRuntime({
   fetchImpl = globalThis.fetch,
-  baseUrl = './data/buildings/colliders-v2/',
-  manifestUrl = null,
+  packUrl = './data/buildings/colliders-v2.pack',
   maxCachedTiles = 6,
   tileSizeMetres = DEFAULT_TILE_SIZE,
   projection = geographicToUtm30,
 } = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl debe ser una función');
+  if (typeof packUrl !== 'string' || !packUrl) throw new TypeError('packUrl debe ser una ruta');
   if (!Number.isInteger(maxCachedTiles) || maxCachedTiles < 1) throw new RangeError('maxCachedTiles debe ser >= 1');
   if (!Number.isFinite(tileSizeMetres) || tileSizeMetres <= 0) throw new RangeError('tileSizeMetres debe ser positivo');
 
-  const root = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-  const manifestPath = manifestUrl || root + 'manifest.json';
   let manifestPromise = null;
   let manifest = null;
+  let packBytes = null;
+  let dataStart = 0;
   let disposed = false;
   const cache = new Map();
   const tileIndex = new Map();
@@ -130,23 +132,48 @@ export function createBuildingCollidersRuntime({
     if (disposed) throw new Error('Runtime de colisiones cerrado');
     if (!manifestPromise) {
       manifestPromise = (async () => {
-        const response = await fetchImpl(manifestPath);
-        if (!response?.ok) throw new Error('No se pudo cargar el manifiesto de colisiones');
-        const value = await response.json();
-        if (value?.version !== 2 || value.crs !== 'EPSG:25830' ||
-            value.tileSizeMetres !== tileSizeMetres || !Number.isFinite(value.fallbackMarginMeters) ||
-            value.fallbackMarginMeters < 0 || !Array.isArray(value.tiles)) {
-          throw new TypeError('Manifiesto de colisiones incompatible');
+        const response = await fetchImpl(packUrl);
+        if (!response?.ok) throw new Error('No se pudo cargar el paquete de colisiones');
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length < PACK_HEADER_BYTES ||
+            new TextDecoder().decode(bytes.subarray(0, 8)) !== PACK_MAGIC) {
+          throw new TypeError('Cabecera del paquete de colisiones inválida');
         }
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const manifestLength = view.getUint32(8, true);
+        dataStart = PACK_HEADER_BYTES + manifestLength;
+        if (manifestLength === 0 || dataStart > bytes.length) {
+          throw new TypeError('Longitud de manifiesto del paquete inválida');
+        }
+        const value = JSON.parse(new TextDecoder().decode(bytes.subarray(PACK_HEADER_BYTES, dataStart)));
+        if (value?.version !== 2 || value.packFormat !== 'MDCOLV2' ||
+            value.crs !== 'EPSG:25830' || value.tileSizeMetres !== tileSizeMetres ||
+            !Number.isFinite(value.fallbackMarginMeters) || value.fallbackMarginMeters < 0 ||
+            !Array.isArray(value.tiles)) {
+          throw new TypeError('Manifiesto del paquete de colisiones incompatible');
+        }
+        const dataLength = bytes.length - dataStart;
         for (const tile of value.tiles) {
-          if (!tile || typeof tile.tile !== 'string' || !Number.isInteger(tile.featureCount) ||
-              tile.featureCount < 0) throw new TypeError('Índice de teselas inválido');
-          tileIndex.set(tile.tile, tile.featureCount);
+          if (!tile || typeof tile.tile !== 'string' || !/^-?\\d+_-?\\d+$/.test(tile.tile) ||
+              !Number.isInteger(tile.featureCount) || tile.featureCount < 0 ||
+              !Number.isSafeInteger(tile.offset) || tile.offset < 0 ||
+              !Number.isSafeInteger(tile.length) || tile.length < 0 ||
+              tile.offset + tile.length > dataLength ||
+              (tile.featureCount > 0 && tile.length === 0)) {
+            throw new TypeError('Índice de teselas inválido');
+          }
+          if (tileIndex.has(tile.tile)) throw new TypeError('Tesela duplicada en el paquete');
+          tileIndex.set(tile.tile, tile);
         }
+        packBytes = bytes;
         manifest = value;
         return value;
       })().catch(error => {
         manifestPromise = null;
+        manifest = null;
+        packBytes = null;
+        dataStart = 0;
+        tileIndex.clear();
         throw error;
       });
     }
@@ -172,7 +199,8 @@ export function createBuildingCollidersRuntime({
       touch(key, existing);
       return existing.promise;
     }
-    if (!tileIndex.has(key) || tileIndex.get(key) === 0) {
+    const metadata = tileIndex.get(key);
+    if (!metadata || metadata.featureCount === 0) {
       const empty = { loading: false, promise: Promise.resolve([]), data: [] };
       touch(key, empty);
       return [];
@@ -180,9 +208,14 @@ export function createBuildingCollidersRuntime({
     const entry = { loading: true, data: null, promise: null };
     cache.set(key, entry);
     entry.promise = (async () => {
-      const response = await fetchImpl(root + key + '.json.gz');
-      const data = await parseTileResponse(response, key);
+      const start = dataStart + metadata.offset;
+      const end = start + metadata.length;
+      const bytes = packBytes.subarray(start, end);
+      const data = await parseTileBytes(bytes, key, tileSizeMetres);
       if (disposed) return [];
+      if (data.length !== metadata.featureCount) {
+        throw new TypeError('Número de huellas no coincide con el índice: ' + key);
+      }
       entry.data = data;
       entry.loading = false;
       touch(key, entry);
@@ -269,6 +302,7 @@ export function createBuildingCollidersRuntime({
       tileCount: manifest?.tiles?.length ?? 0,
       loadedTileCount: [...cache.values()].filter(entry => !entry.loading && entry.data).length,
       cachedTileKeys: [...cache.keys()],
+      packBytes: packBytes?.length ?? 0,
       matchedBuildingIds: manifest?.counts?.matchedBuildingIds ?? null,
       missingHeightFootprints: manifest?.counts?.missingHeightFootprints ?? null,
       fallbackHeightFootprints: manifest?.counts?.fallbackHeightFootprints ?? null,
@@ -280,6 +314,7 @@ export function createBuildingCollidersRuntime({
     disposed = true;
     cache.clear();
     tileIndex.clear();
+    packBytes = null;
   }
 
   return Object.freeze({ loadManifest, preloadAt, testPoint, getState, dispose });
