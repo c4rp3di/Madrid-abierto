@@ -293,3 +293,19 @@ Se incorporó un verificador ejecutable en CI y se descargó el ASCII oficial de
 Nuevos archivos: `scripts/verify-egm08-rednap.mjs`, `.github/workflows/verify-egm08-rednap.yml`, `data/geodesia/EGM08_REDNAP.asc`, checksum y README de atribución IGN. La rejilla ya no requiere descarga externa para su futura integración al cliente.
 
 El bloqueo del datum vertical del MDT municipal no cambia: los metadatos de servicio/serie no declaran VCS; no se puede asumir que sus cotas sean REDNAP. Proveedor de terreno y colisiones siguen BLOCKED.
+
+
+## Iteración geodésica 08 — intento de inspección de COG municipal (2027-01-01)
+
+Se añadieron `scripts/inspect-madrid-mdt-cog.py` y el workflow `.github/workflows/inspect-madrid-mdt-cog.yml`. GDAL se instaló correctamente, pero la descarga del ZIP COG oficial respondió HTTP 403 (485 bytes) en dos ejecuciones: run #1 `53191028226` y run #2 `53191128459`. El segundo intento añadió HTTP/1.1, User-Agent de navegador, Referer y Origin; el servidor siguió devolviendo 403. El inspector no llegó a procesar ningún GeoTIFF.
+
+Además, el recurso de cuadrícula de distribución enlazado desde el registro ISO redirige a la página municipal de servicio no disponible. El texto de resumen de la serie menciona COG y TIN shapefile, pero la lista de recursos online solo enlaza KML de ámbito, cuadrícula de distribución y líneas de ruptura; no se encontró un enlace TIN independiente.
+
+- Instalación GDAL en runner: PASS.
+- Descarga COG desde URL pública: FAIL (HTTP 403 en dos intentos).
+- Inspección tags GeoTIFF: NOT RUN (sin fichero).
+- Acceso a cuadrícula de distribución: FAIL (redirección a mantenimiento).
+- Datum vertical MDT: BLOCKED.
+- Terreno/colisiones: BLOCKED.
+
+Siguiente acción: conseguir enlace operativo o fichero de Cartografía y pedir confirmación expresa del datum vertical. No se altera el adaptador geoidal ni el motor.
