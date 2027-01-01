@@ -63,3 +63,5 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | APP-003 | Código | Inspección estática de controles, avatar y terreno en v0.4 | PASS (estática) | Joystick/salto/correr presentes; flechas anunciadas pero no implementadas; avatar provisional; terreno no validado |
 | APP-004 | Código | Inspección estática de colisiones, vehículos, instalador y guardado | PASS (estática) | No se observan implementaciones de estos subsistemas en el HTML v0.4 |
 | PERF-003 | Diagnóstico | Verificar cálculo de FPS y métricas de memoria | FAIL (capacidad ausente) | El contador frames no calcula FPS temporal ni memoria |
+
+| LEG-001 | Legacy | Identificar motor WebGL2 y separar archivo histórico de Next | PASS (inspección estática) | Archivo movido sin cambios a `legacy/`; WebGL2 propio y datos OSM/Overpass; auditoría funcional y prueba dinámica NOT RUN |
