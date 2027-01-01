@@ -31,7 +31,7 @@ Tags Git: `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8` y `v0.9`. Los snapshots v0.6–
 
 ## Pruebas
 
-Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test integrado de `index.html` con WCS simulado. Workflows dedicados comprueban además CORS, descarga de teselas IGN reales, conversión EGM08, persistencia OPFS/IndexedDB e incorporación de una malla real a CesiumJS 1.148.1. La instalación completa de las 707 teselas, los paquetes Multipatch, Android y el rendimiento en dispositivo siguen pendientes.
+Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test integrado de `index.html` con WCS simulado. Workflows dedicados comprueban además CORS, descarga de teselas IGN reales, conversión EGM08, persistencia OPFS/IndexedDB e incorporación de una malla real a CesiumJS 1.148.1. La instalación completa de las 707 teselas, los paquetes Multipatch y Android físico siguen pendientes. Los controles táctiles (joystick, cámara y botones) ya pasan en emulación móvil Chromium; el rendimiento en dispositivo aún no está medido.
 
 ## Criterio de estado
 
