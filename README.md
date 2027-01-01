@@ -19,7 +19,7 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable.
 - Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
 - Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB).
-- Inventario de edificios: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
+- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en Chromium móvil emulado. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
 
 ## Historial Next
 
