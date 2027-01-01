@@ -121,6 +121,7 @@ try {
   assert.equal(after.speed, 0, 'la velocidad debe quedar a cero al chocar');
   assert.equal(colliderState.loadedTileCount, 1, 'la tesela de colisión debe permanecer cargada');
   assert.deepEqual(errors, [], 'no debe haber excepciones JavaScript no controladas');
+  await page.close();
 
   // Fail-closed: if the user explicitly enables colliders but the manifest
   // is unavailable, the player must not move without collision coverage.
