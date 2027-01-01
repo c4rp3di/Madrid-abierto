@@ -1,0 +1,23 @@
+name: Probe Madrid MDT WMS raw raster output
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/probe-madrid-alt-downloads.py'
+      - '.github/workflows/probe-madrid-wms-raw.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Probe WMS capabilities and TIFF exports
+        run: python3 scripts/probe-madrid-alt-downloads.py
