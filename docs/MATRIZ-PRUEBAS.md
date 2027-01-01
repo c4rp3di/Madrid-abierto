@@ -68,6 +68,8 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 
 
 | CORE-001 | Movimiento | Composición de joystick/teclas, diagonales y zona muerta | PASS (Node.js/Linux) | 9 pruebas unitarias ejecutadas; lógica aislada, no integrada en el HTML |
-| CORE-002 | Movimiento | Integración del controlador en Next v0.4 | NOT RUN | Pendiente adaptar el bucle de juego y comprobar regresiones |
+| CORE-002 | Movimiento | Integración estática del controlador en Next v0.5 | PASS (estática) | Nuevo HTML ES Module importa el controlador y delega el paso de movimiento; navegador aún NOT RUN |
 | CORE-003 | Movimiento | Dirección relativa a cámara y conversión local | PASS (unitaria limitada) | Casos cardinales con yaw cero y radio terrestre; faltan pruebas de yaw no nulo y latitudes reales |
 | CORE-004 | Movimiento | Controles táctiles simultáneos en Android | NOT RUN | Requiere build integrada y dispositivo |
+
+| CORE-005 | Integración | Carga del módulo ES y regresión de movimiento en navegador | NOT RUN | Requiere servir v0.5 por HTTP(S) y comprobar consola, movimiento y cámara |
