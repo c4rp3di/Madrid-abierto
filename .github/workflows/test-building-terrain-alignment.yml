@@ -1,0 +1,31 @@
+name: Compare building footprints with live IGN terrain
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/browser/building-terrain-alignment.browser.mjs'
+      - '.github/workflows/test-building-terrain-alignment.yml'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/egm08-rednap.js'
+      - 'src/geo/height-datum.js'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  compare-live-controls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Sample five building controls against live IGN MDT02
+        run: node tests/browser/building-terrain-alignment.browser.mjs
