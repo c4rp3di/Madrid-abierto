@@ -519,3 +519,21 @@ Tras el cambio:
 - CI principal #250 `53201321875`: **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
 
 La prueba de WCS real con CesiumJS 1.148.1 y 9 teselas permanece PASS en el workflow dedicado #2 `53196713651`; el runtime municipal completo de 707 teselas continúa NOT RUN.
+
+
+## 23. Descargas oficiales Multipatch por distrito (2027-01-01)
+
+Se inspeccionó la página dinámica oficial `descargasDisponibles.iam?fileIdent=ece2d15a-d16f-46e8-aaec-9576771b9997`. La categoría `SHAPE-MULTIPACH-DISTRITOS` publica 21 ZIP, uno por distrito. Se incorporó el inventario a `data/buildings/multipatch-district-manifest.json` con URL codificada, nombre, distrito, tamaño publicado y estado explícito `NOT_VERIFIED`.
+
+La tabla del portal publica estos tamaños (MB):
+- Centro 18.49; Arganzuela 5.61; Retiro 2.97; Salamanca 5.99; Chamartín 8.01; Tetuán 7.87; Chamberí 5.25; Fuencarral-El Pardo 17.78; Moncloa-Aravaca 20.74; Latina 7.94; Carabanchel 13.75; Usera 6.30; Puente de Vallecas 9.43; Moratalaz 2.10; Ciudad Lineal 30.01; Hortaleza 21.72; Villaverde 5.66; Villa de Vallecas 7.99; Vicálvaro 6.36; San Blas-Canillejas 11.11; Barajas 7.30.
+- Suma de tamaños publicados en la tabla: 222.38 MB. Una estimación anterior del inventario había dado 231.56 MB; la diferencia no se puede resolver sin tamaños exactos Content-Length/descargas completas. El manifiesto deja `exactBytes=null`.
+
+### Acceso y límites comprobados
+
+- GitHub Actions ejecutó HEAD y GET Range sobre los 21 enlaces: los 21 respondieron HTTP 403 (HTML Access Denied) desde el runner.
+- Navegador TinyFish en perfil stealth abrió directamente `14.Moratalaz_3D.ZIP`: no mostró Access Denied y el navegador pareció iniciar una descarga adjunta. El entorno no expone el gestor de descargas ni permite confirmar que la transferencia llegara al 100%; tamaño publicado 2.10 MB.
+- Intento separado de verificar CORS mediante `fetch()` desde un origen externo no se pudo ejecutar en la herramienta de navegador; CORS permanece NOT RUN.
+- La página de descargas tiene otras cuatro categorías: Multipatch con MDT por barrio, IFC4x3 con MDT por barrio, Multipatch por manzana y OBJ por manzana. Esas categorías solo ofrecen selección en visor de mapa; no publican una lista de paquetes ni tamaños. La ficha no lista I3S/SLPK.
+
+**Conclusión:** el inventario de 21 ZIP está identificado y versionado, pero la descarga programática desde el entorno de CI está bloqueada y la descarga de navegador solo se observó iniciar para Moratalaz. No se han descargado ni integrado los Multipatch. Instalador offline de edificios: NOT RUN/BLOCKED hasta confirmar acceso binario desde el origen real del juego y verificar un ZIP completo.
