@@ -476,3 +476,8 @@ Se corrigió el test multidistrito que no arrancaba por dos secuencias de salto 
 **Colisiones físicas siguen BLOCKED.** El bucle del jugador no tiene prueba de intersección horizontal contra edificios; el muestreo de altura del suelo no resuelve colisiones laterales. Cesium documenta `Scene.pickFromRay` como API privada y discusiones recientes describen coste y limitaciones para raycast frecuente. La ficha oficial municipal confirma que existen polígonos 2D enlazados con los objetos 3D mediante `ID_3D`; se investigará esa vía para crear colliders CPU/locales sin depender del raycast privado. Las bases de edificios todavía no se han comparado con MDT en puntos coincidentes.
 
 Estados que permanecen: continuidad de cotas edificio/terreno NOT RUN; colisiones BLOCKED; Android físico/GPU/RAM/temperatura NOT RUN; cobertura completa de toda la ciudad NOT RUN.
+
+
+## Bloqueo de descarga de huellas 2D municipales (2027-01-01)
+
+La ficha oficial del dataset de edificaciones indica que las 13 capas poligonales 2D incluyen `ID_3D`, identificador también presente en los objetos 3D. Se añadió `scripts/probe-building-footprints.py` y el workflow `Inspect official Madrid 2D building footprints` para descargar e inspeccionar el ZIP sin versionarlo. El workflow #1 falló con HTTP 403; tras endurecer el registro de errores, el workflow #2 (`53209249330`) terminó y emitió `status=BLOCKED`, HTTP 403 Access Denied de la CDN. No se inventan campos, conteos ni geometrías a partir de la ficha. La integración de huellas como colliders queda BLOCKED hasta disponer de una copia descargable/adjunta o un endpoint accesible.
