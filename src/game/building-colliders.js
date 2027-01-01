@@ -154,7 +154,7 @@ export function createBuildingCollidersRuntime({
         }
         const dataLength = bytes.length - dataStart;
         for (const tile of value.tiles) {
-          if (!tile || typeof tile.tile !== 'string' || !/^-?\d+_-?\\d+$/.test(tile.tile) ||
+          if (!tile || typeof tile.tile !== 'string' || !/^-?\d+_-?\d+$/.test(tile.tile) ||
               !Number.isInteger(tile.featureCount) || tile.featureCount < 0 ||
               !Number.isSafeInteger(tile.offset) || tile.offset < 0 ||
               !Number.isSafeInteger(tile.length) || tile.length < 0 ||
