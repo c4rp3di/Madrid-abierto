@@ -32,7 +32,7 @@ for name,(lon,lat) in POINTS.items():
     import rasterio
     with tempfile.NamedTemporaryFile(suffix=".tif",delete=False) as f: f.write(data); path=f.name
     with rasterio.open(path) as ds:
-     rec.update({"driver":ds.driver,"crs":str(ds.crs),"transform":str(ds.transform),"dtype":str(ds.dtypes),"nodata":ds.nodata,"bounds":str(ds.bounds),"sample_center":float(ds.read(1)[100,100]),"min":float(ds.read(1).min()),"max":float(ds.read(1).max())})
+     rec.update({"driver":ds.driver,"crs":str(ds.crs),"transform":str(ds.transform),"dtype":str(ds.dtypes),"colorinterp":[str(x) for x in ds.colorinterp],"colormapEntries":len(ds.colormap(1)) if ds.colorinterp[0].name == "palette" else 0,"colormapSample":list(ds.colormap(1).items())[:5] if ds.colorinterp[0].name == "palette" else [],"nodata":ds.nodata,"bounds":str(ds.bounds),"sample_center":float(ds.read(1)[100,100]),"min":float(ds.read(1).min()),"max":float(ds.read(1).max())})
     os.unlink(path)
    except Exception as e: rec["rasterReadError"]=str(e)
   else: rec["preview"]=data[:300].decode("utf-8","replace")
