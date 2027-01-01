@@ -44,3 +44,11 @@ La primera ejecución detectó fallos al clonar una función de proyección dent
 - Viewport 412×915, DPR 2; 113 geometrías, 53 páginas de nodos, 262 teselas visibles, 0 teselas fallidas, 0 errores JS y 0 respuestas HTTP fallidas observadas.
 
 El test obtiene edificios desde el servicio ArcGIS oficial real. OSM y WCS MDT02 se simulan; por tanto, no certifica terreno municipal real ni alturas del MDT. Android físico y rendimiento de GPU siguen NOT RUN.
+
+## Cobertura I3S y control geoidal — 2027-01-01
+
+El test I3S #9 (`53208496394`) pasa en cinco ubicaciones de Madrid, con 158 solicitudes de geometría, 69 páginas de nodos, 0 fallos de tesela, 0 errores JS y 105 frames WebGL. Es una muestra geográfica, no una certificación de toda la extensión municipal.
+
+El workflow geoidal #12 (`53208746748`) verifica el asset EGM96 contra la rejilla NGA original y compara EGM96 con EGM08-REDNAP en ocho puntos. N08−N96 varía entre −0,6126 y −0,8205 m. Se conserva la conversión por separado: MDT02/REDNAP con EGM08-REDNAP; I3S con EGM96. No se aplica un offset fijo entre ambas capas.
+
+La suite #314 (`53208746795`) pasa con 125/125 Node, InputRouter BROWSER e INDEX v0.9 BROWSER. Las cotas coincidentes de las bases de edificios y el terreno siguen NOT RUN; las colisiones horizontales siguen BLOCKED. Android físico sigue NOT RUN.
