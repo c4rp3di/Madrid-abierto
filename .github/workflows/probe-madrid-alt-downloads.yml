@@ -1,4 +1,4 @@
-name: Probe alternative Madrid elevation and 3D cartography downloads
+name: Probe alternative Madrid elevation, 3D cartography and WMS raster exports
 
 on:
   workflow_dispatch:
