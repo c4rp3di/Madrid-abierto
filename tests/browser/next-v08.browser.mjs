@@ -85,8 +85,13 @@ try{
   assert.notEqual(headingAfter,headingBefore,'el desplazamiento lateral debe orientar al avatar hacia el movimiento');
   assert.deepEqual(pageErrors,[],'no debe haber excepciones JavaScript no controladas');
   const filePage=await browser.newPage();
-  await filePage.goto('file://' + resolve(root,'index.html'),{waitUntil:'domcontentloaded'});
-  await filePage.waitForFunction(()=>document.querySelector('#protocolWarning')?.hidden===false,{timeout:10000});
+  await filePage.route('**/*',async route=>{
+    const protocol=new URL(route.request().url()).protocol;
+    if(protocol==='http:'||protocol==='https:') await route.abort();
+    else await route.continue();
+  });
+  await filePage.goto('file://' + resolve(root,'index.html'),{waitUntil:'domcontentloaded',timeout:10000});
+  await filePage.waitForFunction(()=>document.querySelector('#protocolWarning')?.hidden===false,null,{timeout:5000});
   assert.match(await filePage.locator('#protocolWarning').textContent(),/HTTP o HTTPS/);
   await filePage.close();
   process.stdout.write('INDEX v0.9 BROWSER PASS: Cesium iniciado con tilesets simulados, personaje creado, suelo excluyendo avatar, limitación de altura, sombra, reinicio, movimiento lateral, drag-look, aviso file:// y consola limpia.\n');
