@@ -52,7 +52,14 @@ test('loader memoizes concurrent requests and retries after a fetch failure',asy
 test('exposes a one-tile global adapter compatible with Cesium I3S geoid sampling',async()=>{
   const {base64}=makeGrid([100,200,300,400]);
   const grid=await decodeEgm96GeoidGrid(base64,{columns:2,rows:2});
-  const provider=createEgm96GeoidTerrainProvider(grid);
+  class TestEllipsoid { constructor(x,y,z){ this.maximumRadius=Math.max(x,y,z); } }
+  class TestGeographicProjection {
+    constructor(ellipsoid){ this._ellipsoid=ellipsoid; this._semimajorAxis=ellipsoid.maximumRadius; }
+    project(cartographic){ return {x:cartographic.longitude*this._semimajorAxis,y:cartographic.latitude*this._semimajorAxis,z:cartographic.height??0}; }
+  }
+  const provider=createEgm96GeoidTerrainProvider(grid,{Ellipsoid:TestEllipsoid,GeographicProjection:TestGeographicProjection});
+  assert.equal(Object.hasOwn(provider.tilingScheme._projection,'project'),false);
+  assert.doesNotThrow(()=>structuredClone(provider.tilingScheme._projection));
   assert.equal(provider._lodCount,0);
   assert.deepEqual(provider.tilingScheme.positionToTileXY({longitude:0,latitude:0},0),{x:0,y:0});
   assert.deepEqual(provider.tilingScheme.tileXYToNativeRectangle(0,0,0),{west:-180,south:-90,east:180,north:90});
