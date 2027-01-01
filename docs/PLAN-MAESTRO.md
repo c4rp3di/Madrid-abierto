@@ -110,7 +110,7 @@ La partida y los datos del jugador deben permanecer en el dispositivo salvo acci
 4. Añadir proveedor de suelo y colisionadores solo después de cerrar la referencia vertical y el formato de geometría.
 5. Ejecutar pruebas de navegador y reservar la validación táctil Android para una build compacta.
 
-El primer módulo de esta secuencia está creado en `src/game/player-controller.js` y tiene pruebas Node; todavía no está conectado a `Madrid-Abierto-Next-v0.4.html`, por lo que no se considera una función de juego integrada.
+El módulo `src/game/player-controller.js` está integrado en `Madrid-Abierto-Next-v0.5.html` mediante un script ES Module. La lógica aislada tiene pruebas Node; la integración en navegador y la validación táctil siguen pendientes. v0.4 se conserva intacta como referencia.
 
 ## 10. Reglas de ingeniería
 
