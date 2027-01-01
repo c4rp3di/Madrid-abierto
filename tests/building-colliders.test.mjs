@@ -105,11 +105,11 @@ test('uses the 4 m conservative terrain-relative fallback for unmatched building
   const fixture = fixtureFetch([[42, 0, 10000, [1000, 1000, 2000, 2000], [square(1000, 1000, 2000, 2000)]]]);
   const runtime = runtimeFor(fixture.fetchImpl);
   await runtime.preloadAt(15, 15);
-  const safeHit = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 9400 });
+  const safeHit = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 94 });
   assert.equal(safeHit.status, 'blocked');
   assert.equal(safeHit.buildingHeightMeters, 2);
   assert.equal(safeHit.heightSource, 'TOPZ_TERRAIN_INFERRED');
-  const shortStructure = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 9450 });
+  const shortStructure = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 94.5 });
   assert.equal(shortStructure.status, 'clear');
 });
 
@@ -124,7 +124,7 @@ test('uses the greater of relative ALTURA and the inferred terrain-relative top'
   const fixture = fixtureFetch([[44, 800, 10000, [1000, 1000, 2000, 2000], [square(1000, 1000, 2000, 2000)]]]);
   const runtime = runtimeFor(fixture.fetchImpl);
   await runtime.preloadAt(15, 15);
-  const hit = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 8700 });
+  const hit = runtime.testPoint(15, 15, { collisionRadiusMeters: 0, terrainOrthometricHeight: 87 });
   assert.equal(hit.status, 'blocked');
   assert.equal(hit.buildingHeightMeters, 9);
   assert.equal(hit.heightSource, 'TOPZ_TERRAIN_INFERRED');
