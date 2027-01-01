@@ -212,3 +212,41 @@ Este resultado permite continuar con una futura batería de controles, siempre q
 | Diferencia respecto a H de reseña | PASS — dentro del RMSE publicado | -0.224528 m frente a RMSE Z 0.40 m |
 | Datum vertical del raster identificado | BLOCKED | El WMS no expone VCS/datum |
 | Control 847017 aceptado como validación del MDT | NOT RUN | Falta confirmar coincidencia física marca-superficie y exactitud de muestreo |
+
+
+## 13. Controles adicionales REDNAP en el ramal 847 (2027-01-01)
+
+Se amplió el sondeo WMS a cuatro señales consecutivas del ramal 847 en el entorno de la A-5, usando sus reseñas IGN (coordenadas ETRS89 geográficas y altitud ortométrica) y consultando el centro de la posición transformada a EPSG:25830. Consultas WMS 1.3.0 `GetFeatureInfo`, capa `MDT_ACTUALIZADO`, `INFO_FORMAT=application/json`, ventana local 1 m × 1 m, píxel central I=50/J=50.
+
+| Señal | Coordenadas ETRS89 (lon, lat) | H IGN (m) | MDT ALTITUD (m) | MDT − H (m) | Nota física de reseña |
+|---|---|---:|---:|---:|---|
+| 847001 | -3.772128250, 40.394083056 | 666.1725 | 666.570007 | +0.397507 | Clavo en bordillo de isleta triangular |
+| 847002 | -3.771347278, 40.393773667 | 671.1084 | 670.014526 | -1.093874 | Clavo sobre huella del primer escalón de paso inferior; cota del monumento no representa necesariamente terreno |
+| 847003 | -3.768763389, 40.395839639 | 668.3682 | 668.808105 | +0.439905 | Clavo sobre base de piedra alrededor de fuente ornamental |
+| 847004 | -3.763620194, 40.399783056 | 658.0732 | 658.167236 | +0.094036 | Clavo en bordillo de hormigón junto a parada de autobús |
+
+Se mantiene además el control 847017 consultado anteriormente:
+
+| Señal | Coordenadas ETRS89 (lon, lat) | H IGN (m) | MDT ALTITUD (m) | MDT − H (m) | Nota |
+|---|---|---:|---:|---:|---|
+| 847017 | -3.723435028, 40.437310167 | 644.4481 | 644.223572 | -0.224528 | Señal en cruce A-6; coincidencia exacta de marca y superficie raster no verificada |
+
+### Estadística exploratoria
+
+- Las cinco señales: media residual -0.077391 m; RMSE 0.566983 m. El RMSE está dominado por 847002, cuyo monumento está explícitamente en un escalón de paso inferior y no representa el terreno circundante.
+- Excluyendo solo 847002 por esa incompatibilidad física documentada: n=4, media +0.176730 m, MAE 0.288994 m, RMSE 0.320462 m; residual mínimo -0.224528 m y máximo +0.439905 m.
+- Los cuatro restantes se encuentran dentro de ±0.44 m, comparable al RMSE Z 0.40 m declarado por el Ayuntamiento, pero no son un conjunto de control de terreno limpio: tres marcas están sobre bordillos/base de fuente y la cuarta no tiene comprobación de coincidencia con la superficie raster.
+- El resultado es compatible con el orden de precisión publicado, pero **no determina el datum vertical** ni permite aplicar un offset. La muestra está concentrada en un único ramal y varias marcas están sobre elementos construidos.
+
+### Clasificación
+
+| Comprobación | Estado | Evidencia |
+|---|---|---|
+| Recuperar reseñas IGN 847001–847004 | PASS | Buscador/PDF oficial IGN; coordenadas, H y descripciones físicas |
+| Transformar coordenadas a EPSG:25830 | PASS | Transformación ETRS89 geográfica a UTM30N |
+| Consultar valores numéricos WMS de las cuatro señales | PASS | Respuestas JSON `ALTITUD` |
+| Identificar 847002 como punto no representativo del terreno | PASS | Reseña indica huella del primer escalón de paso inferior |
+| Validación independiente del datum del MDT | BLOCKED | No hay VCS/datum en metadatos ni tags del COG; marcas sobre estructuras |
+| Aceptar estadística como calibración vertical | NOT RUN | Muestra exploratoria, no homogénea y espacialmente limitada |
+
+Fuentes de reseñas: IGN REDNAP, línea 847, señales 847001–847004; reseñas recuperadas por búsqueda indexada del PDF oficial. Las altitudes de referencia son las ortométricas publicadas por IGN.
