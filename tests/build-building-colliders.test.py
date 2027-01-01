@@ -30,6 +30,10 @@ def write_zip(path, stem, shape_type, fields, records):
         writer.polyz(rings)
         writer.record(*values)
     writer.close()
+    base.with_suffix(".prj").write_text(
+        'PROJCS["ETRS_1989_UTM_Zone_30N",AUTHORITY["EPSG","25830"]]',
+        encoding="utf-8",
+    )
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         for member in base.parent.glob(base.name + ".*"):
             archive.write(member, member.name)
@@ -65,6 +69,8 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             self.assertEqual(manifest["crs"], "EPSG:25830")
             self.assertEqual(manifest["counts"]["footprintFeatures"], 2)
             self.assertEqual(manifest["counts"]["matchedBuildingIds"], 1)
+            self.assertEqual(manifest["counts"]["heightIdsWithoutFootprint"], 0)
+            self.assertEqual(manifest["counts"]["heightArithmeticMismatchCount"], 0)
             self.assertEqual(manifest["counts"]["missingHeightFootprints"], 1)
             self.assertEqual(manifest["counts"]["invalidFootprints"], 0)
             self.assertEqual(manifest["counts"]["tiles"], 1)
