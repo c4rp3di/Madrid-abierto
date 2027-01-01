@@ -195,8 +195,8 @@ Esta sección es la referencia actual; las filas COLL-001 anteriores reflejan et
 | COLL-005 | Datos | Generador y formato binario MDCOLV2 | PASS (fixture) | Builder #14 `53215940194`; fixture verifica offsets, cabecera, manifiesto, bloques gzip y verificador completo |
 | COLL-006 | Runtime | Caché LRU, holes, multipartes y fallback de altura | PASS (Node.js/CI) | Suite principal #416 `53215512654`: 136/136 PASS, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
 | COLL-007 | Datos | Integridad estructural del paquete real local | PASS (local) | `verify_building_colliders_pack.py`: 497 bloques gzip, 159.734 copias, 153.123 huellas únicas, offsets y recuentos verificados; 40 controles dentro de sus polígonos |
-| COLL-008 | Integración | Bloqueo del jugador ante huella sin ALTURA usando topZ-terreno | PASS (Chromium, sintético) | Browser #17 `53216246102`; pack generado por builder Python desde PolygonZ de fixture; usa MDT02 y margen de 4 m |
-| COLL-009 | Resiliencia | Movimiento fail-closed cuando no está el paquete | PASS (Chromium) | Browser #17 `53216246102`; jugador detenido sin excepciones JS si el pack no está disponible |
+| COLL-008 | Integración | Bloqueo del jugador ante huella sin ALTURA usando topZ-terreno | PASS (Chromium, sintético) | Browser #18 `53216382944`; pack generado por builder Python desde PolygonZ; móvil emulado 412×915/DPR2, joystick táctil, MDT02 y margen de 4 m |
+| COLL-009 | Resiliencia | Movimiento fail-closed cuando no está el paquete | PASS (Chromium) | Browser #18 `53216382944`; fail-closed con paquete ausente en viewport móvil, sin excepciones JS |
 | COLL-010 | Datos | Fallback conservador de 4 m para edificios sin ALTURA | PASS (contraste + sintético) | 16/20 controles sin ALTURA quedan por encima de 1,65 m tras el margen; no es un VCS oficial |
 | PERF-005 | Rendimiento | Coste del paquete real en Android | NOT RUN | Requiere publicar el paquete y probar en dispositivo objetivo |
 
