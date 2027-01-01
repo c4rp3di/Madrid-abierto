@@ -102,3 +102,7 @@ Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declara
 | APP-006 | Navegador/datos | Carga de las ocho zonas municipales y OSM reales en Next v0.8 | NOT RUN | El smoke test simula los endpoints para aislar la integración; falta validar disponibilidad, CORS, contenido y geometría real |
 | BROWSER-002 | Next v0.8 | Integración de la página completa con Cesium, avatar, movimiento, controles y cámara | PASS (Chromium headless/CI) | Run #45 (`53183902989`), commit `46e016293d7ba5d3d2470f7a5afd3f72920eea13`; 3D Tiles/OSM simulados, no prueba de datos reales |
 | CI-007 | Automatización | Suite Node + harness DOM + Next v0.8 con Cesium | PASS | Run #45: 47/47 Node PASS; InputRouter BROWSER PASS; Next v0.8 BROWSER PASS; Ubuntu 24.04, Node 22, Chromium |
+
+| GEO-007 | Vertical | Parser ASC EGM08-REDNAP, interpolación bilineal y convención h=H+N | PASS (Node.js/CI sintética) | Run #53: 10 pruebas con rejillas sintéticas; no usa el archivo IGN real |
+| GEO-008 | Vertical | Validar parser con rejilla oficial IGN EGM08-REDNAP y muestra de Madrid | NOT RUN | Requiere incorporar/descargar el ASC oficial y comprobar su hash/metadata; no declarar validación real |
+| CI-008 | Automatización | Suite completa tras añadir parser geoidal | PASS | Run #53 (`53184184713`), commit `916c47ca821f22dd214b6c395fa89367e09f3655`: 57/57 Node PASS + BROWSER PASS + NEXT v0.8 BROWSER PASS |
