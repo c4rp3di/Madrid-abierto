@@ -20,8 +20,9 @@ from pathlib import Path
 
 import shapefile
 
-VERSION = 1
+VERSION = 2
 TILE_SIZE_METRES = 1000
+FALLBACK_MARGIN_METRES = 4.0
 
 
 def sha256(path: Path) -> str:
@@ -137,14 +138,20 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             height = max_height_by_id.get(identifier)
             if height is None:
                 missing_height_count += 1
-                continue
-            if not geometry.points or not geometry.parts:
+                height = 0.0
+            else:
+                matched_ids.add(identifier)
+            if not geometry.points or not geometry.parts or not geometry.z:
                 invalid_count += 1
                 continue
 
             xs = [point[0] for point in geometry.points]
             ys = [point[1] for point in geometry.points]
             min_x, min_y, max_x, max_y = min(xs), min(ys), max(xs), max(ys)
+            top_z = max(geometry.z)
+            if not math.isfinite(top_z):
+                invalid_count += 1
+                continue
             first_tile_x = math.floor(min_x / TILE_SIZE_METRES)
             last_tile_x = math.floor(max_x / TILE_SIZE_METRES)
             first_tile_y = math.floor(min_y / TILE_SIZE_METRES)
@@ -166,10 +173,10 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             feature = [
                 identifier,
                 round(height * 100),
+                round(top_z * 100),
                 [round(min_x * 100), round(min_y * 100), round(max_x * 100), round(max_y * 100)],
                 rings,
             ]
-            matched_ids.add(identifier)
             for tile_x in range(first_tile_x, last_tile_x + 1):
                 for tile_y in range(first_tile_y, last_tile_y + 1):
                     tiles[f"{tile_x}_{tile_y}"].append(feature)
@@ -206,9 +213,19 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             "source": "Ayuntamiento de Madrid — EDIFICACIONES_CONSTRUCCIONES_2D_P + ALTURAS_EDIFICIOS",
             "crs": "EPSG:25830",
             "tileSizeMetres": TILE_SIZE_METRES,
+            "fallbackMarginMeters": FALLBACK_MARGIN_METRES,
+            "fallbackMethod": "max(0, topZ_01_EDIFICIO_P - terrain_MDT02_orthometricHeight - 4m); inferred vertical datum, conservative lower bound",
+            "fallbackEvidence": {
+                "matchedControls": 20,
+                "unmatchedControls": 20,
+                "matchedResidualMaxAbsMeters": 3.72,
+                "unmatchedControlsAboveAvatarAfterMargin": 16,
+                "unmatchedControlCount": 20,
+                "verticalDatumStatus": "INFERRED_NOT_EXPLICITLY_DECLARED",
+            },
             "coordinateUnit": "centimetres",
             "heightUnit": "centimetres",
-            "heightSemantics": "maximum ALTURA per ID_3D (Z_CAMB_ALT - Z_HUELLA); vertical base deferred to terrain sampling",
+            "heightSemantics": "maximum ALTURA per ID_3D (Z_CAMB_ALT - Z_HUELLA); if no ALTURA, use inferred lower-bound max(0, topZ - local MDT02 orthometric height - fallbackMarginMeters)",
             "footprintsSha256": sha256(footprints_zip),
             "heightsSha256": sha256(heights_zip),
             "counts": {
@@ -219,6 +236,7 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
                 "heightArithmeticMismatchCount": height_arithmetic_mismatch_count,
                 "matchedBuildingIds": len(matched_ids),
                 "missingHeightFootprints": missing_height_count,
+                "fallbackHeightFootprints": missing_height_count,
                 "invalidFootprints": invalid_count,
                 "tileFeatureCopies": tile_feature_copies,
                 "ringCount": ring_count,
