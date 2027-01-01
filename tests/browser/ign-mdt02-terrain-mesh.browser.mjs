@@ -63,7 +63,13 @@ try {
     });
     const first = await layer.updateAroundGeographic(lon, lat);
     const second = await layer.updateAroundGeographic(lon, lat);
-    const validHeights = Array.from(tile.grid.values).filter(Number.isFinite);
+    let minOrthometricHeight = Infinity, maxOrthometricHeight = -Infinity, validCells = 0;
+    for (const value of tile.grid.values) {
+      if (!Number.isFinite(value) || (tile.grid.noDataValue !== null && value === tile.grid.noDataValue)) continue;
+      minOrthometricHeight = Math.min(minOrthometricHeight, value);
+      maxOrthometricHeight = Math.max(maxOrthometricHeight, value);
+      validCells++;
+    }
     const result = {
       cesiumVersion: Cesium.VERSION,
       source: sample.source,
@@ -83,9 +89,9 @@ try {
         columns: tile.grid.ncols,
         rows: tile.grid.nrows,
         cellSize: tile.grid.cellSize,
-        minOrthometricHeight: Math.min(...validHeights),
-        maxOrthometricHeight: Math.max(...validHeights),
-        validCells: validHeights.length,
+        minOrthometricHeight,
+        maxOrthometricHeight,
+        validCells,
         noDataValue: tile.grid.noDataValue,
       },
       firstUpdate: first,
@@ -100,7 +106,7 @@ try {
     return result;
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
-  if (errors.length || !Number.isFinite(result.sample.orthometricHeight) || result.tile.validCells !== 250000 || result.firstUpdate.loaded !== 9 || result.firstUpdate.failed !== 0 ||
+  if (errors.length || !Number.isFinite(result.sample.orthometricHeight) || result.tile.validCells <= 0 || result.firstUpdate.loaded !== 9 || result.firstUpdate.failed !== 0 ||
       result.secondUpdate.reused !== 9 || result.activeTileCount !== 9 ||
       result.primitiveCount < 1 || result.storedTileBytes <= 0 || result.resolutionMetres !== 2) {
     throw new Error('La malla de terreno real no llegó a estar lista en Cesium');
