@@ -22,13 +22,13 @@ La corrección v0.9 aborda los seis hallazgos de la revisión del 01-01-2027: ex
 - La sombra usa la altura del suelo y se actualiza al cambiarla.
 - Al abrir por `file://` se muestra una advertencia indicando que se necesita HTTP(S).
 - Reiniciar vuelve a muestrear el suelo; se espera a que termine una muestra en curso antes de solicitar la nueva.
-- `src/geo/egm08-rednap.js` sigue aislado: no se ha conectado aún al proveedor de terreno.
+- `src/game/terrain-runtime.js` integra el MDT02 con rejilla EGM08-REDNAP y convierte sus cotas a WGS84 elipsoidal; el smoke test integrado renderiza la malla, aunque sus respuestas WCS siguen simuladas.
 
 ## Límites y bloqueos
 
 - Los seis fallos se han corregido a nivel de código y cubierto con pruebas automatizadas; todavía no se han reproducido ni validado con los datos municipales reales.
-- Carga de las ocho zonas ArcGIS reales y OSM: **NOT RUN**.
-- Exactitud del suelo, edificios, cubiertas y datum vertical: **NOT RUN / BLOCKED** hasta contrastar con MDT y EGM08-REDNAP oficiales.
+- Edificios I3S oficiales: streaming real observado en cinco zonas de Madrid en Chromium móvil emulado; otras capas, cobertura total y OSM completo: **NOT RUN**.
+- Comparación de rejillas EGM96 y EGM08-REDNAP: **PASS** en ocho puntos (diferencia de ondulación −0,613 a −0,820 m). La coincidencia real entre bases I3S y MDT02 sigue **NOT RUN**; el VCS REDNAP del WCS continúa inferido.
 - Colisiones físicas: **BLOCKED**.
 - Android, pantalla táctil real, GPU, RAM, temperatura y rendimiento Xiaomi: **NOT RUN**.
 - Vehículos, tráfico, peatones, guardado e instalador offline-first: **NOT RUN**.
@@ -53,11 +53,10 @@ No se registra ningún PASS de jugabilidad Android. Los resultados Chromium/Node
 
 ## Próximas tareas
 
-1. Validar disponibilidad, CORS y contenido de las ocho zonas municipales y OSM reales.
-2. Probar el muestreo con edificios reales y MDT, sin dar por buena una altura hasta resolver la referencia vertical.
-3. Incorporar y validar la rejilla oficial IGN EGM08-REDNAP.
-4. Diseñar terreno/colliders independientes de la malla visual.
-5. Validar el núcleo a pie en Android antes de iniciar el primer coche.
+1. Contrastar cotas de base I3S y MDT02 en coordenadas coincidentes con fuente de alturas real.
+2. Integrar huellas 2D municipales enlazadas por `ID_3D` para construir colliders CPU locales; no depender de `Scene.pickFromRay` privado.
+3. Completar la cobertura I3S fuera de las cinco ventanas ya probadas y verificar otras capas municipales/OSM.
+4. Validar el núcleo a pie, GPU, memoria y controles en Android físico antes de iniciar el primer coche.
 
 ## Registro de cambios
 
