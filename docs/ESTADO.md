@@ -225,3 +225,16 @@ GitHub Actions run #85 (`53186641885`) completó:
 ## CI estable tras la consolidación (2027-01-01)
 
 Tras retirar los pasos temporales de extracción del ZIP y el job de consolidación, el workflow de CI quedó reducido a la suite de pruebas del proyecto. **Run #88** (`53186924320`), commit `98607688beece88d77c7a7ec0c3251dee5ed41ad`: **70/70 Node PASS**, **InputRouter BROWSER PASS** e **INDEX v0.9 BROWSER PASS**. El smoke test sigue usando endpoints ArcGIS/OSM simulados.
+
+
+## Iteración geodésica 02 — XML original del MDT (2027-01-01)
+
+Se recuperó el XML ISO 19115 original del registro IDE de la serie `SPA_28079_SERIE_MDT_MOSAICO_ACTUALIZADO`, no solo la ficha HTML. El XML confirma EPSG:25830 como CRS horizontal y documenta la generación del TIN/COG, pero no identifica datum vertical, VCS ni transformación de alturas. No permite decidir si las cotas están en REDNAP, Alicante o son elipsoidales.
+
+- XML original recuperado: PASS.
+- Ausencia de referencia vertical en el XML recuperado: PASS como hallazgo documental.
+- Inspección de tags del COG: BLOCKED (paquete no descargado en este entorno).
+- Confirmación escrita del Departamento de Cartografía: NOT RUN.
+- Integración del conversor con el terreno y colisiones: BLOCKED; se mantiene la regla de no inferir datum.
+
+Contacto oficial que figura en el registro: dptocartografia@madrid.es. Próxima acción técnica: solicitar confirmación del datum y un punto de control con coordenadas, cota y reseña; en paralelo, obtener un COG accesible para inspección de GeoTIFF.
