@@ -238,3 +238,10 @@ Se recuperó el XML ISO 19115 original del registro IDE de la serie `SPA_28079_S
 - Integración del conversor con el terreno y colisiones: BLOCKED; se mantiene la regla de no inferir datum.
 
 Contacto oficial que figura en el registro: dptocartografia@madrid.es. Próxima acción técnica: solicitar confirmación del datum y un punto de control con coordenadas, cota y reseña; en paralelo, obtener un COG accesible para inspección de GeoTIFF.
+
+
+## Iteración geodésica 03 — XML del servicio y WMS (2027-01-01)
+
+Se inspeccionó además el XML ISO 19115 del servicio `SPA_28079_SERVICIO_MDT_MOSAICO_ACTUALIZADO` y su WMS GetCapabilities. Ambos confirman EPSG:25830 como CRS horizontal y los metadatos de producción del MDT, pero no exponen VCS/datum vertical. El WMS anuncia EPSG:3857, EPSG:25830 y CRS:84 para visualización; ninguno es un datum vertical. La respuesta GetCapabilities describe mapas renderizados y no sustituye los tags internos del COG.
+
+Estado: XML de serie PASS; XML de servicio PASS; WMS GetCapabilities PASS; datum vertical publicado en esos recursos NOT FOUND (hallazgo documental); tags COG BLOCKED; respuesta de Cartografía NOT RUN; integración terreno/colisiones BLOCKED.
