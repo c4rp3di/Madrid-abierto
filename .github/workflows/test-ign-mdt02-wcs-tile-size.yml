@@ -1,0 +1,24 @@
+name: Measure IGN MDT02 WCS tile payloads
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-ign-mdt02-wcs-tile-size.py'
+      - '.github/workflows/test-ign-mdt02-wcs-tile-size.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gdal-bin
+      - name: Download 1 km and 5 km WCS tiles at 2 m
+        run: python3 scripts/test-ign-mdt02-wcs-tile-size.py
