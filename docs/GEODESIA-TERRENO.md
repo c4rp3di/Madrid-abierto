@@ -294,3 +294,25 @@ El archivo está incorporado en el repositorio junto con:
 - `.github/workflows/verify-egm08-rednap.yml`, workflow manual y disparado al modificar verificador/workflow; fija automáticamente el fichero oficial actualizado tras verificarlo.
 
 **Conclusión:** rejilla EGM08-REDNAP íntegra y parser validado con los 454.981 valores reales: PASS. Esto elimina el bloqueo de disponibilidad/verificación de la rejilla geoidal. No elimina el bloqueo del datum vertical del MDT municipal: la rejilla solo se puede aplicar a cotas ortométricas que estén confirmadas como REDNAP. No se conecta aún al terreno ni a Cesium.
+
+
+## 16. Intento de inspección de COG municipal y estado del recurso (2027-01-01)
+
+Se creó un workflow separado `.github/workflows/inspect-madrid-mdt-cog.yml` y el inspector `scripts/inspect-madrid-mdt-cog.py` (GDAL) para descargar el ZIP municipal, extraer los GeoTIFF y registrar WKT, geotransform, metadatos, nodata, escalas, offsets y unidades de bandas.
+
+La descarga oficial del mosaico 1 m está publicada en la ficha del Ayuntamiento:
+
+`https://geoportal.madrid.es/fsdescargas/IDEAM_WBGEOPORTAL/ELEVACIONES/ACTUALIZADO/MDT/MOSAICO/MDT_1m.zip`
+
+Resultados de ejecución:
+- Run #1 `53191028226`: GDAL instalado correctamente; descarga detenida con HTTP 403 (485 bytes). Inspección GeoTIFF no ejecutada.
+- Run #2 `53191128459`: repetición con HTTP/1.1, User-Agent de navegador, Referer del catálogo y Origin; volvió a responder HTTP 403 (485 bytes). Inspección GeoTIFF no ejecutada.
+- Se siguió el recurso de cuadrícula de distribución del registro ISO: el enlace `cuadricula_1kmx1km.zip` redirige a la página municipal de “servicio o recurso no disponible”.
+
+### Inconsistencia de distribución del registro
+
+El resumen de la serie declara COG y TIN shapefile; sin embargo, la lista concreta de recursos online consultable publica el KML de ámbito, el ZIP de cuadrícula de distribución y el ZIP de líneas de ruptura. No aparece un enlace directo a un shapefile TIN. La declaración de producción confirma que se genera TIN, se rasteriza a COG y se corta en cuadrículas de 1 km; esto no acredita que el TIN fuente esté disponible para descarga pública.
+
+**Conclusión:** no se han obtenido bytes del COG ni tags GeoTIFF; por tanto, el VCS/datum vertical sigue sin identificarse. La descarga queda BLOCKED por el endpoint público que devuelve 403 desde GitHub Actions incluso con cabeceras de navegador, y por el recurso de cuadrícula redirigido a página de mantenimiento. El script de inspección está preparado pero no ha procesado ningún raster. No etiquetar MDT como REDNAP ni aplicar EGM08.
+
+Próximas vías: solicitar al Departamento de Cartografía un enlace de descarga operativo y la referencia vertical; comprobar si existe un endpoint alternativo del catálogo/servidor; y, si facilitan un fichero, ejecutar el inspector GDAL sin modificar el motor.
