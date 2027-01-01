@@ -14,7 +14,7 @@ const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1:4175').pathname;
     if (pathname === '/terrain.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(`<!doctype html><meta charset="utf-8"><div id="cesiumContainer" style="width:800px;height:600px"></div><script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>`);
+      res.end(`<!doctype html><meta charset="utf-8"><div id="cesiumContainer" style="width:800px;height:600px"></div><script src="https://cesium.com/downloads/cesiumjs/releases/1.148.1/Build/Cesium/Cesium.js"></script>`);
       return;
     }
     const filename = path.resolve(root, '.' + decodeURIComponent(pathname));
