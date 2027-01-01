@@ -130,3 +130,12 @@ Se añade `.github/workflows/test.yml`, que ejecuta `npm test` en cada push a `m
 - Commit probado: `21d42bff4625670fb4d0501df5104073cf1321dc`.
 - Resultado del log: **13 tests, 13 PASS, 0 FAIL, 0 SKIP**; duración aproximada 48 ms para la suite.
 - Alcance: pruebas unitarias del controlador y comprobaciones estáticas de importación/cableado de v0.5. No es una prueba de navegador, GPU, tacto ni rendimiento Android.
+
+
+## Iteración técnica 03 — controles direccionales visibles (2027-01-01)
+
+Se crea `Madrid-Abierto-Next-v0.6.html` como versión nueva, manteniendo v0.5 intacta. La revisión de v0.5 detectó que el código registraba controles `data-move`, pero la interfaz no contenía los cuatro botones direccionales que anunciaba la ayuda. En v0.6 se incorporan botones táctiles visibles para avanzar, retroceder y girar a izquierda/derecha; se reutiliza el cableado de pointer events existente y se conservan joystick analógico, salto, correr y teclado.
+
+Se añade `tests/next-html.test.mjs` para comprobar versión, presencia única de las cuatro direcciones, etiquetas accesibles, liberación de punteros y conexión del controlador modular. Estas comprobaciones son estáticas; no simulan eventos táctiles ni demuestran respuesta visual.
+
+**Estado de aceptación:** pruebas automáticas pendientes de ejecución CI; navegador y Android **NOT RUN**. No se declara todavía una build jugable validada. Próximo paso: ampliar la cobertura de movimiento y después ejecutar navegador real antes de consumir tiempo de ApkRunner.
