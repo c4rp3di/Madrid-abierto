@@ -20,7 +20,7 @@ try {
         status: response.status,
         contentType: response.headers.get('content-type'),
         bytes: body.length,
-        hasAsciiGrid: /ncols\\s+50/i.test(body),
+        hasAsciiGrid: /ncols\s+50/i.test(body),
         preview: body.slice(0, 100),
       };
     } catch (error) {
