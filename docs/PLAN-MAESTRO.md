@@ -35,6 +35,7 @@ Módulos previstos:
 - `CameraRig`: cámara de juego independiente.
 - `CollisionWorld`: colisionadores simplificados y consultas físicas.
 - `SurfaceHeightProvider`: terreno y alturas con datum conocido.
+- `src/geo/egm08-rednap.js`: parser ASC, interpolador bilineal y conversión ortométrica/elipsoidal EGM08-REDNAP; todavía no conectado al proveedor de terreno.
 - `InputRouter`: entrada táctil, teclado y mandos.
 - `SaveGame`: persistencia local.
 - `WorldStreamingManager`: carga y descarga por zona y nivel de detalle.
