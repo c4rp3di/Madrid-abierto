@@ -110,7 +110,7 @@ Se añade una primera pieza de arquitectura para la Fase 1:
 - `tests/player-controller.test.mjs`: once pruebas unitarias con Node.js, más dos comprobaciones estáticas del cableado HTML.
 - `package.json`: comando reproducible `npm test` usando el test runner integrado de Node, sin dependencias externas.
 
-Resultado local: **11 PASS, 2 SKIP, 0 FAIL** en Node.js/Linux. Las dos comprobaciones estáticas se omitieron en el workspace parcial porque no contenía el HTML; el HTML remoto se inspeccionó por separado y se confirmó versión 0.5, script ES Module, importación relativa y delegación del bucle `tick`. Esto valida únicamente la lógica matemática aislada. El módulo se ha integrado en el nuevo `Madrid-Abierto-Next-v0.5.html`: el bucle de juego delega la composición de entrada y el paso de movimiento en `composeMovementInput` y `stepWalking`. v0.4 se conserva sin cambios. La integración estática está revisada; carga real del módulo en navegador, regresiones Cesium y controles táctiles: **NOT RUN**.
+Resultado local parcial: **11 PASS, 2 SKIP, 0 FAIL** en Node.js/Linux. Después, GitHub Actions ejecutó el checkout completo y obtuvo **13 PASS, 0 FAIL, 0 SKIP** en Node.js 22; incluye las dos comprobaciones del HTML real. Esto valida únicamente la lógica matemática aislada. El módulo se ha integrado en el nuevo `Madrid-Abierto-Next-v0.5.html`: el bucle de juego delega la composición de entrada y el paso de movimiento en `composeMovementInput` y `stepWalking`. v0.4 se conserva sin cambios. La integración estática está revisada; carga real del módulo en navegador, regresiones Cesium y controles táctiles: **NOT RUN**.
 
 Decisión: mantener el módulo puro y sin dependencia de Cesium para poder reutilizarlo en la capa de simulación y probarlo sin cargar el mundo 3D. Próximo paso: adaptar el bucle de v0.4 para consumir este módulo y mantener el comportamiento actual antes de introducir terreno o física.
 
@@ -119,4 +119,14 @@ Decisión: mantener el módulo puro y sin dependencia de Cesium para poder reuti
 
 Se crea `Madrid-Abierto-Next-v0.5.html` como nueva versión, sin sobrescribir v0.4. El script principal pasa a ES Module e importa `src/game/player-controller.js`. El bucle `tick` usa el módulo para combinar joystick/teclas, limitar el paso temporal y actualizar longitud, latitud, rumbo, velocidad y fase de marcha.
 
-Comprobaciones estáticas: importación relativa presente, llamada a `composeMovementInput` y `stepWalking` presente, versión declarada 0.5 y bucle anterior sustituido. **PASS (inspección estática)**. Las once pruebas unitarias siguen **PASS** en Node.js/Linux; las dos comprobaciones de cableado quedan disponibles para ejecutarse en un checkout completo. No se ha abierto todavía v0.5 en navegador; carga ES Module, compatibilidad Cesium, controles simultáneos, cámara y comportamiento táctil permanecen **NOT RUN**. No se declara todavía una build jugable validada.
+Comprobaciones estáticas: importación relativa presente, llamada a `composeMovementInput` y `stepWalking` presente, versión declarada 0.5 y bucle anterior sustituido. **PASS (inspección estática)**. Las once pruebas unitarias y las dos comprobaciones de cableado pasaron en el checkout completo de GitHub Actions. No se ha abierto todavía v0.5 en navegador; carga ES Module, compatibilidad Cesium, controles simultáneos, cámara y comportamiento táctil permanecen **NOT RUN**. No se declara todavía una build jugable validada.
+
+
+## CI — primera ejecución completa de pruebas (2027-01-01)
+
+Se añade `.github/workflows/test.yml`, que ejecuta `npm test` en cada push a `main` y pull request hacia `main`, usando Node.js 22.
+
+- Run #2: [GitHub Actions 53180497280](https://github.com/c4rp3di/Madrid-abierto/actions/runs/53180497280).
+- Commit probado: `21d42bff4625670fb4d0501df5104073cf1321dc`.
+- Resultado del log: **13 tests, 13 PASS, 0 FAIL, 0 SKIP**; duración aproximada 48 ms para la suite.
+- Alcance: pruebas unitarias del controlador y comprobaciones estáticas de importación/cableado de v0.5. No es una prueba de navegador, GPU, tacto ni rendimiento Android.
