@@ -2,7 +2,7 @@
 
 **Revisión:** 2027-01-01  
 **Base de código:** `main`, Next v0.9.  
-**Estado:** investigación de fuentes PASS; integración del MDT y validación vertical BLOCKED.
+**Estado:** conversión EGM08-REDNAP integrada en el runtime del MDT y render de malla PASS en Chromium con WCS simulado; datum vertical del WCS y validación altimétrica con MDT real siguen BLOCKED/NOT RUN.
 
 ## 1. Objetivo
 
@@ -58,7 +58,7 @@ En `src/geo/egm08-rednap.js` ya existe:
 - Conversión ortométrica-elipsoidal en ambos sentidos.
 - Conversión puntual que devuelve `null` fuera de la rejilla.
 
-En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` y `tests/fixtures/egm08-rednap-ifema-sample.asc` contienen dos ventanas 2×2 extraídas de la rejilla oficial para regresiones puntuales en Puerta del Sol e IFEMA. `tests/fixtures/egm08-rednap-control-847017.asc` añade una tercera ventana en una señal oficial REDNAP de Madrid; `tests/egm08-rednap-official-sample.test.mjs` comprueba las tres interpolaciones y contrasta la señal. Esto **no equivale** a incorporar ni validar las 841×541 celdas completas ni a validar el datum del MDT. El módulo sigue sin conectarse a `ground-sampler.js` o a un proveedor de terreno real.
+En `tests/egm08-rednap.test.mjs` hay pruebas sintéticas de cabecera, orientación norte-sur, interpolación, NODATA, límites y signo de la transformación. Además, `tests/fixtures/egm08-rednap-madrid-sample.asc` y `tests/fixtures/egm08-rednap-ifema-sample.asc` contienen dos ventanas 2×2 extraídas de la rejilla oficial para regresiones puntuales en Puerta del Sol e IFEMA. `tests/fixtures/egm08-rednap-control-847017.asc` añade una tercera ventana en una señal oficial REDNAP de Madrid; `tests/egm08-rednap-official-sample.test.mjs` comprueba las tres interpolaciones y contrasta la señal. Esto **no equivale** a validar la elevación de un MDT municipal real ni a demostrar el datum del WCS. El runtime de terreno ya incorpora la rejilla EGM08-REDNAP y convierte muestras etiquetadas como `ORTHOMETRIC_EGM08_REDNAP` a altura elipsoidal; falta verificar que la fuente WCS esté efectivamente referida a REDNAP.
 
 GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192eac4f9e81c`: **77/77 pruebas Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. El run #94 (`53188799164`) también terminó success para la documentación geodésica. Estos resultados no prueban datos COG municipales ni Android.
 
@@ -66,11 +66,11 @@ GitHub Actions run #93 (`53188723104`), commit `8af990027800cb7b426908241ff192ea
 
 1. Obtener y conservar los metadatos XML completos del MDT y de sus ficheros COG; identificar VCS/datum vertical, unidades, nodata y cualquier transformación aplicada.
 2. Descargar una muestra real del COG y de las líneas de ruptura; inspeccionar tags GeoTIFF, CRS, escala, nodata y valores, sin asumir el datum por el nombre del producto.
-3. Descargar y verificar el ASC oficial completo, calcular N en varios puntos (incluidos controles y distritos distintos) y ampliar la fixture parcial actual, que solo valida una muestra 2×2 en Puerta del Sol.
-4. Si el MDT resulta estar en REDNAP, implementar un adaptador tipado que convierta `H` a `h` con EGM08-REDNAP. Si usa otro datum, documentar y probar la transformación correspondiente antes de conectar el motor.
-5. Contrastar el MDT con más controles independientes y distribuidos por la ciudad; no ajustar un offset a partir de cuatro puntos.
-6. Crear un proveedor de alturas en EPSG:25830 con interpolación raster y caché, más un adaptador a coordenadas Cesium. Mantener el datum como campo obligatorio y rechazar `UNDECLARED`.
-7. Solo después diseñar y validar colliders simplificados de edificios/terreno. La geometría visual 3D Tiles no será automáticamente colisión.
+3. La rejilla completa EGM08-REDNAP ya se incorpora al runtime; mantener la verificación de origen, hash y cobertura con el ASC oficial.
+4. Confirmar con metadatos/Cartografía el datum vertical del WCS MDT02; hasta entonces no tratar la etiqueta REDNAP como evidencia confirmada.
+5. Obtener muestras WCS reales en puntos comunes con edificios I3S y controles independientes; comparar las cotas ya transformadas a WGS84 elipsoidal, sin offset fijo.
+6. Mantener el proveedor MDT en EPSG:25830 con datum obligatorio, caché y rechazo de `UNDECLARED`; validar malla y muestreo contra respuestas reales.
+7. Diseñar colliders simplificados a partir de huellas 2D municipales enlazadas por `ID_3D`; no usar automáticamente la malla visual I3S ni un raycast privado por frame.
 
 ## 7. Estados
 
@@ -537,3 +537,33 @@ La tabla del portal publica estos tamaños (MB):
 - La página de descargas tiene otras cuatro categorías: Multipatch con MDT por barrio, IFC4x3 con MDT por barrio, Multipatch por manzana y OBJ por manzana. Esas categorías solo ofrecen selección en visor de mapa; no publican una lista de paquetes ni tamaños. La ficha no lista I3S/SLPK.
 
 **Conclusión:** el inventario de 21 ZIP está identificado y versionado, pero la descarga programática desde el entorno de CI está bloqueada y la descarga de navegador solo se observó iniciar para Moratalaz. No se han descargado ni integrado los Multipatch. Instalador offline de edificios: NOT RUN/BLOCKED hasta confirmar acceso binario desde el origen real del juego y verificar un ZIP completo.
+
+
+## 10. Integración de terreno e inspección EGM96 (2027-01-01)
+
+El runtime `src/game/terrain-runtime.js` ya carga la rejilla EGM08-REDNAP completa, el manifiesto MDT02 y la fuente WCS; `src/geo/terrain-mesh.js` convierte las alturas ortométricas de la tesela a ECEF WGS84 mediante `h=H+N`. El workflow principal #314 (`53208746795`) confirmó en Chromium que Cesium renderiza la malla ECEF y que el personaje recibe una altura elipsoidal, pero el WCS del smoke test estaba simulado. No declarar aún validación del MDT real ni de su datum vertical.
+
+La capa I3S `MODELADO_3D_MADRID` declara `EGM96_height` y VCS WKID 5773; se convierte usando la rejilla EGM96 local. El workflow de verificación geoidal #12 (`53208746748`) descargó la rejilla NGA EGM96 15′ (1440×721) y confirmó que el asset local binario coincide con el origen: SHA-256 `3414f586fa1797039a85329b2832dc06585c7993b495690be0dc6a9b0672beeb`.
+
+Comparación de ondulaciones en ocho ubicaciones de Madrid:
+
+| Punto | N EGM96 (m) | N EGM08-REDNAP (m) | N08 − N96 (m) |
+|---|---:|---:|---:|
+| Centro | 51,8174 | 51,1116 | −0,7058 |
+| Fuencarral-El Pardo | 51,9907 | 51,1702 | −0,8205 |
+| Hortaleza | 51,8434 | 51,1280 | −0,7154 |
+| Villa de Vallecas | 51,7304 | 51,1179 | −0,6126 |
+| Latina | 51,8178 | 51,1322 | −0,6856 |
+| IFEMA | 51,8283 | 51,1309 | −0,6974 |
+| REDNAP 847017 | 52,0723 | 51,2809 | −0,7914 |
+| Moratalaz | 51,7787 | 51,1157 | −0,6630 |
+
+Estas diferencias describen dos modelos geoidales distintos. No son un offset que deba sumarse a una capa ya transformada. El camino correcto es convertir cada fuente con su propio modelo: MDT02 con EGM08-REDNAP (si se confirma su datum ortométrico REDNAP) e I3S con EGM96; ambos resultados se expresan en WGS84 elipsoidal. La prueba no mide todavía la separación entre la base real de un edificio y el terreno en el mismo XY.
+
+Estados actualizados:
+- Rejilla EGM96 original y asset local: **PASS** (workflow #12).
+- Conversión y render de malla ECEF con geoide EGM08 local: **PASS** en Chromium, con WCS simulado (workflow #314).
+- Streaming I3S real en cinco zonas: **PASS** (workflow #9).
+- Datum vertical del WCS MDT02: **BLOCKED** por falta de VCS explícito confirmado.
+- Cotas coincidentes de base I3S y MDT02 real: **NOT RUN**.
+- Colisiones horizontales del jugador con edificios: **BLOCKED**; las huellas 2D con `ID_3D` son la vía a investigar.
