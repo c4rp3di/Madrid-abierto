@@ -138,4 +138,4 @@ Se crea `Madrid-Abierto-Next-v0.6.html` como versión nueva, manteniendo v0.5 in
 
 Se añade `tests/next-html.test.mjs` para comprobar versión, presencia única de las cuatro direcciones, etiquetas accesibles, liberación de punteros y conexión del controlador modular. Estas comprobaciones son estáticas; no simulan eventos táctiles ni demuestran respuesta visual.
 
-**Estado de aceptación:** pruebas automáticas pendientes de ejecución CI; navegador y Android **NOT RUN**. No se declara todavía una build jugable validada. Próximo paso: ampliar la cobertura de movimiento y después ejecutar navegador real antes de consumir tiempo de ApkRunner.
+**CI verificada:** GitHub Actions run #6 (`53182371695`), commit `36c7cf752db2c1efad7712ffbc98d56bad2c8786`, Node.js 22: **18 tests, 18 PASS, 0 FAIL, 0 SKIP**. El log confirma ejecución de los tests de v0.5, v0.6 y del controlador. Navegador y Android siguen **NOT RUN**. No se declara todavía una build jugable validada. Próximo paso: ejecutar navegador real servido por HTTP(S) y revisar movimiento/cámara antes de consumir tiempo de ApkRunner.
