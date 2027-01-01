@@ -193,7 +193,7 @@ Esta sección es la referencia actual; las filas COLL-001 anteriores reflejan et
 | COLL-003 | Datos | Cruce de huellas con ALTURAS y cobertura de fallback | PASS parcial | 130.611 huellas con ALTURA relativa; 22.512 con fallback topZ-terreno inferido |
 | COLL-004 | Geodesia | Contraste de Z superior con MDT02 real | PASS parcial | Workflow #8 `53214574391`: 40/40 WCS válidos; 20 emparejados, residual máximo absoluto 3,72 m; VCS sigue inferido |
 | COLL-005 | Datos | Generador y formato binario MDCOLV2 | PASS (fixture) | Builder #11 `53215190200`; fixture verifica offsets, cabecera, manifiesto y bloques gzip |
-| COLL-006 | Runtime | Caché LRU, holes, multipartes y fallback de altura | PENDIENTE DE CI | Suite actual ampliada; pendiente resultado de la última ejecución principal |
+| COLL-006 | Runtime | Caché LRU, holes, multipartes y fallback de altura | PASS (Node.js/CI) | Suite principal #416 `53215512654`: 136/136 PASS, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS |
 | COLL-007 | Datos | Integridad estructural del paquete real local | PASS (local) | 497 teselas, 159.734 copias, 12.641.691 bytes; 40 controles encontrados dentro de sus polígonos |
 | COLL-008 | Integración | Bloqueo del jugador ante huella sin ALTURA usando topZ-terreno | PASS (Chromium, sintético) | Browser #15 `53215401205`; usa MDT02 ortométrico y margen de 4 m |
 | COLL-009 | Resiliencia | Movimiento fail-closed cuando no está el paquete | PASS (Chromium) | Browser #15 `53215401205`; jugador detenido sin excepciones JS |
