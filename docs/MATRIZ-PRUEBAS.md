@@ -201,3 +201,5 @@ Esta sección es la referencia actual; las filas COLL-001 anteriores reflejan et
 | PERF-005 | Rendimiento | Coste del paquete real en Android | NOT RUN | Requiere publicar el paquete y probar en dispositivo objetivo |
 
 El flag `?collisions=1` permanece optativo. Los PASS de Chromium usan un paquete sintético; el PASS local de integridad usa el paquete municipal generado en el entorno de trabajo. Ninguno equivale todavía a aceptar colisiones reales dentro del juego.
+
+| PERF-006 | Rendimiento | Consulta CPU en la tesela municipal más densa | PASS (microbenchmark Node/Linux) | 2.764 huellas; 5.000 consultas; media 0,025 ms, p95 0,0354 ms, p99 0,0934 ms; no equivale a Android |
