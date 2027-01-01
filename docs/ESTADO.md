@@ -319,3 +319,32 @@ Se añadió `src/geo/egm08-rednap-loader.js` para cargar la rejilla ya versionad
 GitHub Actions run #133 (`53191346335`), commit `d05ee59b5dfd931a888ebac28c17f0c6ba543499`: **84/84 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba de navegador sigue usando tilesets simulados y no valida terreno municipal real ni Android.
 
 El cargador no está conectado al proveedor de terreno: se mantiene bloqueado por la referencia vertical no declarada del MDT y por el HTTP 403 del ZIP COG. La rejilla geoidal completa sí está PASS y disponible en el repo.
+
+
+## Iteración geodésica 10–14 — MDT02 IGN, instalación local y terreno en el juego (2027-01-01)
+
+Se dejó de depender exclusivamente del COG municipal bloqueado por HTTP 403 y se añadió la cobertura oficial IGN PNOA MDT02 WCS (2 m, EPSG:25830). El acceso CORS directo desde Chromium está probado. Se implementaron parser multipart, transformación UTM30, fuente WCS por teselas de 1 km, codificación binaria centimétrica con gzip, almacenamiento OPFS/IndexedDB, instalador reanudable, malla ECEF y runtime.
+
+**Datos y comprobaciones:**
+- Polígono municipal oficial: 604.015 km².
+- Manifiesto: 707 teselas de 1 km, 500 × 500 celdas a 2 m.
+- Estimación conservadora del terreno completo: 247.450.000 bytes (~247 MB).
+- Seis teselas representativas repartidas por Madrid descargadas y validadas; cero NODATA en la muestra.
+- Tres teselas reales instaladas por el instalador: 3/3 PASS, 960.905 bytes comprimidos persistidos.
+- Puerta del Sol: WCS H=648.227 m; EGM08 N=51.111680 m; h=699.339 m. Muestra de integración, no control independiente.
+- OPFS y fallback IndexedDB: PASS.
+- Primitive CesiumJS 1.148.1 con WCS real y recarga desde OPFS: PASS, run #3 `53198047080`.
+
+**Juego integrado:**
+- `index.html` importa `src/game/terrain-runtime.js`.
+- El jugador obtiene altura del MDT02 y la convierte a elipsoidal; el terreno local se representa con malla ECEF y se actualiza al cambiar de tesela.
+- El instalador de 707 teselas se inicia en segundo plano tras preparar la zona inicial, comprueba cuota, solicita persistencia, reanuda lo ya guardado y recomienda Wi-Fi.
+- CI principal run #205 (`53197805079`): **116/116 Node PASS**, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+- El test integrado de navegador usa WCS sintético y tilesets simulados; las pruebas dedicadas anteriores validan WCS y Cesium con datos reales.
+
+**Cautelas y estado:**
+- El datum REDNAP de la cobertura WCS sigue siendo una inferencia basada en la referencia altimétrica nacional (RD 1071/2007 art. 4); el metadato del servicio declara ortométrico pero no publica VCS explícito. La procedencia se registra en runtime.
+- Instalación completa 707 teselas: NOT RUN; solo 3 teselas se instalaron dinámicamente.
+- 21 ZIP Multipatch, edificios offline, colisiones y vehículos: NOT RUN.
+- COG municipal 1 m: BLOCKED (HTTP 403); no se ha supuesto su datum.
+- Android/Xiaomi y rendimiento en dispositivo: NOT RUN.
