@@ -31,7 +31,7 @@ gt=dataset.GetGeoTransform()
 projection=dataset.GetProjection()
 if (dataset.RasterXSize,dataset.RasterYSize)!=(1440,721):
  raise RuntimeError(f"Unexpected grid dimensions {dataset.RasterXSize}x{dataset.RasterYSize}")
-if abs(gt[0]+180)>1e-8 or abs(gt[1]-0.25)>1e-8 or abs(gt[3]-90)>1e-8 or abs(gt[5]+0.25)>1e-8:
+if abs(gt[0]+180.125)>1e-8 or abs(gt[1]-0.25)>1e-8 or abs(gt[3]-90.125)>1e-8 or abs(gt[5]+0.25)>1e-8:
  raise RuntimeError(f"Unexpected geotransform {gt}")
 def sample(lon,lat):
  x=(lon-gt[0])/gt[1]-0.5
