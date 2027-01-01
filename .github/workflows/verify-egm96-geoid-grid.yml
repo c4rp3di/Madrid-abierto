@@ -1,0 +1,23 @@
+name: Verify EGM96 geoid grid and compare Madrid references
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-egm96-geoid-grid.py'
+      - '.github/workflows/verify-egm96-geoid-grid.yml'
+      - 'data/geodesia/EGM08_REDNAP.asc'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install GDAL and NumPy
+        run: sudo apt-get update && sudo apt-get install --yes gdal-bin python3-gdal python3-numpy
+      - name: Download, verify and sample official EGM96 grid
+        run: /usr/bin/python3 scripts/verify-egm96-geoid-grid.py
