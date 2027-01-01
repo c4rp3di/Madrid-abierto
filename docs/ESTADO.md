@@ -551,3 +551,18 @@ El flag `?collisions=1` sigue optativo. La prueba browser #18 `53216382944` PASS
 La suite principal tras el runtime de paquete v2 terminó PASS: run #416 `53215512654`, 136/136 Node, 0 FAIL, 0 SKIP; InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba específica de colisionadores browser #15 `53215401205` también PASS.
 
 Microbenchmark CPU local de la tesela municipal más densa (`443_4471`, 2.764 huellas): 5.000 consultas, media 0,025 ms y p95 0,0354 ms en Node.js/Linux (**PASS local**). No es una prueba de Android; Xiaomi, rendimiento del bucle completo, GPU y temperatura siguen **NOT RUN**.
+
+
+## Actualización vigente — paquete municipal de colisiones publicado (2027-01-02)
+
+El usuario ha incorporado data/buildings/colliders-v2.pack a main. El blob publicado se verificó en GitHub: 12.641.691 bytes, cabecera MDCOLV2, versión 2, EPSG:25830, 497 teselas, 153.123 huellas únicas (130.611 con ALTURA relativa y 22.512 con fallback topZ-terreno inferido). El workflow builder 53217213376 ejecutó el verificador sobre el archivo publicado y devolvió **PASS** con esos recuentos.
+
+Se añadió una prueba específica tests/browser/building-colliders-real-pack.browser.mjs, integrada en .github/workflows/test-building-colliders-browser.yml. **Workflow browser 53217570277 PASS** en Chromium móvil emulado 412×915/DPR2: cargó el paquete real desde el repositorio y consultó dos controles municipales:
+- ID_3D 10076933, tesela 440_4474: blocked, altura 2,93 m, fuente ALTURA_RELATIVE.
+- ID_3D 10148193, tesela 426_4489: blocked, altura inferida 28,157 m usando una cota MDT02 de prueba 650,123 m, fuente TOPZ_TERRAIN_INFERRED.
+
+La misma ejecución volvió a pasar la prueba del bucle del jugador con fixture sintético, incluyendo joystick táctil y fail-closed. **Suite principal 53217570309 PASS:** 136/136 pruebas Node, 0 fallos, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.
+
+**No confundir los alcances:** el paquete municipal real ya está publicado y su runtime pasa consultas de dos huellas reales en Chromium; la prueba del movimiento del jugador continúa siendo sintética. **COLL-001 (colisión jugable del jugador contra edificios municipales reales) permanece NOT RUN** hasta probar el bucle en las coordenadas de edificios reales con terreno coherente. Android físico/Xiaomi, rendimiento real, GPU, RAM y temperatura permanecen **NOT RUN**.
+
+Siguiente: preparar una prueba integrada que coloque el jugador en una huella municipal de control, muestree MDT02 en esa misma posición y compruebe que el movimiento queda bloqueado; después validar cobertura y teselas adyacentes. No iniciar vehículos hasta cerrar esta aceptación.
