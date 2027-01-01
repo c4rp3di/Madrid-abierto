@@ -79,7 +79,7 @@ Se generó y verificó localmente el paquete municipal v2:
 | Bloques gzip | 12.599.047 bytes |
 | Archivo `colliders-v2.pack` | 12.641.691 bytes |
 
-Se verificó la cabecera, el manifiesto, los offsets y la descompresión de las 497 teselas. También se comprobó que los 40 controles de contraste aparecen en su tesela y dentro de su polígono. El paquete todavía **no está publicado en el repositorio**.
+El verificador completo `scripts/verify_building_colliders_pack.py` valida cabecera, manifiesto, offsets consecutivos, descompresión gzip de cada tesela, estructura de cada huella y recuentos sin duplicar geometrías repetidas entre teselas. La ejecución local sobre el paquete real terminó PASS con los recuentos de la tabla. También se comprobó que los 40 controles de contraste aparecen en su tesela y dentro de su polígono. El paquete todavía **no está publicado en el repositorio**.
 
 ## Runtime y pruebas
 
