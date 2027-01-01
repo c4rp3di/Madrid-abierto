@@ -1,0 +1,61 @@
+# Madrid Abierto — Matriz de pruebas
+
+**Fecha de creación:** 2027-01-01  
+**Regla:** cada resultado se asocia a una versión, entorno, pasos y evidencia. PASS significa que la prueba concreta se ejecutó y superó; no se extrapola a otros dispositivos o versiones.
+
+## Estados
+
+- **PASS:** ejecutada y superada con evidencia.
+- **FAIL:** ejecutada y fallida.
+- **BLOCKED:** no puede ejecutarse por una dependencia o bloqueo identificado.
+- **NOT RUN:** todavía no ejecutada.
+
+## Matriz inicial
+
+| ID | Área | Prueba | Estado | Evidencia / condición |
+|---|---|---|---|---|
+| GEO-001 | Datos | Inspección del inventario de ocho endpoints 3D Tiles | PASS (investigación previa) | URLs identificadas; no equivale a prueba integrada |
+| GEO-002 | Vertical | Revisar rejilla EGM08-REDNAP y convención h=H+N | PASS (investigación previa) | Interpolación revisada en Madrid ≈ +51.1111268 m |
+| GEO-003 | MDT | Contrastar cuatro puntos de control disponibles | PASS (muestra limitada) | RMSE muestral ≈ 0.1893 m; no prueba exactitud global |
+| GEO-004 | Edificios | Inspección de Multipatch Centro | PASS (inspección de muestra/dataset) | Hallados grupos geométricos que requieren tratamiento; no collider validado |
+| GEO-005 | SIGMA | Ingesta y validación estructural de ZIP SIGMA | PASS (entorno Node previo) | 492,776 entidades; no integrada en el repo |
+| GEO-006 | SIGMA | Roundtrip de paquete y transacción OPFS mock | PASS (sintético/Node previo) | No sustituye almacenamiento real de navegador |
+| APP-001 | Base | Abrir v0.4 en navegador de escritorio | NOT RUN | Repetir sobre archivo exacto del repositorio |
+| APP-002 | Base | Abrir v0.4 en navegador Android | NOT RUN | Registrar dispositivo, navegador y versión |
+| PLAY-001 | Personaje | Movimiento a pie continuo | NOT RUN | Requiere build integrada y prueba de juego |
+| PLAY-002 | Táctil | Joystick: ocho direcciones, diagonales y liberación | NOT RUN | Comprobar ausencia de movimiento fantasma |
+| PLAY-003 | Cámara | Drag-look, límites y coexistencia con joystick | NOT RUN | Verificar que la cámara Cesium no compite |
+| PLAY-004 | Física | Contacto con suelo, pendientes y bordes | BLOCKED | Requiere proveedor de terreno validado |
+| COLL-001 | Colisión | Colisión con edificios y objetos | BLOCKED | Requiere colliders derivados y validados |
+| VEH-001 | Vehículos | Entrar/salir de coche y conducción | BLOCKED | Depende de fases a pie y colisiones |
+| VEH-002 | Movilidad | Moto, bicicleta, patinete, taxi, bus y camión | NOT RUN | Depende del controlador común |
+| AIR-001 | Vuelo | Helicóptero y avión en modo arcade | NOT RUN | Depende de cámara y controlador de vuelo |
+| DATA-001 | Instalador | Descarga reanudable, hash y ZIP corrupto | NOT RUN | Requiere gestor y manifiesto |
+| DATA-002 | Offline | Reinicio sin red usando datos locales | NOT RUN | Requiere instalación completa |
+| SAVE-001 | Persistencia | Guardar, cerrar y reanudar partida | NOT RUN | Requiere SaveGame |
+| PERF-001 | Rendimiento | 30 FPS en escenario normal | NOT RUN | Medición en dispositivo objetivo |
+| PERF-002 | Rendimiento | Sesión prolongada de 30/60 minutos | NOT RUN | Registrar FPS, memoria y errores |
+| NET-001 | Red | Recuperación tras desconexión | NOT RUN | Proxy puede cubrir red; no GPU/táctil |
+
+## Criterios de aceptación objetivo
+
+Son umbrales propuestos, no resultados medidos:
+- 30 FPS sostenidos en uso normal.
+- Perfil reducido ≥24 FPS en escena exigente durante una ventana limitada.
+- Respuesta de controles <100 ms.
+- 0 errores JavaScript no controlados en la sesión de aceptación.
+- Sin crecimiento de memoria injustificado en sesiones de 30 y 60 minutos.
+- Sin pérdida de partida local al recuperar conectividad.
+- Inicio offline tras completar la instalación inicial.
+
+## Reglas de evidencia
+
+Cada prueba futura debe añadir:
+- ID y fecha.
+- Versión/hash del HTML o build.
+- Navegador, dispositivo y sistema operativo.
+- Pasos exactos y resultado esperado/obtenido.
+- Logs, capturas, métricas o artefactos pertinentes.
+- Estado final y limitaciones.
+
+Las pruebas de Node/Linux o sintéticas deben etiquetarse como tales. No declarar PASS de Android, GPU, tacto, batería o temperatura a partir de un proxy o de pruebas de escritorio.
