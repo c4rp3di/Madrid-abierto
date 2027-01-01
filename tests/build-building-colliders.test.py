@@ -1,0 +1,86 @@
+import gzip
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+import shapefile
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "build-building-colliders.py"
+SPEC = importlib.util.spec_from_file_location("build_building_colliders", SCRIPT)
+BUILDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BUILDER)
+
+
+def polygon_ring(x0, y0, x1, y1, z):
+    return [
+        [x0, y0, z, 0], [x1, y0, z, 0], [x1, y1, z, 0],
+        [x0, y1, z, 0], [x0, y0, z, 0],
+    ]
+
+
+def write_zip(path, stem, shape_type, fields, records):
+    base = path.parent / stem
+    writer = shapefile.Writer(str(base), shapeType=shape_type)
+    for name, kind, size, decimals in fields:
+        writer.field(name, kind, size, decimals)
+    for rings, values in records:
+        writer.polyz(rings)
+        writer.record(*values)
+    writer.close()
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for member in base.parent.glob(base.name + ".*"):
+            archive.write(member, member.name)
+
+
+class BuildingColliderBuilderTests(unittest.TestCase):
+    def test_builds_quantized_tiles_and_uses_maximum_relative_height(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            footprints_zip = root / "footprints.zip"
+            heights_zip = root / "heights.zip"
+            output = root / "colliders"
+
+            write_zip(
+                footprints_zip, "01_EDIFICIO_P", shapefile.POLYGONZ,
+                [("ID_3D", "N", 9, 0)],
+                [
+                    ([polygon_ring(440100, 4474100, 440120, 4474120, 680)], [101]),
+                    ([polygon_ring(440200, 4474200, 440220, 4474220, 690)], [202]),
+                ],
+            )
+            write_zip(
+                heights_zip, "ALTURAS_EDIFICIOS", shapefile.POLYGONZ,
+                [("ID_3D", "N", 10, 0), ("ALTURA", "F", 19, 6),
+                 ("Z_HUELLA", "F", 19, 6), ("Z_CAMB_ALT", "F", 19, 6)],
+                [
+                    ([polygon_ring(440100, 4474100, 440120, 4474120, 680)], [101, 5.25, 650, 655.25]),
+                    ([polygon_ring(440100, 4474100, 440120, 4474120, 680)], [101, 7.00, 650, 657.00]),
+                ],
+            )
+
+            manifest = BUILDER.build(footprints_zip, heights_zip, output)
+            self.assertEqual(manifest["crs"], "EPSG:25830")
+            self.assertEqual(manifest["counts"]["footprintFeatures"], 2)
+            self.assertEqual(manifest["counts"]["matchedBuildingIds"], 1)
+            self.assertEqual(manifest["counts"]["missingHeightFootprints"], 1)
+            self.assertEqual(manifest["counts"]["invalidFootprints"], 0)
+            self.assertEqual(manifest["counts"]["tiles"], 1)
+
+            tile_key = manifest["tiles"][0]["tile"]
+            with gzip.open(output / (tile_key + ".json.gz"), "rt", encoding="utf-8") as stream:
+                payload = json.load(stream)
+            self.assertEqual(payload["tile"], tile_key)
+            self.assertEqual(len(payload["features"]), 1)
+            feature = payload["features"][0]
+            self.assertEqual(feature[0], 101)
+            self.assertEqual(feature[1], 700)
+            self.assertEqual(feature[2], [44010000, 447410000, 44012000, 447412000])
+            self.assertEqual(len(feature[3]), 1)
+            self.assertEqual(len(feature[3][0]), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()
