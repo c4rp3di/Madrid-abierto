@@ -74,8 +74,25 @@ if asc.exists():
 # Signed centimetre grid, little-endian, north-to-south rows.
 encoded=np.rint(array*100).astype("<i2")
 binary=encoded.tobytes(order="C")
-out=Path("/tmp/egm96-15-cm-le.bin")
+out=Path("data/geodesia/EGM96_15CM_LE.bin")
+out.parent.mkdir(parents=True,exist_ok=True)
 out.write_bytes(binary)
+metadata={
+ "name":"EGM96 15-minute geoid undulation grid",
+ "source":"https://cdn.proj.org/us_nga_egm96_15.tif",
+ "sourceProvenance":"NGA EGM96, distributed in PROJ-data; public-domain source grid",
+ "license":"Public domain (NGA EGM96)",
+ "sha256":hashlib.sha256(binary).hexdigest(),
+ "bytes":len(binary),
+ "columns":dataset.RasterXSize,
+ "rows":dataset.RasterYSize,
+ "longitudeWestCellCenter":-180.0,
+ "latitudeNorthCellCenter":90.0,
+ "cellSizeDegrees":0.25,
+ "encoding":"signed Int16 centimetres, little-endian; row 0 north; rows north-to-south",
+ "formula":"h_ellipsoidal = H_EGM96 + N_EGM96"
+}
+Path("data/geodesia/EGM96_15CM_LE.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+"\\n")
 print(json.dumps({
  "sources":attempts,"driver":dataset.GetDriver().ShortName,
  "dimensions":{"columns":dataset.RasterXSize,"rows":dataset.RasterYSize},
