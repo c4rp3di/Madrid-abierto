@@ -1029,3 +1029,28 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - **PASS — suites y publicación**: suite #604 (`53317776659`), #605 (`53317790815`) y #606 (`53318149762`) PASS. GitHub Pages #19 (`53317760614`) desplegó el commit `2484749a348d99a9e088a9e636a475399158a62a` con el shader de producción. Chromium móvil #45 y la prueba integrada de juego #29 también PASS en sus commits correspondientes.
 - **Limitación confirmada de textura**: los recursos `shared` inspeccionados para nodos I3S 0, 105 y 213 contienen únicamente `materialDefinitions`; no se encontraron imágenes/materiales con mapas de textura. El esquema sí declara `uv0`, pero no hay una imagen que asociar. Por ello, no se puede afirmar que se haya reutilizado textura de fachada I3S. El shader solo corrige el color negro y conserva el resto del material; la futura apariencia de la geometría propia de Next requiere otra fuente visual/material.
 - **Estado**: fachadas negras **RESOLVED en pruebas remotas y desplegado en Pages**. Material/textura final de la geometría propia de Next **PENDING**. Personaje definitivo **PENDING** (el avatar sigue siendo provisional). Movimiento continuo **PASS en Chromium móvil emulado**, **NOT RUN en Xiaomi físico**. No solicitar aún prueba al usuario: primero completar las mejoras pendientes y las comprobaciones remotas posibles.
+
+
+## Hoja de ruta de apariencia realista de edificios — propuesta recibida 02-01-2027
+
+Se incorpora como dirección de trabajo, sin alterar todavía geometrías, renderer ni paquetes de datos:
+
+1. **Cubiertas con ortofoto**: investigar recortes georreferenciados por bloque en EPSG:25830 y atlas/texturas compartidas. Muestrear la ortofoto con las coordenadas UTM de la geometría de cubierta propia de Next; no reutilizar la geometría I3S. Validar primero un bloque pequeño y comparar textura por bloque frente a color por vértice.
+2. **Materiales de fachada procedurales**: catálogo compacto (ladrillo, revoco/estuco, piedra, vidrio y metal) con pocos programas/materiales compartidos y tinte/selección por edificio. No asignar por distrito sin evidencia; buscar época, tipología y atributos disponibles.
+3. **Huecos y plantas**: investigar si la capa municipal de huellas y/o Catastro contiene un número de plantas fiable y enlazable por ID. Si no existe, no inferir plantas únicamente de la altura salvo como fallback visual explícito. Generar ventanas/portales/cornisas como detalle procedural con LOD y límites de coste.
+4. **Protección patrimonial**: integrar el catálogo oficial de edificios protegidos (geometría, nivel, grado y número de catálogo) como capa de excepciones visuales, después de verificar claves de unión, cobertura y versión. No convertir la protección en una tipología arquitectónica automática.
+5. **Sombreado**: ambient occlusion, suciedad y rugosidad se evaluarán después de validar UV/atlas, normales y geometría. Mantener el número de variantes de shader limitado y probar el rendimiento móvil.
+6. **Fotografías de fachadas**: posponer hasta verificar cobertura urbana, permisos, atribución y compatibilidad de licencia; no incorporar Mapillary ni otras imágenes de calle por suposición.
+
+### Verificaciones de fuentes oficiales
+
+- El IGN confirma que PNOA Máxima Actualidad se distribuye por hojas 1:25.000 en COG y mediante WMS/WMTS; en áreas urbanas con Ortoimágenes Verdaderas publicadas, estas sustituyen la ortofoto PNOA en los servicios. La resolución real y fecha por zona se deben consultar en el estado/catálogo del proyecto, no asumir 10 cm para todo Madrid.
+- El IGN describe las tomas de los vuelos PNOA como **verticales**. Por tanto, las fotos oblicuas de edificios mencionadas en la propuesta no se deben atribuir al vuelo PNOA estándar; requieren identificar otro producto/fuente y su cobertura.
+- El catálogo de edificios protegidos de Madrid está publicado en CSV y SHP; sus metadatos describen nivel, grado de protección y número de catálogo, con licencia CC BY 4.0. Pendiente descargar, inspeccionar campos/CRS y verificar unión espacial/por identificador con las 153.123 huellas.
+- No se ha verificado todavía que la capa de huellas actual incluya `numberOfFloorsAboveGround`, ni un campo equivalente fiable. Tampoco se ha probado que el número de plantas se pueda derivar de Catastro y enlazar sin ambigüedad a todos los edificios.
+
+### Orden de ejecución propuesto
+
+A. Inventario de atributos y licencias (huellas, alturas, Catastro, edificios protegidos, ortofoto PNOA y productos oblicuos); B. prueba de cobertura/resolución de ortofoto en un bloque de Centro y otro de un distrito periférico; C. prototipo de atlas PNOA aplicado exclusivamente a las cubiertas propias de Next; D. materiales procedurales de fachada; E. plantas/ventanas y detalles; F. AO/rugosidad; G. excepciones monumentales y fotografías solo donde haya derechos confirmados.
+
+**Estado:** propuesta incorporada; inventario y pruebas de fuentes **PENDING**. No se ha cambiado el renderer, las mallas, los paquetes MDROOF1/MDCOLV2 ni el shader PBR de corrección de vértices negros. Se conserva la geometría propia de Next como autoridad para cubiertas y fachadas.
