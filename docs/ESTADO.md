@@ -4,22 +4,26 @@
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
 **SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`  
-**Commit de aceptación técnica (código y pruebas):** `d85bc06858efda193c4f63ebb9b0c575d24497df`
+**Último commit de código/pruebas:** `64b429054a33cf215c3824a8e9bdcc0299d1c1cb`
 
 ## Estado ejecutivo
 
 Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git y el motor anterior permanece aislado en Legacy.
 
-**CI principal #482 (`53222888106`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #33 (`53222888099`): PASS**, incluida la integración simultánea de I3S municipal real, WCS IGN MDT02 real y paquete de colisiones municipal real en cinco distritos.
+**CI principal #524 (`53239723559`): PASS**, 144/144 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium, sobre `64b4290`.
 
-El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas se han probado juntos en una misma sesión Chromium móvil emulada en cinco distritos. El jugador ha sido bloqueado en dos controles reales con I3S activo; el runtime también pasa controles en límites verticales y horizontales y en un hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
+**Workflow específico de colisiones #37 (`53238577739`): FAIL por aserciones de recuento obsoletas**, no por fallo de carga o colisión. El paquete regenerado contiene 101.252 IDs con ALTURA enlazada y 51.871 huellas fallback; el test todavía esperaba 130.611 y 22.512. Se actualizaron exclusivamente esas dos expectativas en `tests/browser/building-colliders-real-pack.browser.mjs`.
+
+**Workflow específico #38 (`53239723573`): IN PROGRESS** al registrar esta actualización. En el nuevo commit han pasado: generación del fixture, bloqueo básico, lectura del paquete municipal real en Chromium, colisión integrada con WCS IGN MDT02 real y topología de huecos/límites de tesela. La integración conjunta final I3S + MDT02 + colisionadores seguía ejecutándose. No se declara todavía PASS de esa integración para el paquete regenerado.
+
+La suite integrada anterior #33 (`53222888099`) sí validó la combinación I3S municipal + WCS IGN MDT02 + paquete municipal de la versión anterior en cinco distritos; no debe confundirse con la revalidación en curso del paquete nuevo. Cobertura total de Madrid y aceptación Android físico siguen pendientes.
 
 ## Estado funcional actual
 
 - Next v0.9 arranca en Chromium con CesiumJS; teclado, controles táctiles emulados, cámara y reinicio pasan el smoke test.
 - El terreno IGN MDT02 WCS real se ha cargado y muestreado; nueve teselas reales se reutilizan en la ventana de prueba. La conversión a altura elipsoidal usa la rejilla local EGM08-REDNAP.
 - La capa oficial I3S `MODELADO_3D_MADRID` transmite geometría en cinco zonas de Madrid y coexiste con el WCS real en una misma escena Chromium.
-- El paquete `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas municipales únicas: 130.611 con ALTURA relativa y 22.512 con fallback vertical inferido.
+- El paquete actual `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas municipales únicas: 101.252 con ALTURA relativa y 51.871 con fallback vertical inferido. El binario actual tiene 12.574.135 bytes; su SHA-256 local de generación fue `620962da43319fbccc79afe2497cab7ee554f4b5b54aa25c97a4236c5d7f84b5`.
 - El jugador se detiene dentro del bucle real ante dos huellas municipales reales, una con ALTURA y otra con fallback topZ-terreno, usando muestras WCS reales.
 - Integración simultánea: 266 solicitudes I3S, 196 solicitudes de geometría (67.334.509 bytes por Content-Length), 69 páginas de nodos, 1.050 eventos de tesela visible, cero fallos I3S, dos peticiones WCS HTTP 200 y cero errores JS; los dos controles de colisión pasan con el I3S activo.
 - La prueba topológica del paquete real verifica 6.384 huellas repartidas entre teselas; ID_3D 10047265 bloquea a ambos lados del límite vertical E=430.000 m, ID_3D 10045042 a ambos lados del límite horizontal N=4.480.000 m y el hueco del ID_3D 10044904 no produce colisión.
@@ -29,7 +33,7 @@ El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 hue
 ## Límites y bloqueos
 
 - Streaming I3S: PASS en cinco ventanas de cámara; cobertura visual de todo Madrid y continuidad de todas las capas: **NOT RUN**.
-- Colisiones municipales: PASS en los controles integrados, un límite vertical, un límite horizontal y un hueco real; cobertura de todas las huellas, esquinas y todas las teselas: **NOT RUN**. Multipartes reales: **NOT RUN**; la heurística actual no encontró un caso con dos partes exteriores independientes.
+- Colisiones municipales del paquete regenerado: PASS en controles unitarios Chromium, dos controles con WCS IGN MDT02 real y prueba topológica de límites/huecos. Revalidación integrada simultánea I3S + MDT02 + paquete nuevo: **IN PROGRESS** (workflow #38). Cobertura de todas las huellas, esquinas y todas las teselas: **NOT RUN**. Multipartes reales: **NOT RUN**; la heurística actual no encontró un caso con dos partes exteriores independientes.
 - Coincidencia de bases I3S y MDT02 en coordenadas coincidentes: **NOT RUN**.
 - VCS del WCS MDT02: **INFERRED_FROM_NATIONAL_REFERENCE**; no hay declaración explícita de VCS en la respuesta del servicio.
 - Android físico/Xiaomi, GPU, FPS, RAM, temperatura, batería y rendimiento real: **NOT RUN**.
@@ -62,7 +66,7 @@ No se registra ningún PASS de jugabilidad Android. Chromium móvil emulado no p
 
 ## Registro de cambios
 
-- 2027-01-02: aceptación de colisión municipal real en dos controles; prueba topológica del paquete real para cruces de tesela y huecos; CI principal 137/137 y workflow específico PASS.
+- 2027-01-02: regeneración del paquete MDCOLV2: 101.252 IDs ALTURA y 51.871 fallback. Workflow #37 detectó expectativas antiguas en el test de metadatos; se corrigieron sin tocar el motor ni el binario. En #38 pasan paquete real Chromium, dos controles WCS reales y topología de huecos/límites; integración I3S final pendiente. CI principal #524: 144/144 tests y browser smoke PASS.
 - 2027-01-01: se incorpora este documento como línea base de estado; no se declara código nuevo de motor ni pruebas nuevas de aceptación.
 
 
