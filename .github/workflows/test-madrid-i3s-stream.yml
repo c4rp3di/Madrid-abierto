@@ -26,3 +26,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Load and inspect the official Madrid I3S buildings layer in CesiumJS 1.148.1
         run: node tests/browser/i3s-stream.browser.mjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madrid-i3s-captures
+          path: artifacts/*.png
+          if-no-files-found: warn
+          retention-days: 7
