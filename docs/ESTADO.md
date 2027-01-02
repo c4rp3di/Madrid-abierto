@@ -4,15 +4,15 @@
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
 **SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`  
-**Commit de aceptación técnica (código y pruebas):** `da5b9fb933548b388d1eb32445b16f330ddb5fcb`
+**Commit de aceptación técnica (código y pruebas):** `0f2763ad8f2acfbac5ee4cbd06582d9ee183a310`
 
 ## Estado ejecutivo
 
 Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git y el motor anterior permanece aislado en Legacy.
 
-**CI principal #469 (`53220800406`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #28 (`53220800484`): PASS**, incluida la aceptación del jugador contra dos edificios municipales reales con WCS IGN MDT02 y la nueva prueba topológica sobre el paquete municipal.
+**CI principal #479 (`53222245746`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #32 (`53222245755`): PASS**, incluida la integración simultánea de I3S municipal real, WCS IGN MDT02 real y paquete de colisiones municipal real.
 
-El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas ya se han probado en Chromium móvil emulado. La colisión integrada del jugador ha pasado en dos controles reales; además, el runtime ha pasado un control de cruce entre teselas y otro de hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
+El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas se han probado juntos en una misma sesión Chromium móvil emulada. El jugador ha sido bloqueado en dos controles reales con I3S activo; el runtime también pasa controles en límites verticales y horizontales y en un hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
 
 ## Estado funcional actual
 
@@ -21,6 +21,7 @@ El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 hue
 - La capa oficial I3S `MODELADO_3D_MADRID` transmite geometría en cinco zonas de Madrid y coexiste con el WCS real en una misma escena Chromium.
 - El paquete `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas municipales únicas: 130.611 con ALTURA relativa y 22.512 con fallback vertical inferido.
 - El jugador se detiene dentro del bucle real ante dos huellas municipales reales, una con ALTURA y otra con fallback topZ-terreno, usando muestras WCS reales.
+- Integración simultánea: 266 solicitudes I3S, 196 solicitudes de geometría (67.334.509 bytes por Content-Length), 69 páginas de nodos, 1.050 eventos de tesela visible, cero fallos I3S, dos peticiones WCS HTTP 200 y cero errores JS; los dos controles de colisión pasan con el I3S activo.
 - La prueba topológica del paquete real verifica 6.384 huellas repartidas entre teselas; ID_3D 10047265 bloquea a ambos lados del límite vertical E=430.000 m, ID_3D 10045042 a ambos lados del límite horizontal N=4.480.000 m y el hueco del ID_3D 10044904 no produce colisión.
 - El flag `?collisions=1` sigue optativo; no se activa por defecto hasta cerrar aceptación más amplia.
 - La evidencia de datum vertical REDNAP del WCS y la altura topZ usada por fallback continúa **INFERRED**, no declarada explícitamente por los servicios.
@@ -638,3 +639,23 @@ Se amplía `tests/building-colliders-real-topology.test.mjs` para buscar control
 La búsqueda heurística no encontró una huella real con dos partes exteriores independientes que pudiera servir como control multipartes colisionable (`realMultipartChecks=0`). Esto se registra como **NOT RUN**, no como ausencia demostrada de multipartes en el dataset. Las pruebas unitarias sintéticas de multipartes siguen cubriendo el algoritmo, pero la aceptación con una geometría municipal multipartes real queda pendiente.
 
 La primera versión de esta ampliación falló porque exigía que existiera un control multipartes real; se retiró esa suposición y el test ahora informa explícitamente la cobertura no encontrada. No fue un fallo del runtime de colisiones. **Suite principal #474 (`53221529725`): PASS, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.** Workflow específico #30: PASS.
+
+
+## Iteración 2027-01-02 — integración simultánea I3S + MDT02 + colisiones
+
+Se añade `tests/browser/madrid-real-world-collision.browser.mjs` al workflow específico. La prueba abre Next v0.9 con `?test=1&i3s=1&collisions=1` y usa en la misma sesión:
+- I3S oficial `MODELADO_3D_MADRID` servido por el Geoportal.
+- WCS IGN MDT02 real de 2 m (la prueba solo añade CORS mediante Playwright; no sintetiza el cuerpo).
+- Paquete municipal real `data/buildings/colliders-v2.pack` de 12.641.691 bytes y 497 teselas.
+
+**Workflow específico de colisiones #32 (`53222245755`): PASS**, Chromium móvil emulado 412×915 DPR2:
+- 266 solicitudes I3S; 196 de geometría, 67.334.509 bytes por Content-Length y 69 páginas de nodos.
+- 1.050 eventos de tesela visible; cero teselas I3S fallidas y cero errores JavaScript.
+- Dos solicitudes WCS reales, ambas HTTP 200.
+- Centro, ID_3D `10076933`: ALTURA relativa 2,93 m; el jugador se detiene tras 0,465 m, velocidad final 0 y bloqueo registrado para ese ID.
+- Vallecas, ID_3D `10058541`: fallback topZ-terreno inferido; el jugador se detiene tras 0,310 m, velocidad final 0 y bloqueo registrado para ese ID.
+- En ambos controles el I3S permanece `ready`; el segundo control registra 1.050 eventos visibles.
+
+La primera ejecución conjunta no registró el ID de bloqueo esperado en el control Centro. Se ajustó el harness para confirmar que la entrada `forward` estaba activa y ampliar la ventana de observación a 1,4 s; la repetición pasó. No se modificó el motor para obtener ese resultado.
+
+**Suite principal #479 (`53222245746`): PASS**, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Android físico/Xiaomi, rendimiento real y cobertura completa municipal siguen **NOT RUN**.
