@@ -1,65 +1,67 @@
 # Madrid Abierto — Estado del proyecto
 
-**Fecha:** 2027-01-01  
+**Fecha:** 2027-01-02  
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
-**SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`
+**SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`  
+**HEAD de documentación y pruebas:** `da5b9fb933548b388d1eb32445b16f330ddb5fcb`
 
 ## Estado ejecutivo
 
-Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git, no como copias HTML paralelas. El motor Legacy permanece separado.
+Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git y el motor anterior permanece aislado en Legacy.
 
-La corrección v0.9 aborda los seis hallazgos de la revisión del 01-01-2027: exclusión del avatar en el muestreo de alturas, límite de ascenso por muestra, etiquetas correctas de desplazamiento lateral, sombra sobre la cota del suelo, aviso para `file://` y remuestreo al reiniciar.
+**CI principal #469 (`53220800406`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #28 (`53220800484`): PASS**, incluida la aceptación del jugador contra dos edificios municipales reales con WCS IGN MDT02 y la nueva prueba topológica sobre el paquete municipal.
 
-**CI verificada:** run #75 (`53185957666`), commit `2f1b2901e2fe59bf5ddbb99244e0ddc3ac34e63d`: **70/70 pruebas Node PASS**, **InputRouter BROWSER PASS** y **INDEX v0.9 BROWSER PASS** en Chromium headless. La prueba utiliza CesiumJS real, pero respuestas simuladas para los tilesets y OSM.
+El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas ya se han probado en Chromium móvil emulado. La colisión integrada del jugador ha pasado en dos controles reales; además, el runtime ha pasado un control de cruce entre teselas y otro de hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
 
 ## Estado funcional actual
 
-- Página Next v0.9 arranca en Chromium con CesiumJS y crea el avatar.
-- Movimiento con teclado, botones direccionales y cámara drag-look comprobado con servicios geográficos simulados.
-- Las pruebas cubren la llamada de muestreo con las cinco entidades del avatar excluidas y el rechazo de subidas mayores de 0,45 m por muestra.
-- La cruceta se anuncia como desplazamiento lateral, que es lo que hace el controlador.
-- La sombra usa la altura del suelo y se actualiza al cambiarla.
-- Al abrir por `file://` se muestra una advertencia indicando que se necesita HTTP(S).
-- Reiniciar vuelve a muestrear el suelo; se espera a que termine una muestra en curso antes de solicitar la nueva.
-- `src/game/terrain-runtime.js` integra el MDT02 con rejilla EGM08-REDNAP y convierte sus cotas a WGS84 elipsoidal; el smoke test integrado renderiza la malla, aunque sus respuestas WCS siguen simuladas.
+- Next v0.9 arranca en Chromium con CesiumJS; teclado, controles táctiles emulados, cámara y reinicio pasan el smoke test.
+- El terreno IGN MDT02 WCS real se ha cargado y muestreado; nueve teselas reales se reutilizan en la ventana de prueba. La conversión a altura elipsoidal usa la rejilla local EGM08-REDNAP.
+- La capa oficial I3S `MODELADO_3D_MADRID` transmite geometría en cinco zonas de Madrid y coexiste con el WCS real en una misma escena Chromium.
+- El paquete `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas municipales únicas: 130.611 con ALTURA relativa y 22.512 con fallback vertical inferido.
+- El jugador se detiene dentro del bucle real ante dos huellas municipales reales, una con ALTURA y otra con fallback topZ-terreno, usando muestras WCS reales.
+- La prueba topológica del paquete real verifica 6.384 huellas repartidas entre teselas; el edificio ID_3D 10047265 bloquea a ambos lados del límite E=430.000 m y el hueco del ID_3D 10044904 no produce colisión.
+- El flag `?collisions=1` sigue optativo; no se activa por defecto hasta cerrar aceptación más amplia.
+- La evidencia de datum vertical REDNAP del WCS y la altura topZ usada por fallback continúa **INFERRED**, no declarada explícitamente por los servicios.
 
 ## Límites y bloqueos
 
-- Los seis fallos se han corregido a nivel de código y cubierto con pruebas automatizadas; todavía no se han reproducido ni validado con los datos municipales reales.
-- Edificios I3S oficiales: streaming real observado en cinco zonas de Madrid en Chromium móvil emulado; otras capas, cobertura total y OSM completo: **NOT RUN**.
-- Comparación de rejillas EGM96 y EGM08-REDNAP: **PASS** en ocho puntos (diferencia de ondulación −0,613 a −0,820 m). La coincidencia real entre bases I3S y MDT02 sigue **NOT RUN**; el VCS REDNAP del WCS continúa inferido.
-- Colisiones físicas: **BLOCKED**.
-- Android, pantalla táctil real, GPU, RAM, temperatura y rendimiento Xiaomi: **NOT RUN**.
-- Vehículos, tráfico, peatones, guardado e instalador offline-first: **NOT RUN**.
+- Streaming I3S: PASS en cinco ventanas de cámara; cobertura visual de todo Madrid y continuidad de todas las capas: **NOT RUN**.
+- Colisiones municipales: PASS en los controles integrados y topológicos enumerados; cobertura de todas las huellas, esquinas y todas las teselas: **NOT RUN**.
+- Coincidencia de bases I3S y MDT02 en coordenadas coincidentes: **NOT RUN**.
+- VCS del WCS MDT02: **INFERRED_FROM_NATIONAL_REFERENCE**; no hay declaración explícita de VCS en la respuesta del servicio.
+- Android físico/Xiaomi, GPU, FPS, RAM, temperatura, batería y rendimiento real: **NOT RUN**.
+- Vehículos, tráfico, peatones, persistencia e instalador offline-first: **NOT RUN**. No iniciar vehículos hasta cerrar estabilidad a pie, terreno, edificios y navegación.
 
 ## Fases
 
 | Fase | Estado | Motivo / siguiente condición |
 |---|---|---|
-| 0 — Base Next | PASS en smoke test Chromium simulado | Falta aceptación con datos municipales reales y dispositivo |
-| 1 — Juego a pie | Integración básica PASS en Chromium simulado | Falta tacto Android y movimiento sobre geometría real |
-| 2 — Terreno y colisiones | BLOCKED | Integrar MDT, resolver datum y validar colliders |
-| 3 — Primer coche | BLOCKED | Depende de fases 1 y 2 |
-| 4 — Movilidad terrestre ampliada | NOT RUN | Depende del sistema común y primer coche |
+| 0 — Base Next | PASS en Chromium/CI | Falta aceptación Android |
+| 1 — Juego a pie | PASS parcial en Chromium con controles emulados | Falta tacto y rendimiento en dispositivo físico |
+| 2 — Terreno y colisiones | PASS parcial con fuentes municipales reales en Chromium | Ampliar controles/cobertura y validar Android |
+| 3 — Primer coche | BLOCKED | No iniciar hasta cerrar aceptación a pie/terreno/edificios |
+| 4 — Movilidad terrestre ampliada | NOT RUN | Depende de la fase 3 |
 | 5 — Vuelo arcade | NOT RUN | Depende de control y cámara estables |
 | 6 — Mundo vivo | NOT RUN | Prioridad posterior |
-| 7 — Instalador y persistencia | NOT RUN | Diseñar e implementar tras fijar manifiesto |
-| 8 — Optimización y aceptación | NOT RUN | Requiere build integrada y pruebas en dispositivos |
+| 7 — Instalador y persistencia | NOT RUN | Diseñar tras fijar manifiesto y arquitectura |
+| 8 — Optimización y aceptación | IN PROGRESS | Falta perfilado y aceptación en Android físico |
 
 ## Pruebas de dispositivo
 
-No se registra ningún PASS de jugabilidad Android. Los resultados Chromium/Node no prueban tacto real, GPU, rendimiento, batería, RAM ni temperatura. ApkRunner se reservará para una build preparada y una secuencia compacta de pruebas táctiles.
+No se registra ningún PASS de jugabilidad Android. Chromium móvil emulado no prueba GPU, memoria, temperatura, batería ni respuesta táctil física. ApkRunner/Xiaomi se reservará para una build preparada y una secuencia compacta de aceptación.
 
 ## Próximas tareas
 
-1. Contrastar cotas de base I3S y MDT02 en coordenadas coincidentes con fuente de alturas real.
-2. Integrar huellas 2D municipales enlazadas por `ID_3D` para construir colliders CPU locales; no depender de `Scene.pickFromRay` privado.
-3. Completar la cobertura I3S fuera de las cinco ventanas ya probadas y verificar otras capas municipales/OSM.
-4. Validar el núcleo a pie, GPU, memoria y controles en Android físico antes de iniciar el primer coche.
+1. Ampliar controles municipales reales: esquinas, huecos, multipartes, límites horizontales/verticales y transiciones entre varias teselas.
+2. Verificar estabilidad conjunta de streaming WCS, I3S, cámara y jugador durante recorridos más largos.
+3. Medir carga de teselas, latencia, memoria y FPS; optimizar solo con métricas.
+4. Ejecutar aceptación compacta en Android físico antes de habilitar colisiones por defecto o empezar vehículos.
 
 ## Registro de cambios
 
+- 2027-01-02: aceptación de colisión municipal real en dos controles; prueba topológica del paquete real para cruces de tesela y huecos; CI principal 137/137 y workflow específico PASS.
 - 2027-01-01: se incorpora este documento como línea base de estado; no se declara código nuevo de motor ni pruebas nuevas de aceptación.
 
 
@@ -608,3 +610,16 @@ La prueba no sustituye aceptación en Android físico. La etiqueta vertical REDN
 | Vehículos | NOT RUN | No iniciar hasta cerrar aceptación a pie/terreno |
 
 **Estimación revisada:** quedan aproximadamente 3–4 iteraciones para cerrar el núcleo explorable a pie antes de vehículos: (1) ampliar controles y límites/teselas, (2) estabilidad conjunta de streaming, cámara y jugador, (3) optimización y regresiones, (4) aceptación compacta en Android. El margen sigue siendo 3–5 según hallazgos del dispositivo. Esta estimación no incluye el desarrollo posterior de vehículos, vuelo, mundo vivo ni persistencia/instalador.
+
+
+## Iteración 2027-01-02 — topología real y continuidad entre teselas de colisión
+
+Se añade `tests/building-colliders-real-topology.test.mjs`, que abre el paquete municipal MDCOLV2 publicado, descomprime las 497 teselas y ejecuta el runtime CPU contra geometrías municipales reales.
+
+**Workflow específico de colisiones #28 (`53220800484`): PASS.**
+- 153.123 huellas únicas; 6.384 ID_3D aparecen repartidos en más de una tesela.
+- Cruce real de límite: ID_3D `10047265`, límite E=430.000 m, N=4.480.617,69 m. El runtime devuelve `blocked` para el mismo edificio en las teselas `429_4480` y `430_4480`.
+- Hueco real: ID_3D `10044904`, punto E=429.404,84 m, N=4.479.941,49 m. El runtime devuelve `clear`, evitando una colisión falsa dentro del hueco.
+- Se mantienen PASS los dos controles anteriores de movimiento del jugador: ID_3D `10076933` con ALTURA relativa y `10058541` con fallback topZ-terreno; ambos usan WCS IGN MDT02 real HTTP 200 y terminan con velocidad del jugador igual a cero.
+
+**CI principal #469 (`53220800406`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba topológica valida runtime/paquete, no un recorrido físico continuo del jugador por todos los límites. Multipartes, esquinas y cobertura completa siguen pendientes de controles adicionales. Android físico/Xiaomi y rendimiento Android permanecen **NOT RUN**.
