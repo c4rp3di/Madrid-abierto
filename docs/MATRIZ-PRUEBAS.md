@@ -260,3 +260,13 @@ Los primeros fallos de la prueba integrada fueron del propio test harness (conve
 | CI-019 | Automatización | Suite principal y pruebas específicas tras ampliar límites en ambos ejes | PASS | Run #474 `53221529725`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow de colisiones #30 `53221529736`: PASS, incluyendo dos límites de tesela, hueco real y aceptación jugador+WCS. |
 
 **Alcance:** se han probado consultas CPU del runtime a ambos lados de dos límites de tesela reales y en un hueco real. No se ha probado movimiento continuo del jugador atravesando todos los límites ni esquinas de cuatro teselas. La aceptación de multipartes con una geometría municipal real sigue **NOT RUN**.
+
+
+## Integración simultánea de fuentes reales y colisión del jugador (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| INTEG-002 | Integración real | I3S Madrid + WCS IGN MDT02 + paquete MDCOLV2 + jugador en una misma sesión | PASS (Chromium móvil emulado) | Workflow específico #32 `53222245755`: 266 solicitudes I3S, 196 geometrías/67.334.509 bytes, 69 node pages, 1.050 eventos visibles, 0 teselas fallidas, 2 WCS HTTP 200 y 0 errores JS. ID_3D 10076933 se bloquea tras 0,465 m; ID_3D 10058541 tras 0,310 m; velocidad final 0 en ambos. |
+| CI-020 | Automatización | Suite principal y aceptación integrada de las tres fuentes reales | PASS | Run #479 `53222245746`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow específico #32 PASS. |
+
+**Alcance:** INTEG-002 demuestra coexistencia de las tres fuentes y colisión de dos controles reales en Chromium móvil emulado. No es aceptación en Android físico, no demuestra cobertura total de Madrid ni estabilidad prolongada en recorridos largos. VCS vertical y fallback topZ-terreno mantienen evidencia **INFERRED** donde ya estaba documentado.
