@@ -128,8 +128,33 @@ try{
     const bytes=await response.body();
     const head=Array.from(bytes.slice(0,32));
     let json=null;
+    let geometryBinarySummary=null;
+    if(entry.kind==='geometry' && bytes.length>=8){
+     const vertexCount=bytes.readUInt32LE(0),featureCount=bytes.readUInt32LE(4);
+     const positionOffset=8,positionBytes=vertexCount*12;
+     const normalOffset=positionOffset+positionBytes,normalBytes=vertexCount*12;
+     const uvOffset=normalOffset+normalBytes,uvBytes=vertexCount*8;
+     const colorOffset=uvOffset+uvBytes,colorBytes=vertexCount*4;
+     const featureOffset=colorOffset+colorBytes,featureBytes=featureCount*16;
+     const expectedBytes=featureOffset+featureBytes;
+     const positionsMin=[Infinity,Infinity,Infinity],positionsMax=[-Infinity,-Infinity,-Infinity];
+     let normalLengthMin=Infinity,normalLengthMax=0,normalLengthSum=0;
+     const colorCounts=new Map();
+     for(let v=0;v<vertexCount;v++){
+      for(let c=0;c<3;c++){
+       const value=bytes.readFloatLE(positionOffset+v*12+c*4);
+       if(Number.isFinite(value)){positionsMin[c]=Math.min(positionsMin[c],value);positionsMax[c]=Math.max(positionsMax[c],value)}
+      }
+      const nx=bytes.readFloatLE(normalOffset+v*12),ny=bytes.readFloatLE(normalOffset+v*12+4),nz=bytes.readFloatLE(normalOffset+v*12+8);
+      const length=Math.hypot(nx,ny,nz);
+      normalLengthMin=Math.min(normalLengthMin,length);normalLengthMax=Math.max(normalLengthMax,length);normalLengthSum+=length;
+      const color=[bytes[colorOffset+v*4],bytes[colorOffset+v*4+1],bytes[colorOffset+v*4+2],bytes[colorOffset+v*4+3]].join(',');
+      colorCounts.set(color,(colorCounts.get(color)||0)+1);
+     }
+     geometryBinarySummary={vertexCount,featureCount,expectedBytes,actualBytes:bytes.length,byteLayoutMatches:expectedBytes===bytes.length,attributeOffsets:{position:positionOffset,normal:normalOffset,uv0:uvOffset,color:colorOffset,featureAttributes:featureOffset},positionMin:positionsMin,positionMax:positionsMax,normalLength:{min:normalLengthMin,max:normalLengthMax,mean:normalLengthSum/vertexCount},distinctVertexColors:colorCounts.size,mostCommonVertexColors:[...colorCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12)};
+    }
     if((response.headers()['content-type']||'').includes('json')){try{json=JSON.parse(bytes.toString('utf8'))}catch{}}
-    return {kind:entry.kind,url:resourceUrl,httpStatus:response.status(),contentType:response.headers()['content-type']||null,contentLength:bytes.length,first32Bytes:head,jsonKeys:json?Object.keys(json):null,jsonPreview:json?JSON.stringify(json).slice(0,1800):null};
+    return {kind:entry.kind,url:resourceUrl,httpStatus:response.status(),contentType:response.headers()['content-type']||null,contentLength:bytes.length,first32Bytes:head,geometryBinarySummary,jsonKeys:json?Object.keys(json):null,jsonPreview:json?JSON.stringify(json).slice(0,1800):null};
    }catch(error){return {kind:entry.kind,error:String(error?.message||error)}}
   }));
   return {id,resources:results};
