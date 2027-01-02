@@ -941,3 +941,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Suite principal #569 (`53244079377`) **PASS**; #570 (`53244082885`) **PASS**; #571 (`53244161368`) **PASS**.
 - Integración de terreno real #24 (`53244079435`) **PASS**; streaming I3S #19 (`53244079405`) **PASS**.
 - La nueva inspección de atributos geométricos I3S #20 (`53244273939`) estaba ejecutándose para extraer `normalReferenceFrame` y los descriptores de los buffers. La suite principal #572 (`53244273892`) también estaba en ejecución.
+
+
+### Confirmación de estructura de normales I3S (2027-01-02)
+
+- La extracción de metadatos de la prueba #20 (`53244273939`) **PASS**. El esquema geométrico por defecto declara triángulos con atributos `position: Float32x3`, `normal: Float32x3`, `uv0: Float32x2`, `color: UInt8x4`; el orden de atributos es position/normal/uv0/color. `normalReferenceFrame=earth-centered`, con `vertexCRS=indexCRS=EPSG:4326`.
+- Hay dos definiciones de buffer: una explícita con posición/normales/UV/color y otra comprimida Draco que declara los mismos atributos más `feature-index`. Por tanto, el servicio sí declara normales; no se puede atribuir todavía el sombreado oscuro a ausencia de normales.
+- Las capturas baseline de #20 fueron generadas con cámara elevada (1.500m) y se inspeccionarán por separado. El siguiente test extrae el JSON del nodo raíz para localizar recursos reales de geometría y verificar los atributos de los datos servidos, no solo el esquema declarado.
