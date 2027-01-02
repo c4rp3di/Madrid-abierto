@@ -46,7 +46,7 @@ def write_zip(path, stem, shape_type, fields, records):
 
 
 class BuildingColliderBuilderTests(unittest.TestCase):
-    def test_builds_quantized_tiles_and_uses_maximum_relative_height(self):
+    def test_builds_quantized_tiles_and_only_trusts_geometrically_matched_heights(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             footprints_zip = root / "footprints.zip"
@@ -68,6 +68,8 @@ class BuildingColliderBuilderTests(unittest.TestCase):
                 [
                     ([polygon_ring(440100, 4474100, 440120, 4474120, 680)], [101, 5.25, 650, 655.25]),
                     ([polygon_ring(440100, 4474100, 440120, 4474120, 680)], [101, 7.00, 650, 657.00]),
+                    # ID_3D points to 101, but the polygon is fully inside footprint 202.
+                    ([polygon_ring(440200, 4474200, 440220, 4474220, 690)], [101, 12.0, 678, 690.0]),
                 ],
             )
 
@@ -75,6 +77,10 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             self.assertEqual(manifest["crs"], "EPSG:25830")
             self.assertEqual(manifest["counts"]["footprintFeatures"], 2)
             self.assertEqual(manifest["counts"]["matchedBuildingIds"], 1)
+            self.assertEqual(manifest["counts"]["assignedHeightPatches"], 3)
+            self.assertEqual(manifest["counts"]["trustedHeightPatches"], 2)
+            self.assertEqual(manifest["counts"]["reassignedHeightPatches"], 1)
+            self.assertEqual(manifest["counts"]["ambiguousHeightPatches"], 0)
             self.assertEqual(manifest["counts"]["heightIdsWithoutFootprint"], 0)
             self.assertEqual(manifest["counts"]["heightArithmeticMismatchCount"], 0)
             self.assertEqual(manifest["counts"]["missingHeightFootprints"], 1)
@@ -97,6 +103,7 @@ class BuildingColliderBuilderTests(unittest.TestCase):
             fallback_feature = payload["features"][1]
             self.assertEqual(fallback_feature[0], 202)
             self.assertEqual(fallback_feature[1], 0)
+            self.assertEqual(fallback_feature[1], 0, "ALTURA con ID_3D incorrecto no debe contaminar la altura relativa")
             self.assertEqual(fallback_feature[2], 69000)
 
             pack_bytes = (output / "colliders-v2.pack").read_bytes()
