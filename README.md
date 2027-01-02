@@ -20,8 +20,9 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 - Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable. Rejilla EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; la cota WCS ortométrica se convierte a altura elipsoidal WGS84. El VCS del WCS no está declarado explícitamente y se mantiene como inferido.
 - Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID`, convertida desde EGM96 con la rejilla local. Streaming real validado en cinco distritos.
 - Integración simultánea: I3S real + WCS MDT02 real + paquete municipal de colisiones en una sesión Chromium móvil emulada de cinco distritos. 365 solicitudes I3S, 276 geometrías (94.005.811 bytes), 88 páginas de nodos, 5/5 respuestas WCS HTTP 200, 5 teselas de colisión cargadas, cero fallos I3S y cero errores JS.
-- Colisión del jugador verificada contra dos edificios reales: ID_3D `10076933` (ALTURA relativa) e ID_3D `10058541` (fallback vertical inferido). También se han probado límites de tesela verticales y horizontales y un hueco interior real. Las colisiones siguen optativas hasta completar más aceptación.
-- No se ha demostrado alineación vertical de las bases de todos los edificios I3S con el MDT02. No se debe atribuir datum oficial al fallback topZ-terreno.
+- Colisión del jugador verificada en dos controles reales y cinco distritos en Chromium móvil emulado. El paquete MDCOLV2 v2 sigue optativo; una auditoría posterior encontró que el ID_3D de la unión de alturas puede no corresponder a la huella geométrica, por lo que su atribución vertical global debe regenerarse antes de aceptarla para toda la ciudad.
+- Cubiertas: 492.776 parches de cambio de altura con múltiples niveles. Se ha añadido un builder MDROOF1 que reasigna por solape geométrico, recorta a la huella y descarta ambigüedades, más un sampler local de solo lectura. Builder/runtime pasan fixtures; todavía no está conectado a escalada ni movimiento sobre cubiertas.
+- Los datums verticales de Z_CAMB_ALT y del WCS MDT02 no se declaran conjuntamente de forma explícita; la altura sobre terreno se mantiene INFERRED. No se ha demostrado alineación vertical de todas las bases I3S con MDT02.
 
 ## Historial Next
 
