@@ -714,3 +714,22 @@ El archivo MDROOF1 de 31,3 MB se ha generado y verificado en el entorno de traba
 - URL pública: https://c4rp3di.github.io/Madrid-abierto/
 - Workflow de despliegue #2: [53228518521](https://github.com/c4rp3di/Madrid-abierto/actions/runs/53228518521), commit `f1e03e4ea21e2f06e153bb28817d613c4965921b`: **PASS**. Configuración de Pages, subida del artefacto estático (15.446.979 bytes) y despliegue confirmados; GitHub reportó `success` y devolvió la URL anterior.
 - Publicación configurada para actualizarse en cambios de `index.html`, `src/**` y `data/**` en `main`, además de ejecución manual.
+
+
+## Aceptación Android real y finalización de instalación MDT02 (2027-01-02)
+
+El usuario aportó un diagnóstico nuevo capturado en el Xiaomi 23078PND5G (Android 15, WebView/Chromium 159, viewport 406×727, DPR 3) mientras ejecutaba la URL pública de GitHub Pages.
+
+**Android físico — runtime inicial y streaming: PASS.**
+- `gameplay.ready=true` en modo third-person-walking; WebGL 2.0 / OpenGL ES 3.0 disponible.
+- Terreno listo: 9 teselas activas de la zona actual; el manifiesto municipal conserva 707 teselas y unos 247,45 MB estimados.
+- I3S oficial `MODELADO_3D_MADRID` listo, CRS vertical declarado `EGM96_height` / WKID 5773; 234 teselas cargadas, 88 descargadas, 0 fallidas y sin errores. `tilesVisible=224583` es un contador acumulado de eventos `tileVisible`, no 224.583 teselas únicas.
+- Se registran 7.734 frames. El jugador se encuentra en latitud 40.417036, longitud -3.703094, con cota ortométrica 649,66 m y elipsoidal 700,8 m. La cámara informa 703,7 m; estos valores corresponden a posiciones/alturas distintas y no son por sí solos una prueba de alineación de edificios.
+
+**Instalación offline MDT02 — PASS en ejecución Android real.** El último evento confirma 707/707 teselas procesadas, 698 descargadas durante esta ejecución y 0 fallidas. El instalador inspecciona las claves existentes antes de descargar; por diferencia, 9 teselas ya estaban almacenadas y se omitieron. La implementación persiste teselas en OPFS cuando está disponible y usa IndexedDB como alternativa. El informe no identifica qué backend eligió este dispositivo, ni incluye una prueba de recarga sin conexión; la persistencia tras reinicio/uso offline sigue **NOT RUN**.
+
+El estado `totals` del diagnóstico muestra contadores cero que son distintos de `buildings` y `terrain`; no deben interpretarse como ausencia de carga. La telemetría específica de I3S y los eventos de instalación sí registran actividad.
+
+**Suite principal #514 (`53229166672`): PASS.** Job `node-tests` completado con éxito: pruebas unitarias/integración, browser interaction smoke test e INDEX v0.9 browser integration smoke test, todos completados sin fallos.
+
+**Pendiente de aceptación geoespacial:** la prueba Android confirma ejecución, streaming I3S y preparación/instalación MDT02, pero no mide bases de edificios reales contra MDT02 en las mismas coordenadas. La asignación general de alturas de `MDCOLV2` sigue pendiente de regeneración geométrica; VCS de WCS MDT02 continúa INFERRED. La prueba Android de colisión jugable, rendimiento sostenido, cierre/reapertura y funcionamiento offline real no se consideran completados por este diagnóstico.
