@@ -848,3 +848,11 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - El streaming I3S #17 (`53243169732`) y la integración I3S + WCS real #20 (`53243169758`) seguían en ejecución al último chequeo; no atribuirles PASS hasta la conclusión.
 - Publicación Pages #11 (`53243167308`) **FAIL** en la acción `deploy-pages` después de crear el deployment: mensaje de plataforma “Deployment failed, try again later”. El empaquetado y subida del artefacto `github-pages` sí fueron correctos (15.378.886 bytes). Pages #12 (`53243336369`) se estaba ejecutando para el commit posterior; comprobar si resuelve el fallo transitorio antes de reintentar manualmente.
 - La variante combinada `normals-bright` #11 (`53243096525`) **PASS técnico** (capturas y logs generados), pero usó cámara a 850m y luz de escena, no el encuadre 1.500m ni `tileset.lightColor` HDR directo. No usar como aceptación visual. La prueba correcta es #14 (`53243336407`), en curso en el último chequeo.
+
+
+### Baseline a escala urbana con cámara corregida (2027-01-02)
+
+- Workflow I3S #17 (`53243169732`) **PASS** con cámara a 1.500m / pitch -55°. Informe: 76 tilesLoaded, 727 eventos visibles, 182 peticiones de geometría (65.845.934 bytes), 83 node pages, cero tilesFailed, cero errores JS y cero peticiones I3S no exitosas. Cinco distritos con deltas visibles positivos: Centro 152, Fuencarral-El Pardo 60, Hortaleza 104, Villa de Vallecas 50, Latina 76. El informe confirma cámara final 1.500m.
+- Artefacto visual `madrid-i3s-captures` ID `18443261928`; capturas Centro y cuatro distritos revisadas. A escala urbana, la geometría se ve con grandes caras muy oscuras/negras y fragmentos azules; la apariencia continúa **FAIL visual**. El azul de fondo se debe a que el test enruta OSM a una imagen PNG vacía para estabilizar la prueba; no representa la capa de edificios.
+- La captura ya es válida para juzgar el renderizado a escala de ciudad; el problema no se debe a que la cámara de prueba estuviera pegada a las cubiertas.
+- La variante de iluminación que falta probar correctamente es `calculateNormals=true` + `layer.tileset.lightColor=(10,10,10)` aplicada directamente al tileset I3S. Workflow #14 (`53243336407`) en curso al último chequeo.
