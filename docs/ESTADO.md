@@ -881,3 +881,11 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - La variante #14, con `tileset.lightColor=(10,10,10)`, también mejora modestamente Centro (luminancia media 50,2; <40: 52,5%), pero no mejora de forma consistente Fuencarral, Hortaleza, Latina y Villa de Vallecas. La luz intensa ayuda parcialmente, pero no basta para aceptación.
 - Se añadieron dos pruebas controladas, solo TEST_MODE y a 1.500m: `no-symbology` (aislar la simbología) y `normals-backface` (normales calculadas y `tileset.backFaceCulling=false`). Commits: `43a98a9323ef8bb5a90a9240b7e694d78093ad20`, `119a16508d9eca5ed633b8dddd3666d2854734d1`, `e4e16b94011f9e090c63444e99e2e191e288b829`.
 - No se cambia producción. Próximo análisis: comparar ambas capturas por distrito y comprobar si la simbología o las caras traseras explican los parches negros. Si ninguna resuelve, analizar directamente recursos I3S (normales/materiales/índices de geometría) de nodos reales.
+
+
+### Diagnóstico de reintento de GitHub Pages (2027-01-02)
+
+- Pages #13 (`53243648047`) falló en `deploy-pages` al recuperar metadatos de artefactos; el log indica fallo de lectura de metadatos y después detecta dos artefactos `github-pages` con el mismo nombre. La preparación y subida del sitio sí terminaron correctamente.
+- Se reintentó solo el job fallido, pero eso volvió a subir un segundo artefacto con el mismo nombre y confirmó el conflicto. No repetir reintentos parciales del job `deploy` para ese run.
+- El despliegue Pages #12 (`53243336369`) sigue siendo el último despliegue confirmado **PASS**. El commit #13 contenía solo cambios de diagnóstico TEST_MODE, por lo que la versión publicada anteriormente mantiene la funcionalidad de producción. No se altera ni se revierte el código del juego por este problema externo de despliegue.
+- En el momento de la consulta, la página pública de estado de GitHub mostraba los componentes Actions y Pages como operativos; la evidencia directa del fallo sigue siendo el error de metadatos/artifact del propio job. Fuente de estado: https://www.githubstatus.com/
