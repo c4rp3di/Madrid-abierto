@@ -4,15 +4,15 @@
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
 **SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`  
-**Commit de aceptación técnica (código y pruebas):** `0f2763ad8f2acfbac5ee4cbd06582d9ee183a310`
+**Commit de aceptación técnica (código y pruebas):** `d85bc06858efda193c4f63ebb9b0c575d24497df`
 
 ## Estado ejecutivo
 
 Next v0.9 es la única página ejecutable de la rama principal. Las versiones v0.4–v0.8 se conservan como hitos de Git y el motor anterior permanece aislado en Legacy.
 
-**CI principal #479 (`53222245746`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #32 (`53222245755`): PASS**, incluida la integración simultánea de I3S municipal real, WCS IGN MDT02 real y paquete de colisiones municipal real.
+**CI principal #482 (`53222888106`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS en Chromium. **Workflow específico de colisiones #33 (`53222888099`): PASS**, incluida la integración simultánea de I3S municipal real, WCS IGN MDT02 real y paquete de colisiones municipal real en cinco distritos.
 
-El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas se han probado juntos en una misma sesión Chromium móvil emulada. El jugador ha sido bloqueado en dos controles reales con I3S activo; el runtime también pasa controles en límites verticales y horizontales y en un hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
+El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 huellas se han probado juntos en una misma sesión Chromium móvil emulada en cinco distritos. El jugador ha sido bloqueado en dos controles reales con I3S activo; el runtime también pasa controles en límites verticales y horizontales y en un hueco interior. Esto todavía no equivale a cobertura total de Madrid ni a aceptación en Android físico.
 
 ## Estado funcional actual
 
@@ -659,3 +659,18 @@ Se añade `tests/browser/madrid-real-world-collision.browser.mjs` al workflow es
 La primera ejecución conjunta no registró el ID de bloqueo esperado en el control Centro. Se ajustó el harness para confirmar que la entrada `forward` estaba activa y ampliar la ventana de observación a 1,4 s; la repetición pasó. No se modificó el motor para obtener ese resultado.
 
 **Suite principal #479 (`53222245746`): PASS**, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Android físico/Xiaomi, rendimiento real y cobertura completa municipal siguen **NOT RUN**.
+
+
+## Iteración 2027-01-02 — estabilidad multidistrito con las tres fuentes reales
+
+Se amplía `tests/browser/madrid-real-world-collision.browser.mjs` para desplazar cámara y jugador por cinco distritos en una sola sesión con I3S, WCS y colisionadores activos. Además de los dos controles de colisión del Centro y Vallecas, se recorren Fuencarral-El Pardo, Hortaleza y Latina; en cada zona se muestrea MDT02 y se carga la tesela municipal correspondiente.
+
+**Workflow específico de colisiones #33 (`53222888099`): PASS**, Chromium móvil emulado 412×915 DPR2:
+- 5/5 solicitudes WCS registradas HTTP 200.
+- 5 teselas de colisión distintas cargadas: `440_4474` (Centro), `447_4470` (Vallecas), `434_4484` (Fuencarral-El Pardo), `446_4479` (Hortaleza) y `435_4471` (Latina).
+- I3S: 365 solicitudes; 276 solicitudes de geometría, 94.005.811 bytes por Content-Length y 88 páginas de nodos.
+- Eventos de visibilidad I3S: 115 en Centro, 61 en Vallecas y 43/64/65 en los tres distritos adicionales. Total observado al final: 2.139 eventos visibles acumulados.
+- Cero teselas I3S fallidas y cero errores JavaScript.
+- Los controles de jugador siguen bloqueando ID_3D `10076933` tras 0,465 m e ID_3D `10058541` tras 0,310 m; velocidad final cero en ambos.
+
+**Suite principal #482 (`53222888106`): PASS**, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Esto valida continuidad de carga entre cinco ventanas de cámara/distritos en Chromium; no es un recorrido continuo por toda la ciudad ni una prueba de Android físico. Rendimiento Android y cobertura total municipal permanecen **NOT RUN**.
