@@ -830,3 +830,11 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - La primera captura con la cámara ya desacoplada registró correctamente 850m de altura, pero la inspección visual de los PNG mostró un encuadre demasiado próximo a las cubiertas: algunas geometrías ocupan casi todo el viewport. Por tanto, aunque la aserción técnica de altura se cumplía, el encuadre no era todavía adecuado para comparar la apariencia de edificios a escala de ciudad.
 - Se elevó el encuadre de diagnóstico a 1.500m y pitch -55°, y se endureció la aserción a >=1.490m. Solo afecta a TEST_MODE. Commits `aec331c0cb2f4c996151d9aa98bb05e8747195da` y `3cd605821034d1a66c25d931cf2ba2f8506bfb8e`.
 - La variante combinada `normals-bright` se ejecutará con este encuadre. La prueba previa a 850m se conserva como evidencia de streaming, pero no se usará como criterio visual definitivo.
+
+
+### Precisión de la prueba de luz intensa (2027-01-02)
+
+- La primera ejecución `normals-bright` #11 (`53243096525`) terminó **PASS** como prueba de carga/render sin errores, con 69 tilesLoaded, 544 eventos visibles, 159 peticiones de geometría (52.272.666 bytes), 78 páginas de nodos y cinco distritos con deltas visibles positivos. No obstante, esa ejecución aún usaba la cámara antigua a 850m y aplicaba intensidad 4 a `scene.light`; la inspección de la captura Centro no muestra mejora visual clara respecto al baseline. No se considera confirmación de la solución del foro.
+- La revisión de la API pública de Cesium revela que cada `I3SLayer` expone su `tileset` y que `Cesium3DTileset.lightColor` controla directamente el color de iluminación de los modelos; permite valores HDR superiores a 1. La recomendación del foro de usar `lightColor` intenso probablemente se refiere a esta propiedad, no solo a cambiar `scene.light`.
+- Se ha corregido la variante de prueba para asignar, solo en TEST_MODE, `provider.layers[0].tileset.lightColor = new Cesium.Cartesian3(10,10,10)`, junto con `calculateNormals=true`. No cambia producción. Commit `65be678aa620973acdfad83945fd47d6be80459e`. Esta versión se probará con cámara a 1.500m / pitch -55°.
+- Estado: variante anterior **PASS técnico / FAIL visual provisional**; variante HDR aplicada directamente al tileset **NOT RUN** hasta su workflow.
