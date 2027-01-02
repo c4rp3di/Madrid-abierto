@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, normals, no-symbology]
+        variant: [baseline, normals, no-symbology, directional-light]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
