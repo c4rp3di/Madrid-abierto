@@ -65,7 +65,7 @@ try{
   {district:'Latina',lon:-3.755,lat:40.395}
  ]){
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
-  await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,850),point);
+  await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,1500),point);
   await page.waitForTimeout(3500);
   await page.screenshot({path:resolve(root,'artifacts/madrid-i3s-'+visualVariant+'-'+point.district.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'),fullPage:false});
   const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
@@ -105,7 +105,7 @@ try{
  assert.ok(output.webgl?.supported,'Cesium must create a WebGL context');
  assert.ok(output.totals?.frames>0,'Cesium must render frames in the mobile viewport');
  assert.ok(report.buildings.tilesVisible>0,'I3S buildings must become visible in the scene');
- assert.ok(report.camera?.height>=840,'diagnostic camera override must remain elevated above the player: '+JSON.stringify(report.camera));
+ assert.ok(report.camera?.height>=1490,'diagnostic camera override must remain elevated above the player: '+JSON.stringify(report.camera));
  assert.ok(districtChecks.filter(x=>x.visibleEventsDelta>0).length>=3,'I3S should stream visible buildings in at least 3 sampled Madrid districts: '+JSON.stringify(districtChecks));
  assert.ok(geometryRequests.length>0,'I3S must stream actual building geometry');
  assert.ok(nodePageRequests.length>0,'I3S must stream node pages');
