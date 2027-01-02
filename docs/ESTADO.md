@@ -905,3 +905,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Integración con I3S + WCS real #22 (`53243648170`) y #23 (`53243652215`) **PASS**. En #23: 81 tilesLoaded, 1.087 eventos visibles, 183 geometrías (62.499.858 bytes), 86 node pages, cero tilesFailed, cero errores JS y cero peticiones I3S fallidas; WCS real HTTP 200; cámara 1.500m / -55°; cinco distritos con deltas positivos (182, 72, 120, 60, 81). El terreno runtime quedó ready y el jugador recibió altura ortométrica 648,95m / elipsoidal 700,1m.
 - Integración con terreno local #24 (`53243648037`) **PASS**.
 - Controles táctiles móviles #39 (`53243648083`) y suite #560 (`53243648048`) se comprobaron en los registros de Actions; consultar su conclusión antes de declarar estado final. Colisiones #45 (`53243648044`) seguían en ejecución.
+
+
+### Confirmación de controles y suite (2027-01-02)
+
+- Controles táctiles móviles #39 (`53243648083`) **PASS**.
+- Suite principal #560 (`53243648048`) **PASS**.
+- Colisiones #45 (`53243648044`) seguían en ejecución al último chequeo.
