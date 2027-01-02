@@ -100,3 +100,24 @@ test('rejects malformed roof pack headers', async () => {
   const roofs = runtime(malformed);
   await assert.rejects(() => roofs.loadManifest(), /Cabecera/);
 });
+
+test('selects the nearest overlapping roof level and rejects unsafe vertical jumps', async () => {
+  const higherPatch = [102, 202, 12500, 2500, 10000, [100000, 200000, 101000, 201000], [outer, hole]];
+  const roofs = runtime(makePack([patch, higherPatch]));
+  await roofs.preloadAt(1002, 2002);
+  const lower = roofs.sampleAt(1002, 2002, {
+    terrainOrthometricHeight: 100, currentHeightAboveTerrain: 20, maxStepMeters: 0.6, clearanceMeters: 0,
+  });
+  assert.equal(lower.status, 'surface');
+  assert.equal(lower.buildingId, 101);
+  const upper = roofs.sampleAt(1002, 2002, {
+    terrainOrthometricHeight: 100, currentHeightAboveTerrain: 25, maxStepMeters: 0.6, clearanceMeters: 0,
+  });
+  assert.equal(upper.status, 'surface');
+  assert.equal(upper.buildingId, 102);
+  const gap = roofs.sampleAt(1002, 2002, {
+    terrainOrthometricHeight: 100, currentHeightAboveTerrain: 22, maxStepMeters: 0.6, clearanceMeters: 0,
+  });
+  assert.equal(gap.status, 'vertical-step-too-high');
+  roofs.dispose();
+});
