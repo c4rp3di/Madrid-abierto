@@ -691,3 +691,18 @@ Se añade un pipeline independiente para cubiertas:
 **Workflow específico de cubiertas #1 (`53226237337`): PASS.** El fixture PolygonZ comprobó 5 parches: 3 reasignados a la huella geométricamente correcta y recortados, 1 ambiguo rechazado y 1 sin huella rechazado. El runtime pasó 6/6 pruebas: muestreo vertical, huecos, bordes, falta de terreno, estado de tesela y cabecera inválida.
 
 **Limitación importante:** el paquete actual MDCOLV2 v2 se generó asociando ALTURA por ID_3D sin esta corrección geométrica. Aunque sus dos controles jugables y las cinco zonas de integración siguen pasando, la asignación de alturas del conjunto completo no está aceptada para toda la ciudad. Hay que regenerar también la altura de paredes a partir de la relación espacial corregida antes de darla por definitiva. La escalada y el paseo por cubiertas permanecen **NOT RUN**.
+
+
+### Resultado de generación completa y contraste WCS de cubiertas
+
+La generación completa de MDROOF1 se ejecutó localmente con los dos ZIP municipales recuperados de Biblioteca y el builder comprometido. El verificador independiente `scripts/verify-building-roof-surfaces-pack.py` terminó **PASS** sobre el archivo completo:
+
+- 31.320.598 bytes; 473 teselas de 1 km.
+- 492.776 polígonos de origen: 490.762 aceptados, 21 ambiguos descartados, 1.993 sin huella y 0 geometrías inválidas.
+- 172.209 parches (35,1% de los aceptados) se reasignaron a otra huella por geometría en vez de conservar el ID de la unión espacial.
+- 151.425 edificios con al menos un parche; 490.762 piezas únicas, 502.477 copias de tesela, 523.545 anillos y 6.361.228 vértices.
+- El runtime leyó una tesela del paquete real y devolvió una superficie válida en un punto interior de un parche. Ese smoke local usó una altura de terreno de prueba; no se contabiliza como calibración vertical real.
+
+**Workflow WCS de cubiertas #1 (`53226881185`): PASS.** Cinco parches interiores reales, uno por distrito, se contrastaron con MDT02 WCS real (HTTP 200): Centro 32,066 m; Fuencarral-El Pardo 5,507 m; Hortaleza 28,192 m; Villa de Vallecas 17,085 m; Latina 7,372 m de diferencia entre `Z_CAMB_ALT` y terreno. Los cinco resultados son plausibles y superiores a 1,65 m. Esto calibra plausibilidad, no convierte el VCS de `Z_CAMB_ALT` en explícito: permanece **INFERRED**.
+
+El archivo MDROOF1 de 31,3 MB se ha generado y verificado en el entorno de trabajo, pero todavía no está publicado en `data/buildings/` del repositorio. La escalada y el paseo del jugador por cubiertas siguen **NOT RUN**.
