@@ -19,6 +19,7 @@ on:
       - 'tests/browser/building-colliders-real-pack.browser.mjs'
       - 'tests/browser/building-colliders-real-player.browser.mjs'
       - 'tests/building-colliders-real-topology.test.mjs'
+      - 'tests/browser/madrid-real-world-collision.browser.mjs'
 
 permissions:
   contents: read
@@ -50,3 +51,5 @@ jobs:
         run: node tests/browser/building-colliders-real-player.browser.mjs data/buildings/colliders-v2.pack
       - name: Verify real municipal footprint holes and cross-tile collisions
         run: node tests/building-colliders-real-topology.test.mjs data/buildings/colliders-v2.pack
+      - name: Integrate live I3S, IGN MDT02 and municipal player collisions
+        run: node tests/browser/madrid-real-world-collision.browser.mjs data/buildings/colliders-v2.pack
