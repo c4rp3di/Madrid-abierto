@@ -79,6 +79,8 @@ with tempfile.TemporaryDirectory(prefix="roof-builder-test-") as temp:
         "--heights", str(heights),
         "--output", str(output),
     ], check=True, capture_output=True, text=True)
+    verifier = ROOT / "scripts" / "verify-building-roof-surfaces-pack.py"
+    subprocess.run([sys.executable, str(verifier), str(output)], check=True, capture_output=True, text=True)
 
     data = output.read_bytes()
     assert data[:8] == b"MDROOF1\0"
