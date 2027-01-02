@@ -934,3 +934,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Por tanto, el documento de capa no declara un material de relleno negro; desactivar simbología tampoco cambia la imagen. El negro parece proceder del sombreado/atributos de geometría y no de un color de relleno configurado.
 - El store incluye `normalReferenceFrame`, `defaultGeometrySchema`, `rootNode`, `vertexCRS`, `indexCRS`; las definiciones de geometría contienen dos buffers (0 y 1). La prueba siguiente extrae el valor de `normalReferenceFrame`, el esquema de atributos y la declaración de los buffers para confirmar si el formato lleva normales y en qué marco de referencia.
 - La capa declara CRS vertical `EGM96_height`, WKID 5773, altura `gravity_related_height`, unidades metro. Extensión vertical z=493,07–981,89m.
+
+
+### Últimas suites de regresión (2027-01-02)
+
+- Suite principal #569 (`53244079377`) **PASS**; #570 (`53244082885`) **PASS**; #571 (`53244161368`) **PASS**.
+- Integración de terreno real #24 (`53244079435`) **PASS**; streaming I3S #19 (`53244079405`) **PASS**.
+- La nueva inspección de atributos geométricos I3S #20 (`53244273939`) estaba ejecutándose para extraer `normalReferenceFrame` y los descriptores de los buffers. La suite principal #572 (`53244273892`) también estaba en ejecución.
