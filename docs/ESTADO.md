@@ -21,14 +21,14 @@ El terreno IGN MDT02 real, la capa I3S municipal y el paquete CPU de 153.123 hue
 - La capa oficial I3S `MODELADO_3D_MADRID` transmite geometría en cinco zonas de Madrid y coexiste con el WCS real en una misma escena Chromium.
 - El paquete `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas municipales únicas: 130.611 con ALTURA relativa y 22.512 con fallback vertical inferido.
 - El jugador se detiene dentro del bucle real ante dos huellas municipales reales, una con ALTURA y otra con fallback topZ-terreno, usando muestras WCS reales.
-- La prueba topológica del paquete real verifica 6.384 huellas repartidas entre teselas; el edificio ID_3D 10047265 bloquea a ambos lados del límite E=430.000 m y el hueco del ID_3D 10044904 no produce colisión.
+- La prueba topológica del paquete real verifica 6.384 huellas repartidas entre teselas; ID_3D 10047265 bloquea a ambos lados del límite vertical E=430.000 m, ID_3D 10045042 a ambos lados del límite horizontal N=4.480.000 m y el hueco del ID_3D 10044904 no produce colisión.
 - El flag `?collisions=1` sigue optativo; no se activa por defecto hasta cerrar aceptación más amplia.
 - La evidencia de datum vertical REDNAP del WCS y la altura topZ usada por fallback continúa **INFERRED**, no declarada explícitamente por los servicios.
 
 ## Límites y bloqueos
 
 - Streaming I3S: PASS en cinco ventanas de cámara; cobertura visual de todo Madrid y continuidad de todas las capas: **NOT RUN**.
-- Colisiones municipales: PASS en los controles integrados y topológicos enumerados; cobertura de todas las huellas, esquinas y todas las teselas: **NOT RUN**.
+- Colisiones municipales: PASS en los controles integrados, un límite vertical, un límite horizontal y un hueco real; cobertura de todas las huellas, esquinas y todas las teselas: **NOT RUN**. Multipartes reales: **NOT RUN**; la heurística actual no encontró un caso con dos partes exteriores independientes.
 - Coincidencia de bases I3S y MDT02 en coordenadas coincidentes: **NOT RUN**.
 - VCS del WCS MDT02: **INFERRED_FROM_NATIONAL_REFERENCE**; no hay declaración explícita de VCS en la respuesta del servicio.
 - Android físico/Xiaomi, GPU, FPS, RAM, temperatura, batería y rendimiento real: **NOT RUN**.
@@ -623,3 +623,18 @@ Se añade `tests/building-colliders-real-topology.test.mjs`, que abre el paquete
 - Se mantienen PASS los dos controles anteriores de movimiento del jugador: ID_3D `10076933` con ALTURA relativa y `10058541` con fallback topZ-terreno; ambos usan WCS IGN MDT02 real HTTP 200 y terminan con velocidad del jugador igual a cero.
 
 **CI principal #469 (`53220800406`): PASS**, 137/137 pruebas Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. La prueba topológica valida runtime/paquete, no un recorrido físico continuo del jugador por todos los límites. Multipartes, esquinas y cobertura completa siguen pendientes de controles adicionales. Android físico/Xiaomi y rendimiento Android permanecen **NOT RUN**.
+
+
+## Iteración 2027-01-02 — límites en ambos ejes y diagnóstico de multipartes
+
+Se amplía `tests/building-colliders-real-topology.test.mjs` para buscar controles reales a ambos lados de los límites verticales y horizontales de las teselas, además de conservar las comprobaciones de huecos.
+
+**Workflow específico de colisiones #30 (`53221529736`): PASS.**
+- Límite vertical: ID_3D `10047265`, E=430.000 m, N=4.480.617,69 m; bloqueo en `429_4480` y `430_4480`.
+- Límite horizontal: ID_3D `10045042`, N=4.480.000 m, E=429.503,46 m; bloqueo en `429_4479` y `429_4480`.
+- Hueco interior: ID_3D `10044904`, E=429.404,84 m, N=4.479.941,49 m; resultado `clear`.
+- El paquete contiene 6.384 huellas presentes en más de una tesela, de 153.123 huellas únicas.
+
+La búsqueda heurística no encontró una huella real con dos partes exteriores independientes que pudiera servir como control multipartes colisionable (`realMultipartChecks=0`). Esto se registra como **NOT RUN**, no como ausencia demostrada de multipartes en el dataset. Las pruebas unitarias sintéticas de multipartes siguen cubriendo el algoritmo, pero la aceptación con una geometría municipal multipartes real queda pendiente.
+
+La primera versión de esta ampliación falló porque exigía que existiera un control multipartes real; se retiró esa suposición y el test ahora informa explícitamente la cobertura no encontrada. No fue un fallo del runtime de colisiones. **Suite principal #474 (`53221529725`): PASS, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS.** Workflow específico #30: PASS.
