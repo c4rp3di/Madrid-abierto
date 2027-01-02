@@ -674,3 +674,20 @@ Se amplía `tests/browser/madrid-real-world-collision.browser.mjs` para desplaza
 - Los controles de jugador siguen bloqueando ID_3D `10076933` tras 0,465 m e ID_3D `10058541` tras 0,310 m; velocidad final cero en ambos.
 
 **Suite principal #482 (`53222888106`): PASS**, 137/137 Node, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Esto valida continuidad de carga entre cinco ventanas de cámara/distritos en Chromium; no es un recorrido continuo por toda la ciudad ni una prueba de Android físico. Rendimiento Android y cobertura total municipal permanecen **NOT RUN**.
+
+
+## Iteración 2027-01-02 — geometría real de cubiertas y corrección de asociación espacial
+
+Se inspeccionaron de nuevo los dos ZIP municipales originales desde Biblioteca. La capa `ALTURAS_EDIFICIOS` contiene 492.776 polígonos de cambio de altura, 131.991 `ID_3D` distintos; 88.871 IDs tienen más de un valor de altura y 60.074 tienen tres o más niveles distintos. No son simplemente techos planos: son parches geométricos con cotas diferentes.
+
+**Hallazgo que cambia la estrategia:** el XML de linaje confirma que `ID_3D` procede de una unión espacial `INTERSECT` uno-a-uno. En una muestra reproducible de 80 polígonos elegidos de toda la capa, 27 tenían un ID que no correspondía a la huella que contenía geométricamente el polígono; en los 27 casos, otra huella cubría el polígono completo. Es una muestra diagnóstica, no una estimación estadística de toda la ciudad. No debe usarse el ID de esa capa como única clave de asignación.
+
+Se añade un pipeline independiente para cubiertas:
+- `scripts/build-building-roof-surfaces.py` indexa las 153.123 huellas con Shapely STRtree, asigna cada parche por solape geométrico real, exige cobertura mínima del 95%, rechaza candidatos secundarios con solape significativo y recorta el parche a la huella ganadora.
+- Conserva `Z_CAMB_ALT` como elevación de origen y el ID de origen solo como diagnóstico. No declara datum vertical oficial: la altura sobre el terreno se calcula contra MDT02 y se etiqueta **INFERRED**.
+- `src/game/building-roofs.js` es un sampler local de solo lectura, con carga por tesela/LRU, huecos no transitables, margen de seguridad de 0,34 m y rechazo si falta la muestra MDT02 o la diferencia vertical no es positiva. No activa todavía escalada ni movimiento por cubiertas.
+- El paquete `MDROOF1` se mantiene separado de `MDCOLV2`; no se ha cambiado el bucle del jugador ni la colisión actual.
+
+**Workflow específico de cubiertas #1 (`53226237337`): PASS.** El fixture PolygonZ comprobó 5 parches: 3 reasignados a la huella geométricamente correcta y recortados, 1 ambiguo rechazado y 1 sin huella rechazado. El runtime pasó 6/6 pruebas: muestreo vertical, huecos, bordes, falta de terreno, estado de tesela y cabecera inválida.
+
+**Limitación importante:** el paquete actual MDCOLV2 v2 se generó asociando ALTURA por ID_3D sin esta corrección geométrica. Aunque sus dos controles jugables y las cinco zonas de integración siguen pasando, la asignación de alturas del conjunto completo no está aceptada para toda la ciudad. Hay que regenerar también la altura de paredes a partir de la relación espacial corregida antes de darla por definitiva. La escalada y el paseo por cubiertas permanecen **NOT RUN**.
