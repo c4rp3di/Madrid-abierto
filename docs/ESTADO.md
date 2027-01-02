@@ -823,3 +823,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Documentación de Cesium 1.148.1 confirma que `calculateNormals` genera normales planas para geometrías I3S que no las incluyen; `DirectionalLight` permite especificar color e intensidad. Fuentes: https://cesium.com/learn/cesiumjs/ref-doc/I3SDataProvider.html y https://cesium.com/learn/cesiumjs/ref-doc/DirectionalLight.html
 - Se añadió una variante **solo TEST_MODE** `normals-bright`: `calculateNormals=true` + luz direccional blanca con intensidad 4.0. No modifica la configuración de producción. Commits: `bd2c9eab7b7c74bcc139d933a16438823c96699b`, `2a703b16f6daed31fba3f44146e996d04da95824`, `d5b2edc7d386086318cb6176e210040ae35108fc`, y workflow enfocado `53cb6d1035151b21b3e1e171f521bf120cddf20b`.
 - Estado: hipótesis muy prometedora y directamente coincidente con el síntoma, pero **NOT RUN / NOT VERIFIED** hasta que la captura `normals-bright` esté disponible y comparada con el baseline corregido. No activar todavía en producción.
+
+
+### Ajuste adicional de escala del encuadre (2027-01-02)
+
+- La primera captura con la cámara ya desacoplada registró correctamente 850m de altura, pero la inspección visual de los PNG mostró un encuadre demasiado próximo a las cubiertas: algunas geometrías ocupan casi todo el viewport. Por tanto, aunque la aserción técnica de altura se cumplía, el encuadre no era todavía adecuado para comparar la apariencia de edificios a escala de ciudad.
+- Se elevó el encuadre de diagnóstico a 1.500m y pitch -55°, y se endureció la aserción a >=1.490m. Solo afecta a TEST_MODE. Commits `aec331c0cb2f4c996151d9aa98bb05e8747195da` y `3cd605821034d1a66c25d931cf2ba2f8506bfb8e`.
+- La variante combinada `normals-bright` se ejecutará con este encuadre. La prueba previa a 850m se conserva como evidencia de streaming, pero no se usará como criterio visual definitivo.
