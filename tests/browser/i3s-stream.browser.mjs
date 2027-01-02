@@ -65,11 +65,13 @@ try{
   {district:'Latina',lon:-3.755,lat:40.395}
  ]){
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
+  const reposition=await page.evaluate(p=>window.MadridAbiertoNext.setPlayerForTest({longitude:p.lon,latitude:p.lat}),point);
   await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,1500),point);
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(6500);
   await page.screenshot({path:resolve(root,'artifacts/madrid-i3s-'+visualVariant+'-'+point.district.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'),fullPage:false});
   const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
-  districtChecks.push({...point,visibleEventsDelta:after-before,tilesVisibleTotal:after});
+  const terrain=await page.evaluate(()=>window.MadridAbiertoNext.getTerrainState());
+  districtChecks.push({...point,terrainActiveTiles:terrain.activeTileCount??null,terrainReady:terrain.ready??false,visibleEventsDelta:after-before,tilesVisibleTotal:after,playerGround:reposition?.terrain?.ellipsoidalHeight??null});
  }
  const metadataResponse=await context.request.get('https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0?f=pjson',{timeout:30000});
  let layerMetadata={httpStatus:metadataResponse.status()};
