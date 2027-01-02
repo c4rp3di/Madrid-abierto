@@ -6,6 +6,8 @@ import { chromium } from 'playwright';
 
 const root=resolve(process.cwd());
 const useRealWcs=process.argv.includes('--real-wcs');
+const visualVariant=process.argv.find(x=>x.startsWith('--variant='))?.split('=')[1]||'baseline';
+const visualQuery=visualVariant==='normals'?'&normals=1':visualVariant==='no-symbology'?'&no-symbology=1':'';
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -49,7 +51,7 @@ try{
   await route.fulfill({status:200,headers:{'content-type':'multipart/related; boundary=wcs'},body});
  });
  }
- await page.goto('http://127.0.0.1:'+server.address().port+'/index.html?test=1&i3s=1',{waitUntil:'domcontentloaded',timeout:120000});
+ await page.goto('http://127.0.0.1:'+server.address().port+'/index.html?test=1&i3s=1'+visualQuery,{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9'&&window.MadridAbiertoNext.getBuildingsState?.().status==='ready',null,{timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:120000});
  await page.waitForTimeout(12000);
@@ -65,7 +67,7 @@ try{
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
   await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,850),point);
   await page.waitForTimeout(3500);
-  await page.screenshot({path:resolve(root,'artifacts/madrid-i3s-'+point.district.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'),fullPage:false});
+  await page.screenshot({path:resolve(root,'artifacts/madrid-i3s-'+visualVariant+'-'+point.district.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'),fullPage:false});
   const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
   districtChecks.push({...point,visibleEventsDelta:after-before,tilesVisibleTotal:after});
  }
@@ -74,6 +76,7 @@ try{
  const nodePageRequests=network.filter(x=>x.url.includes('/nodepages/'));
  const output={
   version:report.version,
+  visualVariant,
   buildings:report.buildings,
   player:report.gameplay.player,
   terrain:report.terrain,
