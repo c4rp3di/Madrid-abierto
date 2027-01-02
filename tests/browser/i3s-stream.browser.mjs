@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -53,6 +53,7 @@ try{
  await page.waitForFunction(()=>window.MadridAbiertoNext?.version==='0.9'&&window.MadridAbiertoNext.getBuildingsState?.().status==='ready',null,{timeout:120000});
  await page.waitForFunction(()=>window.MadridAbiertoNext.getPlayer()!==null,null,{timeout:120000});
  await page.waitForTimeout(12000);
+ await mkdir(resolve(root,'artifacts'),{recursive:true});
  const districtChecks=[];
  for(const point of [
   {district:'Centro',lon:-3.70345,lat:40.41695},
@@ -64,6 +65,7 @@ try{
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
   await page.evaluate(p=>window.MadridAbiertoNext.setCameraForTest(p.lon,p.lat,850),point);
   await page.waitForTimeout(3500);
+  await page.screenshot({path:resolve(root,'artifacts/madrid-i3s-'+point.district.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'),fullPage:false});
   const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
   districtChecks.push({...point,visibleEventsDelta:after-before,tilesVisibleTotal:after});
  }
