@@ -118,6 +118,15 @@ try{
    resources:node.resources??null
   };
  }
+ const childNodeResults=await Promise.all(['0','105','213'].map(async id=>{
+  const url='https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/'+id+'?f=pjson';
+  try{
+   const response=await context.request.get(url,{timeout:30000});
+   if(!response.ok()) return {id,httpStatus:response.status()};
+   const node=await response.json();
+   return {id,httpStatus:response.status(),keys:Object.keys(node),level:node.level??null,sharedResource:node.sharedResource??null,geometryData:node.geometryData??null,childrenCount:Array.isArray(node.children)?node.children.length:0,childrenPreview:Array.isArray(node.children)?node.children.slice(0,2):null};
+  }catch(error){return {id,error:String(error?.message||error)}}
+ }));
  const report=await page.evaluate(()=>window.MadridAbiertoNext.report());
  const geometryRequests=network.filter(x=>x.url.includes('/geometries/'));
  const nodePageRequests=network.filter(x=>x.url.includes('/nodepages/'));
@@ -126,6 +135,7 @@ try{
   visualVariant,
   layerMetadata,
   rootNodeMetadata,
+  childNodeResults,
   buildings:report.buildings,
   player:report.gameplay.player,
   terrain:report.terrain,
