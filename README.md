@@ -54,3 +54,10 @@ La integración WCS/MDT02 se ha validado con una tesela real y malla ECEF en Ces
 
 
 **Integración simultánea validada:** workflow #1 `53210144390` carga en la misma escena la capa I3S oficial y el WCS MDT02 real. Se observan 44 teselas I3S cargadas, 898 eventos visibles, 141 solicitudes de geometría (48.709.252 bytes), 70 páginas de nodos, 0 teselas fallidas, 0 respuestas I3S no satisfactorias, 0 errores JS, WebGL 2 y 102 frames. El WCS responde HTTP 200; el jugador recibe cota elipsoidal aproximada de 700,1 m. Cinco zonas mantienen streaming visible. Esto aún no mide la cota de base de ningún edificio.
+
+
+## Juego publicado
+
+- **[Jugar a Madrid Abierto](https://c4rp3di.github.io/Madrid-abierto/)** — publicación pública mediante GitHub Pages.
+- Despliegue verificado: workflow [Publicar Madrid Abierto en GitHub Pages #2](https://github.com/c4rp3di/Madrid-abierto/actions/runs/53228518521), commit `f1e03e4ea21e2f06e153bb28817d613c4965921b`; preparación del sitio, subida del artefacto y despliegue: PASS.
+- El workflow `.github/workflows/deploy-pages.yml` vuelve a publicar automáticamente al cambiar `index.html`, `src/**` o `data/**` en `main`.
