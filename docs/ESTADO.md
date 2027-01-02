@@ -926,3 +926,11 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Workflow de colisiones #45 (`53243648044`) **PASS** con el paquete municipal real MDCOLV2, I3S real y MDT02 IGN. Se verificaron bloqueos en Centro (ID_3D 10076933) y Villa de Vallecas (10058541); desplazamientos residuales 0,465m y 0,310m antes del bloqueo; velocidad final cero. Paquete 12.574.135 bytes, 497 teselas, 101.252 IDs emparejados, 51.871 huellas con altura fallback; runtime sin estado unavailable. Las pruebas integradas devolvieron status PASS.
 - La prueba volvió a confirmar que la altura de terreno y la referencia vertical usada por el runtime están disponibles, aunque el VCS de WCS siga inferido y no sea validación topográfica definitiva.
 - Controles táctiles móviles #39 (`53243648083`) **PASS**; suite principal #560 (`53243648048`) **PASS**; suite principal #565 (`53243887752`) **PASS**; suite principal #566 (`53243928696`) **PASS**; #567 (`53243972996`) **PASS**.
+
+
+### Metadatos de capa I3S oficial (2027-01-02)
+
+- La prueba de metadatos #19 (`53244082869`) **PASS** con respuesta HTTP 200 al documento `layers/0?f=pjson` del Geoportal. Datos extraídos: capa I3S `3DObject`, versión `386DB5F5-BEB7-4209-9455-A86535314828`, renderer `simple`, símbolo `Fill`, material blanco RGB [255,255,255], transparencia 0 y `colorMixMode=multiply`; bordes negros RGB [0,0,0] con transparencia 60 y tamaño 1.
+- Por tanto, el documento de capa no declara un material de relleno negro; desactivar simbología tampoco cambia la imagen. El negro parece proceder del sombreado/atributos de geometría y no de un color de relleno configurado.
+- El store incluye `normalReferenceFrame`, `defaultGeometrySchema`, `rootNode`, `vertexCRS`, `indexCRS`; las definiciones de geometría contienen dos buffers (0 y 1). La prueba siguiente extrae el valor de `normalReferenceFrame`, el esquema de atributos y la declaración de los buffers para confirmar si el formato lleva normales y en qué marco de referencia.
+- La capa declara CRS vertical `EGM96_height`, WKID 5773, altura `gravity_related_height`, unidades metro. Extensión vertical z=493,07–981,89m.
