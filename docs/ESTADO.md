@@ -747,3 +747,5 @@ Se reforzó `tests/browser/building-terrain-alignment.browser.mjs` para que la c
 **Alcance:** esta prueba confirma coherencia vertical de una muestra de 20 registros emparejados en cinco distritos. No demuestra que todos los IDs de `ALTURAS_EDIFICIOS` estén asignados a su huella correcta, ni que todas las bases I3S coincidan con el MDT02. El paquete MDCOLV2 publicado continúa necesitando auditoría de procedencia/reconstrucción completa con los dos ZIP originales; no se declara regenerado en esta iteración. La prueba Android física de colisiones sigue pendiente.
 
 El commit de código de la prueba es `9b434ce2d173a33099f2425b0c92316948ca8cbd`. El resultado del workflow específico está disponible en https://github.com/c4rp3di/Madrid-abierto/actions/runs/53229964439.
+
+**Suite principal #517 (`53229964501`): PASS.** Unitarias/integración, browser interaction smoke test e INDEX v0.9 browser integration smoke test completados con éxito sobre el commit `9b434ce2d173a33099f2425b0c92316948ca8cbd`.
