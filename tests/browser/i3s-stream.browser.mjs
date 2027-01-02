@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 const root=resolve(process.cwd());
 const useRealWcs=process.argv.includes('--real-wcs');
 const visualVariant=process.argv.find(x=>x.startsWith('--variant='))?.split('=')[1]||'baseline';
-const visualQuery=visualVariant==='normals'?'&normals=1':visualVariant==='no-symbology'?'&no-symbology=1':visualVariant==='directional-light'?'&directional-light=1':visualVariant==='normals-bright'?'&normals=1&bright-light=1':visualVariant==='normals-backface'?'&normals=1&backface-culling-off=1':visualVariant==='neutral-vertex-colors'?'&neutral-vertex-colors=1':'';
+const visualQuery=visualVariant==='normals'?'&normals=1':visualVariant==='no-symbology'?'&no-symbology=1':visualVariant==='directional-light'?'&directional-light=1':visualVariant==='normals-bright'?'&normals=1&bright-light=1':visualVariant==='normals-backface'?'&normals=1&backface-culling-off=1':visualVariant==='neutral-vertex-colors'?'&neutral-vertex-colors=1':visualVariant==='neutral-black-only'?'&neutral-black-only=1':'';
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
