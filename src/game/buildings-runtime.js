@@ -13,6 +13,8 @@ export async function createBuildingsRuntime({
   gridLoader = loadBundledEgm96GeoidGrid,
   onEvent = () => {},
   tilesetOptions = {},
+  calculateNormals = false,
+  applySymbology = true,
 } = {}) {
   if (!Cesium?.I3SDataProvider?.fromUrl) {
     throw new TypeError('CesiumJS no dispone de I3SDataProvider.fromUrl');
@@ -44,7 +46,8 @@ export async function createBuildingsRuntime({
     provider = await Cesium.I3SDataProvider.fromUrl(url, {
       geoidTiledTerrainProvider,
       showFeatures: true,
-      applySymbology: true,
+      applySymbology,
+      calculateNormals,
       cesium3dTilesetOptions: {
         maximumScreenSpaceError: 24,
         maximumMemoryUsage: 96,
