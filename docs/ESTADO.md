@@ -969,3 +969,12 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 ### Regresión principal #579 (2027-01-02)
 
 - Suite principal #579 (run `53306237428`, commit `50b33aefa6e740fce9a8d00b2fa7bab16dcb47a6`) **PASS: 144/144** unitarias e integración; browser interaction smoke **PASS**; INDEX v0.9 browser integration smoke **PASS**. Incluye terreno y tilesets simulados, por lo que no sustituye la inspección de I3S real ni la validación visual.
+
+
+### Resultado de inspección de payloads I3S #24 y corrección de URL (2027-01-02)
+
+- Streaming I3S #24 (run `53306336371`) **PASS técnico**; diagnóstico visual #24 (`53306336331`) **PASS técnico**; integración I3S + MDT02 #29 (`53306336354`) **PASS técnico**; suite principal #580 (`53306336357`) **PASS: 144/144**, browser interaction smoke PASS e INDEX v0.9 browser integration smoke PASS.
+- El log del streaming #24 confirma 77–90 tilesLoaded según ejecución, 195–197 peticiones de geometría, 62,5–66,8 MB descargados, 79–86 páginas de nodo, cero tilesFailed, cero errores JS y cero solicitudes I3S fallidas. El test de integración con MDT02 real declara `realWcs=true`, respuesta HTTP 200 y cinco distritos con eventos I3S visibles.
+- La inspección de recursos #24 produjo HTTP 404 porque el código resolvía `./geometries/0` contra una URL de nodo sin barra final, interpretando el identificador como nombre de archivo. No es evidencia de recurso ausente. Corregido en commit `fde1baf02bbdb911adcbf8096b0ace4d4284d3d5`, resolviendo la referencia relativa contra `/nodes/{id}/` como directorio.
+- La captura elevada de Centro del artefacto #24 se inspeccionó visualmente: persisten edificios oscuros/negros, zonas azules intensas y facetas irregulares. El defecto visual continúa **FAIL / NOT RESOLVED**; no se cambia producción.
+- Nueva ejecución con la corrección: streaming I3S #25 (`53306628333`), visual #25 (`53306628347`), integración real #30 (`53306628335`) y suite principal #583 (`53306628331`) se encuentran en cola/ejecución al último chequeo. Falta comprobar los resultados de la ruta corregida y los bytes reales de geometría.
