@@ -99,6 +99,25 @@ try{
    extent:meta.fullExtent??null
   };
  }
+ const rootNodeResponse=await context.request.get('https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/root?f=pjson',{timeout:30000});
+ let rootNodeMetadata={httpStatus:rootNodeResponse.status()};
+ if(rootNodeResponse.ok()){
+  const node=await rootNodeResponse.json();
+  rootNodeMetadata={
+   httpStatus:rootNodeResponse.status(),
+   keys:Object.keys(node),
+   id:node.id??null,
+   level:node.level??null,
+   lodSelection:node.lodSelection??null,
+   childrenCount:Array.isArray(node.children)?node.children.length:0,
+   childrenPreview:Array.isArray(node.children)?node.children.slice(0,3):null,
+   geometryDataCount:Array.isArray(node.geometryData)?node.geometryData.length:0,
+   geometryDataPreview:Array.isArray(node.geometryData)?node.geometryData.slice(0,3):null,
+   featureDataCount:Array.isArray(node.featureData)?node.featureData.length:0,
+   mesh:node.mesh??null,
+   resources:node.resources??null
+  };
+ }
  const report=await page.evaluate(()=>window.MadridAbiertoNext.report());
  const geometryRequests=network.filter(x=>x.url.includes('/geometries/'));
  const nodePageRequests=network.filter(x=>x.url.includes('/nodepages/'));
@@ -106,6 +125,7 @@ try{
   version:report.version,
   visualVariant,
   layerMetadata,
+  rootNodeMetadata,
   buildings:report.buildings,
   player:report.gameplay.player,
   terrain:report.terrain,
