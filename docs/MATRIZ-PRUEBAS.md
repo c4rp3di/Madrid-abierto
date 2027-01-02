@@ -270,3 +270,13 @@ Los primeros fallos de la prueba integrada fueron del propio test harness (conve
 | CI-020 | Automatización | Suite principal y aceptación integrada de las tres fuentes reales | PASS | Run #479 `53222245746`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow específico #32 PASS. |
 
 **Alcance:** INTEG-002 demuestra coexistencia de las tres fuentes y colisión de dos controles reales en Chromium móvil emulado. No es aceptación en Android físico, no demuestra cobertura total de Madrid ni estabilidad prolongada en recorridos largos. VCS vertical y fallback topZ-terreno mantienen evidencia **INFERRED** donde ya estaba documentado.
+
+
+## Estabilidad multidistrito de las tres fuentes reales (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| INTEG-003 | Integración/streaming | Cambio de cámara y jugador por cinco distritos con I3S, WCS y colisionadores activos | PASS (Chromium móvil emulado) | Workflow específico #33 `53222888099`: Centro, Vallecas, Fuencarral-El Pardo, Hortaleza y Latina; 5/5 WCS HTTP 200; cinco teselas de colisión cargadas; 365 solicitudes I3S, 276 geometrías/94.005.811 bytes, 88 node pages, 2.139 eventos visibles acumulados, 0 teselas fallidas y 0 errores JS. Los dos controles de colisión reales siguen PASS. |
+| CI-021 | Automatización | Suite principal y aceptación multidistrito de las fuentes reales | PASS | Run #482 `53222888106`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow específico #33 PASS. |
+
+**Alcance:** INTEG-003 verifica cinco ventanas de cámara/distritos en una sesión, no un recorrido continuo por todo Madrid. Android físico/Xiaomi, rendimiento real y cobertura completa municipal siguen **NOT RUN**.
