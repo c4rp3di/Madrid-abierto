@@ -46,7 +46,7 @@ function decodeTile(payload, expectedKey, tileSizeMetres) {
     return Object.freeze({
       buildingId: patch[0],
       sourceBuildingId: patch[1],
-      topOrthometricMeters: patch[2] / 100,
+      topSourceElevationMeters: patch[2] / 100,
       sourceHeightMeters: patch[3] / 100,
       sourceBaseMeters: patch[4] / 100,
       bounds: patch[5],
@@ -230,7 +230,7 @@ export function createBuildingRoofsRuntime({
       const relation = patchRelation(patch, x, y, clearanceCm);
       if (!relation.inside) continue;
       if (relation.edge) { edgeCandidate ??= patch; continue; }
-      if (!best || patch.topOrthometricMeters > best.topOrthometricMeters) best = patch;
+      if (!best || patch.topSourceElevationMeters > best.topSourceElevationMeters) best = patch;
     }
     if (!best && edgeCandidate) {
       return Object.freeze({ status: 'edge-too-close', tileKey: key, buildingId: edgeCandidate.buildingId });
@@ -238,16 +238,16 @@ export function createBuildingRoofsRuntime({
     if (!best) return Object.freeze({ status: 'no-roof-patch', tileKey: key });
     if (!Number.isFinite(terrainOrthometricHeight)) {
       return Object.freeze({ status: 'needs-ground-height', tileKey: key, buildingId: best.buildingId,
-        topOrthometricHeight: best.topOrthometricMeters, heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
+        topSourceElevationMeters: best.topSourceElevationMeters, heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
     }
-    const heightAboveTerrain = best.topOrthometricMeters - terrainOrthometricHeight;
+    const heightAboveTerrain = best.topSourceElevationMeters - terrainOrthometricHeight;
     if (heightAboveTerrain <= 0) {
       return Object.freeze({ status: 'vertical-mismatch', tileKey: key, buildingId: best.buildingId,
-        topOrthometricHeight: best.topOrthometricMeters, terrainOrthometricHeight,
+        topSourceElevationMeters: best.topSourceElevationMeters, terrainOrthometricHeight,
         heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
     }
     return Object.freeze({ status: 'surface', tileKey: key, buildingId: best.buildingId,
-      sourceBuildingId: best.sourceBuildingId, topOrthometricHeight: best.topOrthometricMeters,
+      sourceBuildingId: best.sourceBuildingId, topSourceElevationMeters: best.topSourceElevationMeters,
       terrainOrthometricHeight, heightAboveTerrain,
       sourceHeightMeters: best.sourceHeightMeters, sourceBaseMeters: best.sourceBaseMeters,
       heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
