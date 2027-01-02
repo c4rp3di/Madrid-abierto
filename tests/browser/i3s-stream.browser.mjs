@@ -37,8 +37,6 @@ try{
   if(req.url().includes('tiles-eu1.arcgis.com')) network.push(entry);
   if(req.url().includes('servicios.idee.es/wcs-inspire/mdt')) terrainNetwork.push(entry);
  });
- const blankPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL+nwAAAABJRU5ErkJggg==','base64');
- await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:blankPng}));
  if(!useRealWcs){
  await page.route('https://servicios.idee.es/wcs-inspire/mdt**',async route=>{
   const url=new URL(route.request().url());
