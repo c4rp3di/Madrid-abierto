@@ -1,0 +1,34 @@
+name: Probe PNOA orthophoto coverage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/data/pnoa-orthophoto-probe.mjs'
+      - '.github/workflows/test-pnoa-orthophoto.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pnoa-orthophoto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install PNG decoder
+        run: npm install --no-save pngjs
+      - name: Request real PNOA WMS imagery
+        run: node tests/data/pnoa-orthophoto-probe.mjs
+      - name: Upload PNOA samples and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madrid-pnoa-orthophoto-probe
+          path: artifacts/pnoa-orthophoto/
+          if-no-files-found: warn
+          retention-days: 7
