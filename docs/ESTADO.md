@@ -838,3 +838,13 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - La revisión de la API pública de Cesium revela que cada `I3SLayer` expone su `tileset` y que `Cesium3DTileset.lightColor` controla directamente el color de iluminación de los modelos; permite valores HDR superiores a 1. La recomendación del foro de usar `lightColor` intenso probablemente se refiere a esta propiedad, no solo a cambiar `scene.light`.
 - Se ha corregido la variante de prueba para asignar, solo en TEST_MODE, `provider.layers[0].tileset.lightColor = new Cesium.Cartesian3(10,10,10)`, junto con `calculateNormals=true`. No cambia producción. Commit `65be678aa620973acdfad83945fd47d6be80459e`. Esta versión se probará con cámara a 1.500m / pitch -55°.
 - Estado: variante anterior **PASS técnico / FAIL visual provisional**; variante HDR aplicada directamente al tileset **NOT RUN** hasta su workflow.
+
+
+### CI posterior a los ajustes de diagnóstico (2027-01-02)
+
+- Suite principal #549 (`53243096533`) **PASS**; suite #551 (`53243167323`) **PASS**; suite #552 (`53243169769`) **PASS**. No se reportan regresiones de unitarias/integración en esas ejecuciones.
+- Controles táctiles Chromium móvil #37 (`53243167292`) **PASS**.
+- Integración de juego con terreno local #21 (`53243081615`) **PASS**; #23 (`53243336353`) seguía en ejecución en el último chequeo.
+- El streaming I3S #17 (`53243169732`) y la integración I3S + WCS real #20 (`53243169758`) seguían en ejecución al último chequeo; no atribuirles PASS hasta la conclusión.
+- Publicación Pages #11 (`53243167308`) **FAIL** en la acción `deploy-pages` después de crear el deployment: mensaje de plataforma “Deployment failed, try again later”. El empaquetado y subida del artefacto `github-pages` sí fueron correctos (15.378.886 bytes). Pages #12 (`53243336369`) se estaba ejecutando para el commit posterior; comprobar si resuelve el fallo transitorio antes de reintentar manualmente.
+- La variante combinada `normals-bright` #11 (`53243096525`) **PASS técnico** (capturas y logs generados), pero usó cámara a 850m y luz de escena, no el encuadre 1.500m ni `tileset.lightColor` HDR directo. No usar como aceptación visual. La prueba correcta es #14 (`53243336407`), en curso en el último chequeo.
