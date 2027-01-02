@@ -119,7 +119,7 @@ try{
   };
  }
  const geometryResourceResults=await Promise.all(['0','105','213'].map(async id=>{
-  const nodeUrl='https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/'+id;
+  const nodeUrl='https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/'+id+'/';
   const entries=[{kind:'geometry',path:'./geometries/0'},{kind:'shared',path:'./shared'}];
   const results=await Promise.all(entries.map(async entry=>{
    try{
