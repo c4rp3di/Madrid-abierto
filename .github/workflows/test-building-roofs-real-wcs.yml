@@ -1,0 +1,25 @@
+name: Calibrate municipal roof patches against IGN MDT02
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/building-roofs-real-wcs.mjs'
+      - 'src/geo/ign-mdt02-source.js'
+      - 'src/geo/wcs-asc.js'
+      - '.github/workflows/test-building-roofs-real-wcs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  roof-wcs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Sample five real municipal roof patches against IGN MDT02 WCS
+        run: node tests/building-roofs-real-wcs.mjs
