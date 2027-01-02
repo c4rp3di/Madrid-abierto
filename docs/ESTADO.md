@@ -896,3 +896,12 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Variante `no-symbology` del workflow #17 (`53243655233`) **PASS técnico**: cámara 1.500m / -55°, 78 tilesLoaded, 732 eventos visibles, 171 geometrías (58.055.926 bytes), 83 node pages, cero tilesFailed/errores JS/solicitudes I3S fallidas; cinco distritos con deltas positivos.
 - Capturas de los cinco distritos inspeccionadas frente al baseline #17. Desactivar `applySymbology` no cambia perceptiblemente el patrón de caras negras. Comparación de luminancia media / porcentaje <40 en Centro: 45,7 / 60,9% (baseline) frente a 46,0 / 60,8%; Fuencarral 40,0 / 18,6% sin cambio; Hortaleza 35,5 / 33,6% frente a 35,7 / 33,6%; Villa de Vallecas 39,1 / 22,0% frente a 39,2 / 21,9%; Latina 38,8 / 22,3% frente a 37,9 / 25,3%. Las métricas incluyen fondo y terreno, pero confirman que no hay mejora global.
 - Conclusión: `applySymbology` no parece ser la causa principal del render oscuro. No cambiar la simbología de producción. La variante `normals-backface` sigue pendiente en el mismo workflow para comprobar si el descarte de caras traseras es relevante.
+
+
+### Repetición de integraciones reales tras cambios de diagnóstico (2027-01-02)
+
+- Suite principal #559 (`53243596409`), #561 (`53243652159`) y #562 (`53243655272`) **PASS**.
+- Streaming I3S #18 (`53243652153`) **PASS**.
+- Integración con I3S + WCS real #22 (`53243648170`) y #23 (`53243652215`) **PASS**. En #23: 81 tilesLoaded, 1.087 eventos visibles, 183 geometrías (62.499.858 bytes), 86 node pages, cero tilesFailed, cero errores JS y cero peticiones I3S fallidas; WCS real HTTP 200; cámara 1.500m / -55°; cinco distritos con deltas positivos (182, 72, 120, 60, 81). El terreno runtime quedó ready y el jugador recibió altura ortométrica 648,95m / elipsoidal 700,1m.
+- Integración con terreno local #24 (`53243648037`) **PASS**.
+- Controles táctiles móviles #39 (`53243648083`) y suite #560 (`53243648048`) se comprobaron en los registros de Actions; consultar su conclusión antes de declarar estado final. Colisiones #45 (`53243648044`) seguían en ejecución.
