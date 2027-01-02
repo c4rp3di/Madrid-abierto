@@ -15,12 +15,13 @@ Videojuego web 3D de mundo abierto ambientado en Madrid. El motor **Next** es in
 
 ## Versión actual
 
-- [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`.
-- Módulos de juego: `src/game/player-controller.js`, `src/game/input-router.js`, `src/game/camera-rig.js`, `src/game/ground-sampler.js` y `src/game/terrain-runtime.js` y `src/game/building-colliders.js` (colisión CPU optativa con `?collisions=1`; carga un único paquete `data/buildings/colliders-v2.pack`, todavía pendiente de publicar en el repositorio).
-- Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable. Prueba real en Puerta del Sol: cota 648,227 m ortométrica + N EGM08 51,111680 m = 699,339129 m elipsoidal; 9 teselas reales cargadas y reutilizadas sin fallos en Cesium.
-- Geodesia: rejilla oficial IGN EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; transformación vertical WGS84 elipsoidal en `src/geo/height-datum.js`.
-- Manifiesto municipal: `data/terrain/ign-mdt02-madrid-tiles.json` (707 teselas de 1 km; estimación 247 MB).
-- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID` integrada con EGM96 local y fallback a los tilesets antiguos; streaming real validado en cinco zonas (Centro, Fuencarral-El Pardo, Hortaleza, Villa de Vallecas y Latina) en Chromium móvil emulado. Las alturas se convierten por separado desde EGM96 (I3S) y EGM08-REDNAP (MDT); falta medir bases coincidentes. Colisiones físicas en preparación: análisis de huellas y alturas, generador por teselas y runtime CPU con pruebas unitarias; integración jugable y paquete de datos aún NOT RUN. Inventario alternativo: `data/buildings/multipatch-district-manifest.json` (21 ZIP oficiales por distrito; descarga binaria aún no verificada). El datum REDNAP de MDT02 se registra como inferido por la referencia altimétrica nacional, no como VCS explícito del metadato WCS.
+- [index.html — Next v0.9](index.html): página ejecutable única de la rama `main`; el motor anterior permanece aislado en Legacy.
+- Colisiones CPU optativas con `?collisions=1`; paquete municipal real `data/buildings/colliders-v2.pack` comprometido en el repositorio. Contiene 497 teselas y 153.123 huellas únicas: 130.611 con ALTURA relativa y 22.512 con fallback topZ-terreno inferido.
+- Terreno: fuente WCS IGN PNOA MDT02 a 2 m, malla ECEF Cesium, streaming local, OPFS/IndexedDB e instalador reanudable. Rejilla EGM08-REDNAP completa en `data/geodesia/EGM08_REDNAP.asc`; la cota WCS ortométrica se convierte a altura elipsoidal WGS84. El VCS del WCS no está declarado explícitamente y se mantiene como inferido.
+- Edificios visuales: capa I3S oficial `MODELADO_3D_MADRID`, convertida desde EGM96 con la rejilla local. Streaming real validado en cinco distritos.
+- Integración simultánea: I3S real + WCS MDT02 real + paquete municipal de colisiones en una sesión Chromium móvil emulada de cinco distritos. 365 solicitudes I3S, 276 geometrías (94.005.811 bytes), 88 páginas de nodos, 5/5 respuestas WCS HTTP 200, 5 teselas de colisión cargadas, cero fallos I3S y cero errores JS.
+- Colisión del jugador verificada contra dos edificios reales: ID_3D `10076933` (ALTURA relativa) e ID_3D `10058541` (fallback vertical inferido). También se han probado límites de tesela verticales y horizontales y un hueco interior real. Las colisiones siguen optativas hasta completar más aceptación.
+- No se ha demostrado alineación vertical de las bases de todos los edificios I3S con el MDT02. No se debe atribuir datum oficial al fallback topZ-terreno.
 
 ## Historial Next
 
@@ -33,7 +34,7 @@ Tags Git: `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8` y `v0.9`. Los snapshots v0.6–
 
 ## Pruebas
 
-Requiere Node.js con ES Modules. Ejecuta `npm test`. GitHub Actions añade pruebas DOM en Chromium y un smoke test integrado de `index.html` con WCS simulado. Workflows dedicados comprueban además CORS, descarga de teselas IGN reales, conversión EGM08, persistencia OPFS/IndexedDB, incorporación de una malla real a CesiumJS 1.148.1 y streaming de edificios I3S oficiales de Madrid. La instalación completa de las 707 teselas, los paquetes Multipatch y Android físico siguen pendientes. Los controles táctiles (joystick, cámara y botones) ya pasan en emulación móvil Chromium; el rendimiento en dispositivo aún no está medido.
+Requiere Node.js con ES Modules. Ejecuta `npm test`. La CI principal (#482) pasa 137/137 pruebas Node, InputRouter BROWSER e INDEX v0.9 BROWSER. El workflow específico de colisiones (#33) valida el stack I3S+WCS+MDCOLV2 en cinco distritos y dos controles reales del jugador en Chromium móvil emulado. También se comprueban límites de tesela y huecos reales. La instalación completa de las 707 teselas, los paquetes Multipatch, las multipartes municipales reales, la cobertura de todo Madrid y Android físico siguen NOT RUN. El rendimiento en dispositivo aún no está medido.
 
 ## Criterio de estado
 
