@@ -239,3 +239,13 @@ Las filas históricas COLL-001 anteriores quedan supersedidas por el resultado s
 El control `10148193` no se acepta como positivo: MDT02 real H=682,216 m y topZ=682,28 m; el fallback conservador no estima una altura superior a la del avatar y no bloquea. Esto evita un falso positivo, pero muestra que las 22.512 huellas sin ALTURA no tendrán todas una colisión vertical afirmativa. La cobertura de fallback debe evaluarse con controles WCS adicionales, sin relajar el margen ni atribuir datum oficial a topZ.
 
 Los primeros fallos de la prueba integrada fueron del propio test harness (conversión grados→metros y punto de aproximación calculado desde bbox en vez del borde local), no del motor. El workflow final #25 `53219235871` terminó PASS. Android físico/Xiaomi y rendimiento real permanecen NOT RUN.
+
+
+## Aceptación topológica del paquete municipal real (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| COLL-014 | Colisión/topología | Runtime real en límites entre teselas y huecos interiores de huellas municipales | PASS (Node.js + paquete real) | Workflow específico #28 `53220800484`: 6.384 huellas aparecen en más de una tesela; ID_3D 10047265 bloquea a ambos lados de E=430.000 m en 429_4480/430_4480; el hueco del ID_3D 10044904 devuelve `clear` en E=429.404,84 m, N=4.479.941,49 m. |
+| CI-018 | Automatización | Suite principal y pruebas específicas de colisión tras añadir topología real | PASS | Run #469 `53220800406`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow de colisiones #28 `53220800484`: PASS, incluyendo dos controles integrados jugador+WCS real y COLL-014. |
+
+**Alcance:** COLL-014 prueba la consulta CPU del runtime con el paquete municipal real en un límite de tesela y en un hueco real. No prueba todavía movimiento continuo del jugador atravesando todos los límites, esquinas, multipolígonos ni todas las teselas. Android físico/Xiaomi y rendimiento Android permanecen **NOT RUN**.
