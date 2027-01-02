@@ -964,3 +964,8 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Se detectó que la primera construcción manual de URL de recursos añadía erróneamente el ID de nodo como directorio. Se corrigió usando resolución estándar `new URL(relativeHref, nodeUrl)`; no interpretar errores de la ruta anterior como fallos del servicio. Corrección en commit `50b33aefa6e740fce9a8d00b2fa7bab16dcb47a6`.
 - Nueva inspección de payloads en streaming I3S #24 (run `53306336371`) y suite visual #24 (run `53306336331`), integración real #29 (`53306336354`) y suite principal #580 (`53306336357`) están en cola/ejecución al último chequeo. La ejecución previa #23 (`53306237451`) también seguía activa; se conserva como evidencia separada y no se atribuye resultado hasta leer su informe.
 - El render oscuro/azul sigue **FAIL visual / NOT RESOLVED**. No se ha modificado el renderer de producción ni se ha declarado aceptación visual o Android físico.
+
+
+### Regresión principal #579 (2027-01-02)
+
+- Suite principal #579 (run `53306237428`, commit `50b33aefa6e740fce9a8d00b2fa7bab16dcb47a6`) **PASS: 144/144** unitarias e integración; browser interaction smoke **PASS**; INDEX v0.9 browser integration smoke **PASS**. Incluye terreno y tilesets simulados, por lo que no sustituye la inspección de I3S real ni la validación visual.
