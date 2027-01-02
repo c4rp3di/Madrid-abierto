@@ -749,3 +749,21 @@ Se reforzó `tests/browser/building-terrain-alignment.browser.mjs` para que la c
 El commit de código de la prueba es `9b434ce2d173a33099f2425b0c92316948ca8cbd`. El resultado del workflow específico está disponible en https://github.com/c4rp3di/Madrid-abierto/actions/runs/53229964439.
 
 **Suite principal #517 (`53229964501`): PASS.** Unitarias/integración, browser interaction smoke test e INDEX v0.9 browser integration smoke test completados con éxito sobre el commit `9b434ce2d173a33099f2425b0c92316948ca8cbd`.
+
+
+## Regeneración local del paquete MDCOLV2 con los ZIP municipales originales (2027-01-02)
+
+Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuario y se ejecutó el builder actual `scripts/build-building-colliders.py` sobre ambos archivos completos. Esta regeneración se hizo en el entorno de trabajo; el binario resultante aún no se ha sustituido en el repositorio ni publicado en Pages.
+
+**Builder sobre datos completos — PASS local.**
+- Huellas `01_EDIFICIO_P`: 153.123; registros `ALTURAS_EDIFICIOS`: 492.776; IDs de altura: 131.991.
+- Parches asignados por solape geométrico: 490.762; 318.553 conservan `ID_3D` coincidente y pueden aportar `ALTURA`; 172.209 se reasignan geométricamente a otra huella y no contaminan su altura relativa.
+- 21 parches ambiguos rechazados; 1.993 sin huella; 0 registros con inconsistencia aritmética `ALTURA != Z_CAMB_ALT - Z_HUELLA`; 0 geometrías de huella inválidas.
+- Resultado: 497 teselas; 159.734 copias de huella; 101.252 edificios con `ALTURA` coincidente y 51.871 con altura relativa de fallback.
+- Paquete generado: 12.574.135 bytes; SHA-256 `620962da43319fbccc79afe2497cab7ee554f4b5b54aa25c97a4236c5d7f84b5`.
+- Huellas ZIP SHA-256 `fcb20624076c5ba6fba2b62ac671da114276b33b4692b5534c349580634b6a12`; alturas ZIP SHA-256 `6059d4e9c5bfe7515ef22df0095af4fd3fdc21cfebe9a9407cc01d2c935169f0`.
+- Verificación local adicional: 497 bloques gzip y sus offsets consecutivos; 153.123 IDs únicos; 178.030 anillos y 2.727.389 vértices únicos dentro de sus bounding boxes; 0 bytes sobrantes/faltantes.
+
+**Cambio importante frente al paquete actualmente publicado:** la última verificación del `colliders-v2.pack` del repositorio registró 130.611 huellas con altura relativa y 22.512 de fallback. La regeneración actual produce 101.252 y 51.871 respectivamente. Por tanto, el paquete publicado no corresponde a esta nueva asignación geométrica y no debe darse por actualizado solo porque el builder y sus fixtures pasen.
+
+**Estado de distribución:** el paquete nuevo está generado y verificado localmente, pero **NOT PUBLISHED** en `data/buildings/colliders-v2.pack`. La sustitución del binario de 12,57 MB y la aceptación topológica/colisión sobre ese binario quedan pendientes. No se ha modificado el paquete activo del juego ni se ha desplegado un cambio de colisiones.
