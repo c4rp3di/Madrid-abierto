@@ -35,3 +35,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Stream official Madrid I3S and live IGN MDT02 together
         run: node tests/browser/i3s-stream.browser.mjs --real-wcs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madrid-i3s-real-terrain-captures
+          path: artifacts/*.png
+          if-no-files-found: warn
+          retention-days: 7
