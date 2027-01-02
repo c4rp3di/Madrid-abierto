@@ -16,8 +16,10 @@ permissions:
 jobs:
   visual:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         variant: [baseline, normals, no-symbology, directional-light]
     steps:
@@ -30,6 +32,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Capture real I3S rendering variant
+        timeout-minutes: 8
         run: node tests/browser/i3s-stream.browser.mjs --variant=${{ matrix.variant }}
       - name: Upload visual evidence
         if: always()
