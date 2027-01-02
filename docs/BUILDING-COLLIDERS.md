@@ -75,3 +75,27 @@ python scripts/build-building-roof-surfaces.py \
 ```
 
 El paquete de cubiertas se mantiene separado y se cargará bajo demanda; no se descarga al iniciar el juego mientras no se active el sistema de escalada.
+
+
+## Generación completa del paquete real y controles MDT02
+
+Se generó localmente `roof-surfaces-v1.pack` con los ZIP municipales originales. El verificador independiente terminó PASS:
+
+| Métrica | Resultado |
+|---|---:|
+| Tamaño | 31.320.598 bytes |
+| Teselas | 473 |
+| Parches fuente | 492.776 |
+| Parches aceptados | 490.762 |
+| Parches reasignados por geometría | 172.209 |
+| Parches ambiguos descartados | 21 |
+| Parches sin huella | 1.993 |
+| Edificios con parches | 151.425 |
+| Piezas únicas / copias en teselas | 490.762 / 502.477 |
+| Anillos / vértices | 523.545 / 6.361.228 |
+
+El 35,1% de los parches aceptados se asignó a una huella distinta del ID_3D que venía en el registro. Esto refuerza que la asignación espacial es necesaria. El paquete se encuentra generado y verificado en el entorno de trabajo, pero no está publicado todavía en el repositorio.
+
+El workflow WCS #1 `53226881185` contrastó cinco parches interiores reales contra MDT02: Centro 32,066 m; Fuencarral-El Pardo 5,507 m; Hortaleza 28,192 m; Villa de Vallecas 17,085 m; Latina 7,372 m. Las cinco diferencias son plausibles para cubiertas. La referencia vertical de `Z_CAMB_ALT` sigue **INFERRED**, ya que el shapefile no declara un CRS vertical explícito.
+
+Un smoke local del runtime cargó una tesela real MDROOF1 (473 teselas en el manifiesto) y localizó una superficie dentro de un polígono real. La altura de terreno de ese smoke fue una entrada de prueba; la comprobación con terreno real está representada únicamente por los cinco controles WCS anteriores.
