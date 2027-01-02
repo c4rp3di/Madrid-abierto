@@ -1,5 +1,16 @@
 # Madrid Abierto — Estado del proyecto
 
+
+## Validación adicional de movimiento y capturas visuales (2027-01-02, 03:23 UTC)
+
+- Se amplió `tests/browser/index.mobile.browser.mjs` para comprobar la posición del jugador **antes de enviar touchEnd**. Workflow móvil #30 (`53241208466`, commit `9b272c7e233b8e79fe3fa807306e0bb83586d28d`): **PASS**. Con joystick táctil mantenido durante 750 ms, el jugador ya se había desplazado antes de levantar el dedo: delta de longitud `0.000005102284486` grados (aprox. 0,43 m al spawn), velocidad registrada `2.162 m/s`; después de touchEnd la velocidad volvió a cero. No se reprodujo el síntoma de movimiento solo al soltar en Chromium móvil emulado. Esto no descarta diferencias de WebView/GPU/táctil del Xiaomi.
+- CI principal #531 (`53241235692`, commit `c4c1d61e6c1ae49a38a7d9869490c9567108ab6e`): **PASS**, incluyendo unitarias, input-router browser smoke e integración de `index.html` v0.9.
+- Workflow móvil #31 (`53241227761`, commit `cc1fb06f9f6dacababbdcff8108bf92b414b49a9`): **PASS**, con captura PNG `madrid-mobile-avatar.png` publicada como artefacto `madrid-mobile-avatar` (ID `18442556605`, retención hasta 2027-01-09). La captura usa el test mode con tileset 3D vacío/simulado y terreno simulado: sirve para inspeccionar el avatar y la composición de controles, **no** para validar el aspecto de edificios reales. La imagen muestra el avatar provisional actual compuesto por elipsoides y cilindros; no es todavía un modelo humano detallado.
+- Se amplió `tests/browser/i3s-stream.browser.mjs` para guardar capturas PNG de la escena I3S real en Centro, Fuencarral-El Pardo, Hortaleza, Villa de Vallecas y Latina. Se añadió carga de artefactos en los workflows I3S y I3S+WCS real. Commits: `586216f81d985f011d337f3a2dfdfe99125fb0ea`, `f5406472b6e49cd818f13017c011886624ab5afb`, `c4c1d61e6c1ae49a38a7d9869490c9567108ab6e`. Workflows #11 (`53241218635`), #12 (`53241231546`) y #9 (`53241235703`) seguían **IN PROGRESS** al redactar esta actualización; por tanto, las capturas I3S reales y el diagnóstico visual de edificios negros permanecen **NOT RUN / PENDING** hasta inspeccionar esos PNG.
+- No se ha cambiado `src/game/buildings-runtime.js`, ni la configuración de simbología/materiales, ni el motor de movimiento. El test de movimiento ha confirmado continuidad en emulación, pero el motivo de la percepción del usuario en el dispositivo físico no está aislado.
+- Vercel: la conexión consultada no tiene proyectos Git vinculados (`linkedProjects: []`). No se ha creado un proyecto Vercel duplicado: la publicación actual es GitHub Pages. Se usan GitHub Actions/Playwright para capturas reproducibles mientras no exista un deployment Vercel conectado.
+- Android físico/Xiaomi: **NOT RUN**. No solicitar prueba todavía; falta revisar capturas I3S reales, estudiar el renderizado negro y corregir cualquier defecto que quede confirmado.
+
 **Fecha:** 2027-01-02  
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
