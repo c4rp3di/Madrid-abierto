@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build tiled CPU collision data from Madrid's official shapefile ZIPs.
 
-Requires pyshp (python -m pip install pyshp). The output is a manifest and
-one gzip-compressed JSON file per occupied 1 km tile. Coordinates are
-centimetre-quantized EPSG:25830; heights are maximum relative ALTURA per ID_3D.
+Requires pyshp and Shapely 2.1. Height patches are assigned to footprints by
+geometric overlap; ALTURA is trusted only when the source ID also matches the
+winning footprint. Misassigned patches contribute only their source top
+ elevation to the conservative MDT02-relative fallback.
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ from collections import defaultdict
 from pathlib import Path
 
 import shapefile
+from shapely.geometry import shape as shapely_shape
+from shapely.strtree import STRtree
 
 VERSION = 2
 TILE_SIZE_METRES = 1000
@@ -101,30 +104,90 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
         if not required_height_fields.issubset(height_fields):
             raise RuntimeError("Faltan campos en ALTURAS_EDIFICIOS")
 
-        max_height_by_id: dict[int, float] = {}
-        height_rows = 0
-        height_arithmetic_mismatch_count = 0
-        height_ids: set[int] = set()
-        for record in heights_reader.iterRecords():
-            identifier = int(record[height_fields["ID_3D"]])
-            height = float(record[height_fields["ALTURA"]])
-            base_height = float(record[height_fields["Z_HUELLA"]])
-            changed_height = float(record[height_fields["Z_CAMB_ALT"]])
-            if not all(math.isfinite(value) for value in (height, base_height, changed_height)):
-                raise RuntimeError(f"ALTURAS contiene una cota no finita para ID_3D={identifier}")
-            if abs(height - (changed_height - base_height)) > 1e-5:
-                height_arithmetic_mismatch_count += 1
-            if height > 0:
-                max_height_by_id[identifier] = max(max_height_by_id.get(identifier, 0.0), height)
-            height_ids.add(identifier)
-            height_rows += 1
-        if height_arithmetic_mismatch_count:
-            raise RuntimeError(f"ALTURA no coincide con Z_CAMB_ALT - Z_HUELLA en {height_arithmetic_mismatch_count} registros")
-
         footprint_reader = validate_source(footprints_path, "01_EDIFICIO_P")
         footprint_fields = field_indexes(footprint_reader)
         if "ID_3D" not in footprint_fields:
             raise RuntimeError("Falta ID_3D en 01_EDIFICIO_P")
+
+        footprint_index_ids: list[int] = []
+        footprint_index_geometries = []
+        for geometry, record in zip(footprint_reader.iterShapes(), footprint_reader.iterRecords()):
+            if not geometry.points or not geometry.parts:
+                continue
+            polygon = shapely_shape(geometry.__geo_interface__)
+            if polygon.is_empty or not polygon.is_valid:
+                continue
+            footprint_index_ids.append(int(record[footprint_fields["ID_3D"]]))
+            footprint_index_geometries.append(polygon)
+        if not footprint_index_geometries:
+            raise RuntimeError("No hay huellas válidas para el índice espacial")
+        footprint_tree = STRtree(footprint_index_geometries)
+
+        max_height_by_id: dict[int, float] = {}
+        max_source_top_z_by_id: dict[int, float] = {}
+        height_rows = 0
+        height_arithmetic_mismatch_count = 0
+        height_ids: set[int] = set()
+        assigned_height_patches = trusted_height_patches = reassigned_height_patches = 0
+        ambiguous_height_patches = no_footprint_height_patches = invalid_height_patches = 0
+        for geometry, record in zip(heights_reader.iterShapes(), heights_reader.iterRecords()):
+            source_id = int(record[height_fields["ID_3D"]])
+            height = float(record[height_fields["ALTURA"]])
+            base_height = float(record[height_fields["Z_HUELLA"]])
+            changed_height = float(record[height_fields["Z_CAMB_ALT"]])
+            height_rows += 1
+            height_ids.add(source_id)
+            if not all(math.isfinite(value) for value in (height, base_height, changed_height)):
+                invalid_height_patches += 1
+                continue
+            if abs(height - (changed_height - base_height)) > 1e-5:
+                height_arithmetic_mismatch_count += 1
+                continue
+            if not geometry.points or not geometry.parts:
+                invalid_height_patches += 1
+                continue
+            patch = shapely_shape(geometry.__geo_interface__)
+            if patch.is_empty or not patch.is_valid or patch.area <= 0:
+                invalid_height_patches += 1
+                continue
+
+            candidate_indexes = footprint_tree.query(patch, predicate="intersects")
+            if len(candidate_indexes) == 0:
+                no_footprint_height_patches += 1
+                continue
+            candidates = []
+            for index in candidate_indexes:
+                footprint = footprint_index_geometries[int(index)]
+                intersection = patch.intersection(footprint)
+                if intersection.is_empty or intersection.area <= 0:
+                    continue
+                candidates.append((intersection.area / patch.area, int(index)))
+            if not candidates:
+                no_footprint_height_patches += 1
+                continue
+            candidates.sort(key=lambda item: item[0], reverse=True)
+            best_coverage, best_index = candidates[0]
+            second_coverage = candidates[1][0] if len(candidates) > 1 else 0.0
+            if best_coverage < 0.95 or second_coverage >= 0.05:
+                ambiguous_height_patches += 1
+                continue
+
+            building_id = footprint_index_ids[best_index]
+            assigned_height_patches += 1
+            max_source_top_z_by_id[building_id] = max(
+                max_source_top_z_by_id.get(building_id, float("-inf")), changed_height
+            )
+            if source_id == building_id:
+                trusted_height_patches += 1
+                if height > 0:
+                    max_height_by_id[building_id] = max(max_height_by_id.get(building_id, 0.0), height)
+            else:
+                reassigned_height_patches += 1
+
+        if height_arithmetic_mismatch_count:
+            raise RuntimeError(
+                f"ALTURA no coincide con Z_CAMB_ALT - Z_HUELLA en {height_arithmetic_mismatch_count} registros"
+            )
 
         tiles: dict[str, list] = defaultdict(list)
         matched_ids: set[int] = set()
@@ -150,6 +213,7 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             ys = [point[1] for point in geometry.points]
             min_x, min_y, max_x, max_y = min(xs), min(ys), max(xs), max(ys)
             top_z = max(geometry.z)
+            top_z = max(top_z, max_source_top_z_by_id.get(identifier, top_z))
             if not math.isfinite(top_z):
                 invalid_count += 1
                 continue
@@ -219,7 +283,7 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             "packFormat": "MDCOLV2",
             "packFile": "colliders-v2.pack",
             "fallbackMarginMeters": FALLBACK_MARGIN_METRES,
-            "fallbackMethod": "max(0, topZ_01_EDIFICIO_P - terrain_MDT02_orthometricHeight - 4m); inferred vertical datum, conservative lower bound",
+            "fallbackMethod": "max(0, max(topZ_01_EDIFICIO_P, geometrically assigned Z_CAMB_ALT) - local terrain_MDT02 - 4m); inferred vertical datum, conservative lower bound",
             "fallbackEvidence": {
                 "matchedControls": 20,
                 "unmatchedControls": 20,
@@ -230,7 +294,9 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
             },
             "coordinateUnit": "centimetres",
             "heightUnit": "centimetres",
-            "heightSemantics": "maximum ALTURA per ID_3D (Z_CAMB_ALT - Z_HUELLA); if no ALTURA, use inferred lower-bound max(0, topZ - local MDT02 orthometric height - fallbackMarginMeters)",
+            "heightSemantics": "maximum ALTURA only for patches whose source ID_3D matches the footprint selected by geometric overlap; otherwise use the inferred lower-bound max(0, max(footprint topZ, geometrically assigned Z_CAMB_ALT) - local MDT02 - fallbackMarginMeters)",
+            "heightAssociationMethod": "STRtree geometric overlap; accept >=95% patch coverage and reject significant secondary overlaps; trust relative ALTURA only when source ID matches the winning footprint",
+            "minimumPatchCoverage": 0.95,
             "footprintsSha256": sha256(footprints_zip),
             "heightsSha256": sha256(heights_zip),
             "counts": {
@@ -239,6 +305,12 @@ def build(footprints_zip: Path, heights_zip: Path, output: Path) -> dict:
                 "heightIds": len(height_ids),
                 "heightIdsWithoutFootprint": len(height_ids - footprint_ids),
                 "heightArithmeticMismatchCount": height_arithmetic_mismatch_count,
+                "assignedHeightPatches": assigned_height_patches,
+                "trustedHeightPatches": trusted_height_patches,
+                "reassignedHeightPatches": reassigned_height_patches,
+                "ambiguousHeightPatches": ambiguous_height_patches,
+                "noFootprintHeightPatches": no_footprint_height_patches,
+                "invalidHeightPatches": invalid_height_patches,
                 "matchedBuildingIds": len(matched_ids),
                 "missingHeightFootprints": missing_height_count,
                 "fallbackHeightFootprints": missing_height_count,
