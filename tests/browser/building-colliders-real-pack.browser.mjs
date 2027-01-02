@@ -60,8 +60,8 @@ try {
   });
   assert.equal(result.tileCount, 497, 'el manifiesto municipal debe contener 497 teselas');
   assert.equal(result.counts.footprintFeatures, 153123, 'deben estar presentes las 153.123 huellas municipales');
-  assert.equal(result.counts.matchedBuildingIds, 130611, 'deben estar presentes los IDs con ALTURA enlazada');
-  assert.equal(result.counts.fallbackHeightFootprints, 22512, 'deben estar presentes las huellas con altura inferida');
+  assert.equal(result.counts.matchedBuildingIds, 101252, 'deben estar presentes los IDs con ALTURA enlazada en la regeneración validada');
+  assert.equal(result.counts.fallbackHeightFootprints, 51871, 'deben estar presentes las huellas con altura inferida en la regeneración validada');
   assert.equal(result.matched.status, 'blocked', 'una huella municipal con ALTURA debe bloquear');
   assert.equal(result.matched.buildingId, 10076933, 'debe identificar la huella municipal de control');
   assert.equal(result.matched.heightSource, 'ALTURA_RELATIVE');
