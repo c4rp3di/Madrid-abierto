@@ -109,7 +109,7 @@ export function buildTerrainMeshGeometry({
 
 /** Crea un Primitive Cesium de color uniforme a partir de la geometría ECEF. */
 export function createCesiumTerrainPrimitive(Cesium, mesh, {
-  color = Cesium.Color.fromBytes(110, 125, 105, 255),
+  color = Cesium.Color.fromBytes(110, 125, 105, 72),
   asynchronous = true,
 } = {}) {
   if (!Cesium?.Geometry || !Cesium?.Primitive || !mesh?.positions || !mesh?.indices) {
@@ -138,7 +138,7 @@ export function createCesiumTerrainPrimitive(Cesium, mesh, {
     geometryInstances: instance,
     appearance: new Cesium.PerInstanceColorAppearance({
       flat: true,
-      translucent: false,
+      translucent: color.alpha < 1,
       closed: false,
     }),
     asynchronous,
