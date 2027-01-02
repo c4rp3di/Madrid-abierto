@@ -865,3 +865,11 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Integración I3S + WCS IGN real #20 (`53243169758`) **PASS**: I3S 66 tilesLoaded, 533 eventos visibles, 168 geometrías (57.337.042 bytes), 74 node pages, cero tilesFailed, cero errores JS; WCS real HTTP 200; MDT02 listo, cámara 1.500m / -55°; cinco distritos con deltas visibles positivos. El header HTTP no informó Content-Length (0), pero el test comprobó la respuesta HTTP 200 y estado del terreno ready.
 - Streaming I3S #17 (`53243169732`) **PASS** con cinco distritos, 182 geometrías (65.845.934 bytes), 83 node pages y cámara 1.500m.
 - Suite #551 y controles táctiles móviles #37 también **PASS**. Colisiones #44 seguían en ejecución al último chequeo.
+
+
+### Resultado de `normals-bright` con HDR directo y cámara urbana (2027-01-02)
+
+- Workflow visual #14 (`53243336407`) **PASS técnico** con `calculateNormals=true` y `provider.layers[0].tileset.lightColor = Cartesian3(10,10,10)`. Cámara final 1.500m / -55°. Informe: 80 tilesLoaded, 834 eventos visibles, 183 geometrías (66.150.232 bytes), 85 node pages, cero tilesFailed, cero errores JS y cero peticiones I3S fallidas. Cinco distritos con deltas visibles positivos: Centro 188, Fuencarral-El Pardo 70, Hortaleza 126, Villa de Vallecas 68, Latina 104.
+- Artefacto `madrid-i3s-visual-normals-bright` ID `18443880624`, cinco PNG inspeccionados. El aspecto mejora ligeramente en Centro, pero sigue habiendo abundantes caras muy oscuras/negras y en Fuencarral el cambio es prácticamente nulo. No es una recuperación suficiente para dar por resuelto el problema.
+- Comparación aproximada de píxeles en el área central (incluye terreno/fondo y no es una métrica exclusiva de fachadas): Centro, luminancia media 45,7 -> 50,2 y píxeles con luminancia <40: 60,9% -> 52,5%; Fuencarral 40,0 -> 40,2 y porcentaje <40 estable en 18,6%; Hortaleza 35,5 -> 37,3 y <40: 33,6% -> 30,7%; Villa de Vallecas 39,1 -> 39,9; Latina 38,8 -> 39,0. Por tanto, la mejora es desigual y modesta.
+- Estado: **PASS técnico / FAIL visual**. No promover aún la configuración a producción. Próximo experimento: aislar simbología y back-face culling/materiales en el encuadre 1.500m, además de contrastar el resultado con la iluminación del visor oficial de Madrid.
