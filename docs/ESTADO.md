@@ -919,3 +919,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Variante `normals-backface` del workflow #17 (`53243655233`) **PASS técnico**: cámara 1.500m / -55°, 79 tilesLoaded, 815 eventos visibles, 166 geometrías (60.693.594 bytes), 85 node pages, cero tilesFailed, cero errores JS ni peticiones I3S fallidas; cinco distritos con deltas positivos.
 - Capturas de los cinco distritos inspeccionadas frente al baseline y `no-symbology`. Desactivar `backFaceCulling` junto con `calculateNormals=true` no recupera las superficies oscuras; métricas de Centro 45,7 luma / 60,9% <40 baseline frente a 45,6 / 61,1%; Hortaleza 35,5 / 33,6% frente a 35,5 / 33,7%; resto prácticamente igual.
 - Conclusión: ni `applySymbology` ni back-face culling explican el render negro. La luz HDR y normales solo mejoran parcialmente. Siguiente paso: inspeccionar el documento JSON I3S del servicio y recursos geométricos reales para conocer la definición de materiales y si las geometrías incluyen normales/atributos.
+
+
+### Cierre de colisiones integradas y controles (2027-01-02)
+
+- Workflow de colisiones #45 (`53243648044`) **PASS** con el paquete municipal real MDCOLV2, I3S real y MDT02 IGN. Se verificaron bloqueos en Centro (ID_3D 10076933) y Villa de Vallecas (10058541); desplazamientos residuales 0,465m y 0,310m antes del bloqueo; velocidad final cero. Paquete 12.574.135 bytes, 497 teselas, 101.252 IDs emparejados, 51.871 huellas con altura fallback; runtime sin estado unavailable. Las pruebas integradas devolvieron status PASS.
+- La prueba volvió a confirmar que la altura de terreno y la referencia vertical usada por el runtime están disponibles, aunque el VCS de WCS siga inferido y no sea validación topográfica definitiva.
+- Controles táctiles móviles #39 (`53243648083`) **PASS**; suite principal #560 (`53243648048`) **PASS**; suite principal #565 (`53243887752`) **PASS**; suite principal #566 (`53243928696`) **PASS**; #567 (`53243972996`) **PASS**.
