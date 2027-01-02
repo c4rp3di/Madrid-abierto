@@ -706,3 +706,11 @@ La generación completa de MDROOF1 se ejecutó localmente con los dos ZIP munici
 **Workflow WCS de cubiertas #1 (`53226881185`): PASS.** Cinco parches interiores reales, uno por distrito, se contrastaron con MDT02 WCS real (HTTP 200): Centro 32,066 m; Fuencarral-El Pardo 5,507 m; Hortaleza 28,192 m; Villa de Vallecas 17,085 m; Latina 7,372 m de diferencia entre `Z_CAMB_ALT` y terreno. Los cinco resultados son plausibles y superiores a 1,65 m. Esto calibra plausibilidad, no convierte el VCS de `Z_CAMB_ALT` en explícito: permanece **INFERRED**.
 
 El archivo MDROOF1 de 31,3 MB se ha generado y verificado en el entorno de trabajo, pero todavía no está publicado en `data/buildings/` del repositorio. La escalada y el paseo del jugador por cubiertas siguen **NOT RUN**.
+
+
+## Publicación web (2027-01-02)
+
+- GitHub Pages habilitado automáticamente por el workflow oficial con permisos `pages: write` y `id-token: write`.
+- URL pública: https://c4rp3di.github.io/Madrid-abierto/
+- Workflow de despliegue #2: [53228518521](https://github.com/c4rp3di/Madrid-abierto/actions/runs/53228518521), commit `f1e03e4ea21e2f06e153bb28817d613c4965921b`: **PASS**. Configuración de Pages, subida del artefacto estático (15.446.979 bytes) y despliegue confirmados; GitHub reportó `success` y devolvió la URL anterior.
+- Publicación configurada para actualizarse en cambios de `index.html`, `src/**` y `data/**` en `main`, además de ejecución manual.
