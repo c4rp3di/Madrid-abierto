@@ -72,10 +72,16 @@ def main() -> None:
             [
                 (polygon_ring(PLAYER_X + 30, PLAYER_Y + 30, PLAYER_X + 45, PLAYER_Y + 45, 670),
                  [777002, 8.0, 662.0, 670.0]),
+                # This source ID is deliberately wrong: geometry belongs to 777001.
+                (polygon_ring(PLAYER_X - 5, PLAYER_Y - 5, PLAYER_X + 5, PLAYER_Y + 5, 675),
+                 [777002, 15.0, 660.0, 675.0]),
             ],
         )
         manifest = BUILDER.build(footprints_zip, heights_zip, output)
-        if manifest["counts"]["footprintFeatures"] != 2 or manifest["counts"]["fallbackHeightFootprints"] != 1:
+        if (manifest["counts"]["footprintFeatures"] != 2
+                or manifest["counts"]["fallbackHeightFootprints"] != 1
+                or manifest["counts"]["trustedHeightPatches"] != 1
+                or manifest["counts"]["reassignedHeightPatches"] != 1):
             raise RuntimeError("Browser fixture pack has unexpected coverage")
         shutil.copyfile(output / "colliders-v2.pack", destination)
     print(f"Built {destination}")
