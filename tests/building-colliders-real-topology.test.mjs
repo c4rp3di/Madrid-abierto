@@ -135,8 +135,88 @@ for (const feature of allFeatures) {
     break;
   }
 }
+let horizontalBoundaryChecks = 0;
+let horizontalBoundaryControl = null;
+for (const feature of allFeatures) {
+  if (feature.height <= 1.65) continue;
+  const [minX, minY, maxX, maxY] = feature.bounds;
+  const firstBoundary = (Math.floor(minY / 100000) + 1) * 100000;
+  for (let boundary = firstBoundary; boundary < maxY; boundary += 100000) {
+    const centerX = (minX + maxX) / 200;
+    const lowerKey = tileKey(centerX, (boundary - 10) / 100);
+    const upperKey = tileKey(centerX, (boundary + 10) / 100);
+    if (!idTiles.get(feature.id)?.has(lowerKey) || !idTiles.get(feature.id)?.has(upperKey)) continue;
+    const xMin = Math.min(...feature.rings[0].map(point => point[0]));
+    const xMax = Math.max(...feature.rings[0].map(point => point[0]));
+    for (let x = xMin + 1; x < xMax; x += Math.max(1, Math.floor((xMax - xMin) / 80))) {
+      if (!polygonContains(feature, x, boundary - 10) || !polygonContains(feature, x, boundary + 10)) continue;
+      const lower = { x: x / 100, y: (boundary - 10) / 100 };
+      const upper = { x: x / 100, y: (boundary + 10) / 100 };
+      await runtime.preloadAt(lower.x, lower.y);
+      const lowerHit = runtime.testPoint(lower.x, lower.y, { collisionRadiusMeters: 0 });
+      await runtime.preloadAt(upper.x, upper.y);
+      const upperHit = runtime.testPoint(upper.x, upper.y, { collisionRadiusMeters: 0 });
+      if (lowerHit.status === 'blocked' && lowerHit.buildingId === feature.id &&
+          upperHit.status === 'blocked' && upperHit.buildingId === feature.id) {
+        horizontalBoundaryChecks += 1;
+        horizontalBoundaryControl = { id: feature.id, boundaryMeters: boundary / 100, eastingMeters: x / 100, lowerTile: lowerHit.tileKey, upperTile: upperHit.tileKey };
+        break;
+      }
+    }
+    if (horizontalBoundaryChecks) break;
+  }
+  if (horizontalBoundaryChecks) break;
+}
+assert.ok(horizontalBoundaryChecks > 0, 'debe existir un edificio alto real que cruce un límite horizontal de tesela y bloquee a ambos lados');
+
+function findFilledInteriorPoint(feature, ringIndex) {
+  const ring = feature.rings[ringIndex];
+  const xs = ring.map(point => point[0]), ys = ring.map(point => point[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const stepX = Math.max(1, Math.floor((maxX - minX) / 20));
+  const stepY = Math.max(1, Math.floor((maxY - minY) / 20));
+  for (let x = minX + 1; x < maxX; x += stepX) {
+    for (let y = minY + 1; y < maxY; y += stepY) {
+      if (!ringContains(x, y, ring)) continue;
+      if (feature.rings.some((other, index) => index !== ringIndex && ringContains(x, y, other))) continue;
+      return { x: x / 100, y: y / 100 };
+    }
+  }
+  return null;
+}
+
+let multipartChecks = 0;
+let multipartControl = null;
+for (const feature of allFeatures) {
+  if (feature.height <= 1.65 || feature.rings.length < 2) continue;
+  const parts = [];
+  for (let index = 0; index < feature.rings.length; index += 1) {
+    const point = findFilledInteriorPoint(feature, index);
+    if (point) parts.push(point);
+    if (parts.length >= 2) break;
+  }
+  if (parts.length < 2) continue;
+  let validParts = 0;
+  let tile = null;
+  for (const point of parts) {
+    await runtime.preloadAt(point.x, point.y);
+    const result = runtime.testPoint(point.x, point.y, { collisionRadiusMeters: 0 });
+    if (result.status === 'blocked' && result.buildingId === feature.id) {
+      validParts += 1;
+      tile = result.tileKey;
+    }
+  }
+  if (validParts === 2) {
+    multipartChecks += 1;
+    multipartControl = { id: feature.id, tile, testedParts: validParts };
+    break;
+  }
+}
+
 runtime.dispose();
 assert.ok(holeChecks > 0, 'debe existir al menos un hueco real en el que el runtime no genere una colisión');
+assert.ok(multipartChecks > 0, 'debe existir una huella municipal multipartes con dos partes colisionables');
 
 process.stdout.write(JSON.stringify({
   status: 'PASS',
@@ -146,6 +226,10 @@ process.stdout.write(JSON.stringify({
   crossTileFootprints: shared.length,
   realBoundaryChecks: boundaryChecks,
   boundaryControl,
+  realHorizontalBoundaryChecks: horizontalBoundaryChecks,
+  horizontalBoundaryControl,
   realHoleChecks: holeChecks,
   holeControl,
+  realMultipartChecks: multipartChecks,
+  multipartControl,
 }, null, 2) + '\n');
