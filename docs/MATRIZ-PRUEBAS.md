@@ -249,3 +249,14 @@ Los primeros fallos de la prueba integrada fueron del propio test harness (conve
 | CI-018 | Automatización | Suite principal y pruebas específicas de colisión tras añadir topología real | PASS | Run #469 `53220800406`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow de colisiones #28 `53220800484`: PASS, incluyendo dos controles integrados jugador+WCS real y COLL-014. |
 
 **Alcance:** COLL-014 prueba la consulta CPU del runtime con el paquete municipal real en un límite de tesela y en un hueco real. No prueba todavía movimiento continuo del jugador atravesando todos los límites, esquinas, multipolígonos ni todas las teselas. Android físico/Xiaomi y rendimiento Android permanecen **NOT RUN**.
+
+
+## Límites verticales/horizontales y búsqueda de multipartes (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| COLL-014 | Colisión/topología | Runtime real en límites verticales y horizontales y huecos interiores | PASS (Node.js + paquete real) | Workflow específico #30 `53221529736`: ID_3D 10047265 bloquea a ambos lados de E=430.000 m en 429_4480/430_4480; ID_3D 10045042 bloquea a ambos lados de N=4.480.000 m en 429_4479/429_4480; el hueco del ID_3D 10044904 devuelve `clear`. 6.384 huellas están compartidas entre teselas. |
+| COLL-015 | Geometría | Localizar una huella municipal real con dos partes exteriores independientes y comprobar ambas | NOT RUN | La búsqueda heurística del paquete no encontró un control multipartes colisionable (`realMultipartChecks=0`). No demuestra que no existan; las pruebas sintéticas de multipartes siguen PASS. |
+| CI-019 | Automatización | Suite principal y pruebas específicas tras ampliar límites en ambos ejes | PASS | Run #474 `53221529725`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow de colisiones #30 `53221529736`: PASS, incluyendo dos límites de tesela, hueco real y aceptación jugador+WCS. |
+
+**Alcance:** se han probado consultas CPU del runtime a ambos lados de dos límites de tesela reales y en un hueco real. No se ha probado movimiento continuo del jugador atravesando todos los límites ni esquinas de cuatro teselas. La aceptación de multipartes con una geometría municipal real sigue **NOT RUN**.
