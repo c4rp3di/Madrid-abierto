@@ -733,3 +733,17 @@ El estado `totals` del diagnóstico muestra contadores cero que son distintos de
 **Suite principal #514 (`53229166672`): PASS.** Job `node-tests` completado con éxito: pruebas unitarias/integración, browser interaction smoke test e INDEX v0.9 browser integration smoke test, todos completados sin fallos.
 
 **Pendiente de aceptación geoespacial:** la prueba Android confirma ejecución, streaming I3S y preparación/instalación MDT02, pero no mide bases de edificios reales contra MDT02 en las mismas coordenadas. La asignación general de alturas de `MDCOLV2` sigue pendiente de regeneración geométrica; VCS de WCS MDT02 continúa INFERRED. La prueba Android de colisión jugable, rendimiento sostenido, cierre/reapertura y funcionamiento offline real no se consideran completados por este diagnóstico.
+
+
+## Control de alineación de edificios con MDT02 real (2027-01-02)
+
+Se reforzó `tests/browser/building-terrain-alignment.browser.mjs` para que la comprobación no se limite a muestrear 40 puntos: exige que los 20 controles con `ALTURA` municipal enlazada tengan un residuo absoluto máximo de 4,0 m entre `(Z_CAMB_ALT - MDT02)` y `ALTURA`. También informa el promedio absoluto.
+
+**Workflow específico #9 (`53229964439`): PASS.** Ejecutado en Chromium headless con 40 controles de cinco distritos, WCS IGN MDT02 real y rejilla local EGM08-REDNAP; 40/40 muestras correctas, sin errores JavaScript.
+- 20 controles emparejados: residuo absoluto máximo **3,720 m**; media absoluta **1,310 m**; umbral máximo **4,0 m**.
+- 20 controles sin ALTURA enlazada: muestreados y registrados como controles de diagnóstico; no se usan para la aserción de residuo de ALTURA.
+- Fuente vertical WCS reportada como `ORTHOMETRIC_EGM08_REDNAP`, con evidencia `INFERRED_FROM_NATIONAL_REFERENCE`; el test no convierte esa inferencia en declaración oficial explícita.
+
+**Alcance:** esta prueba confirma coherencia vertical de una muestra de 20 registros emparejados en cinco distritos. No demuestra que todos los IDs de `ALTURAS_EDIFICIOS` estén asignados a su huella correcta, ni que todas las bases I3S coincidan con el MDT02. El paquete MDCOLV2 publicado continúa necesitando auditoría de procedencia/reconstrucción completa con los dos ZIP originales; no se declara regenerado en esta iteración. La prueba Android física de colisiones sigue pendiente.
+
+El commit de código de la prueba es `9b434ce2d173a33099f2425b0c92316948ca8cbd`. El resultado del workflow específico está disponible en https://github.com/c4rp3di/Madrid-abierto/actions/runs/53229964439.
