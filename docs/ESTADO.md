@@ -912,3 +912,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Controles táctiles móviles #39 (`53243648083`) **PASS**.
 - Suite principal #560 (`53243648048`) **PASS**.
 - Colisiones #45 (`53243648044`) seguían en ejecución al último chequeo.
+
+
+### Prueba de caras traseras I3S (2027-01-02)
+
+- Variante `normals-backface` del workflow #17 (`53243655233`) **PASS técnico**: cámara 1.500m / -55°, 79 tilesLoaded, 815 eventos visibles, 166 geometrías (60.693.594 bytes), 85 node pages, cero tilesFailed, cero errores JS ni peticiones I3S fallidas; cinco distritos con deltas positivos.
+- Capturas de los cinco distritos inspeccionadas frente al baseline y `no-symbology`. Desactivar `backFaceCulling` junto con `calculateNormals=true` no recupera las superficies oscuras; métricas de Centro 45,7 luma / 60,9% <40 baseline frente a 45,6 / 61,1%; Hortaleza 35,5 / 33,6% frente a 35,5 / 33,7%; resto prácticamente igual.
+- Conclusión: ni `applySymbology` ni back-face culling explican el render negro. La luz HDR y normales solo mejoran parcialmente. Siguiente paso: inspeccionar el documento JSON I3S del servicio y recursos geométricos reales para conocer la definición de materiales y si las geometrías incluyen normales/atributos.
