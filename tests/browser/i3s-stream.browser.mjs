@@ -71,12 +71,36 @@ try{
   const after=await page.evaluate(()=>window.MadridAbiertoNext.getBuildingsState().tilesVisible);
   districtChecks.push({...point,visibleEventsDelta:after-before,tilesVisibleTotal:after});
  }
+ const metadataResponse=await context.request.get('https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0?f=pjson',{timeout:30000});
+ let layerMetadata={httpStatus:metadataResponse.status()};
+ if(metadataResponse.ok()){
+  const meta=await metadataResponse.json();
+  const symbolLayer=meta.drawingInfo?.renderer?.symbol?.symbolLayers?.[0]??null;
+  const definitions=meta.store?.geometryDefinitions??meta.geometryDefinitions??null;
+  layerMetadata={
+   httpStatus:metadataResponse.status(),
+   version:meta.version??null,
+   layerType:meta.layerType??null,
+   geometryType:meta.geometryType??null,
+   rendererType:meta.drawingInfo?.renderer?.type??null,
+   symbolLayerType:symbolLayer?.type??null,
+   material:symbolLayer?.material??null,
+   edges:symbolLayer?.edges??null,
+   storeKeys:Object.keys(meta.store??{}),
+   geometryDefinitionKeys:Array.isArray(definitions)?[...new Set(definitions.flatMap(d=>Object.keys(d??{})))]:Object.keys(definitions??{}),
+   geometryDefinitionsPreview:Array.isArray(definitions)?definitions.slice(0,3).map(d=>({geometryType:d.geometryType??null,header:d.header??null,geometryBuffers:d.geometryBuffers?Object.keys(d.geometryBuffers):null,topology:d.topology??null})):null,
+   spatialReference:meta.spatialReference??null,
+   heightModelInfo:meta.heightModelInfo??null,
+   extent:meta.fullExtent??null
+  };
+ }
  const report=await page.evaluate(()=>window.MadridAbiertoNext.report());
  const geometryRequests=network.filter(x=>x.url.includes('/geometries/'));
  const nodePageRequests=network.filter(x=>x.url.includes('/nodepages/'));
  const output={
   version:report.version,
   visualVariant,
+  layerMetadata,
   buildings:report.buildings,
   player:report.gameplay.player,
   terrain:report.terrain,
