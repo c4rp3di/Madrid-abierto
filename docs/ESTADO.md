@@ -948,3 +948,10 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - La extracción de metadatos de la prueba #20 (`53244273939`) **PASS**. El esquema geométrico por defecto declara triángulos con atributos `position: Float32x3`, `normal: Float32x3`, `uv0: Float32x2`, `color: UInt8x4`; el orden de atributos es position/normal/uv0/color. `normalReferenceFrame=earth-centered`, con `vertexCRS=indexCRS=EPSG:4326`.
 - Hay dos definiciones de buffer: una explícita con posición/normales/UV/color y otra comprimida Draco que declara los mismos atributos más `feature-index`. Por tanto, el servicio sí declara normales; no se puede atribuir todavía el sombreado oscuro a ausencia de normales.
 - Las capturas baseline de #20 fueron generadas con cámara elevada (1.500m) y se inspeccionarán por separado. El siguiente test extrae el JSON del nodo raíz para localizar recursos reales de geometría y verificar los atributos de los datos servidos, no solo el esquema declarado.
+
+
+### Inspección visual elevada y extracción del nodo raíz (2027-01-02)
+
+- Se descargó el artefacto de capturas del workflow visual #20 (`53244273939`), con cinco distritos y cámara reportada a 1.500m. La inspección directa de Centro y Fuencarral-El Pardo confirma que el problema visual sigue presente: superficies geométricas muy oscuras/negras, grandes zonas azul saturado y facetas triangulares; no es aceptable como representación de edificios. No se cambia producción.
+- Se amplió el test browser para consultar `layers/0/nodes/root?f=pjson` y registrar claves, hijos, geometryData, featureData y referencias de recursos. Commit `0e856272099a3a9ccc5f8d48b0469eba4d9fcb88`; el informe de resultados de esa extracción aún no está disponible.
+- En el mismo commit están pendientes la suite visual #21 (`53304234110`), streaming I3S #21 (`53304234101`), integración real I3S+MDT02 #26 (`53304234084`) y suite principal #575/#576 (`53304234043` / `53304256205`). A las 14:30 CET del 02-01 los cinco seguían `in_progress` sin actualización reciente desde las 13:31Z; se consideran **BLOCKED / RUNNING**, no PASS ni FAIL, hasta que Actions publique conclusión/logs.
