@@ -1,128 +1,77 @@
-# Huellas y colisionadores de edificios
+# Geometrías de edificios, colisión de paredes y superficies de cubierta
 
-**Revisión:** 2027-01-01  
-**Rama:** `main` · Next v0.9 · paquete de colisión v2
+**Revisión:** 2027-01-02  
+**Rama:** `main` · Next v0.9 · colisionadores MDCOLV2 + pipeline MDROOF1
 
-## Fuente y relación entre capas
+## Fuentes municipales
 
-Se inspeccionaron los ZIP oficiales del Geoportal municipal:
+Se recuperaron y examinaron los ZIP originales:
 
-- `EDIFICACIONES_CONSTRUCCIONES_2D_P.zip`: huellas PolygonZ, EPSG:25830.
-- `ALTURAS_EDIFICIOS.ZIP`: polígonos de cambios de altura, EPSG:25830.
+- `EDIFICACIONES_CONSTRUCCIONES_2D_P.zip`: 13 capas PolygonZ en EPSG:25830; `01_EDIFICIO_P` contiene 153.123 huellas de edificio.
+- `ALTURAS_EDIFICIOS.ZIP`: 492.776 polígonos PolygonZ con `ID_3D`, `ALTURA`, `Z_CAMB_ALT` y `Z_HUELLA`; 131.991 IDs distintos.
+- 88.871 IDs tienen más de un valor de altura y 60.074 tienen tres o más niveles. La capa representa parches/cambios de altura, no un único techo plano por edificio.
 
-El XML de metadatos de `ALTURAS_EDIFICIOS` documenta el proceso: `01_EDIFICIO_CAMBIO_ALTURA_P` se une espacialmente (`INTERSECT`) con `01_EDIFICIO_HUELLA_P`. `Z_HUELLA` procede de `ZMINIMA` de la huella y `Z_CAMB_ALT` de la cota del polígono de cambio. `ALTURA = Z_CAMB_ALT - Z_HUELLA`.
+El XML de linaje describe una unión espacial `INTERSECT` uno-a-uno entre `01_EDIFICIO_CAMBIO_ALTURA_P` y `01_EDIFICIO_HUELLA_P`. `ALTURA = Z_CAMB_ALT - Z_HUELLA`. Aunque la resta es correcta en los 492.776 registros, el identificador de esa unión no es una clave geométrica fiable para asignar el parche a la huella.
 
-`ALTURA` es una altura relativa. No se convierte una cota absoluta a WGS84 para la ruta principal. La capa `01_EDIFICIO_P` también contiene una Z superior por huella, pero su datum vertical no está declarado. Por ello, su uso para edificios sin `ALTURA` queda marcado como **INFERRED**, contrastado contra MDT02 y con margen conservador.
+## Auditoría del ID_3D
 
-## Inspección de los datos
+Se eligieron 80 registros de forma reproducible a lo largo de la capa. En 27, el `ID_3D` del registro no era el de la huella que contenía el polígono; otra huella cubría geométricamente el parche completo. Esto demuestra el riesgo de usar solo el ID de la unión espacial. El 27/80 es el resultado de esa muestra diagnóstica y **no** debe extrapolarse como porcentaje de error de todo Madrid.
 
-| Medida | Resultado |
-|---|---:|
-| Huellas en `01_EDIFICIO_P` | 153.123 |
-| Registros en `ALTURAS_EDIFICIOS` | 492.776 |
-| ID_3D únicos en ALTURAS | 131.991 |
-| ID_3D enlazados con huellas | 130.611 |
-| Huellas con ALTURA enlazada | 130.611 |
-| Huellas sin ALTURA enlazada | 22.512 |
-| IDs de ALTURAS sin huella en `01_EDIFICIO_P` | 1.380 |
-| Discrepancias `ALTURA != Z_CAMB_ALT - Z_HUELLA` | 0 |
+Consecuencia: el paquete de paredes MDCOLV2 v2 existente se generó agrupando `ALTURA` por el ID de origen. Sus controles jugables ensayados siguen pasando, pero la asociación de alturas del conjunto completo no se considera aceptada. Antes de declarar cobertura de paredes para toda la ciudad hay que reconstruir las alturas mediante asignación geométrica y repetir las pruebas.
 
-Un edificio puede tener muchos registros de cambio de altura. Para el colisionador a pie se conserva la altura relativa máxima por `ID_3D` y se usa la huella completa como contorno horizontal. Las geometrías de cambio de altura no cubren necesariamente toda la huella y no sustituyen al contorno del edificio.
+## Colisión de paredes actual — MDCOLV2 v2
 
-## Contraste de la Z superior con MDT02 real
+El paquete actual `data/buildings/colliders-v2.pack` contiene 497 teselas y 153.123 huellas. El runtime `src/game/building-colliders.js` usa huellas completas, point-in-polygon con anillos interiores/multipartes, caché LRU y alturas relativas/fallback. La opción sigue siendo optativa mediante `?collisions=1`.
 
-Se amplió la prueba WCS del IGN a **40 controles reales** en cinco distritos: 20 edificios con `ALTURA` enlazada y 20 sin ella. Los 40 muestreos MDT02 fueron satisfactorios.
+La integración real probó dos controles del jugador con WCS MDT02 e I3S activos y cinco distritos con carga de teselas. Esos controles son evidencia válida para los puntos ensayados, no una aceptación de todas las alturas ni de todas las huellas de Madrid. La atribución de altura de MDCOLV2 se debe regenerar con el nuevo criterio espacial.
 
-- En los 20 controles con altura conocida, `Z_superior - MDT02_ortométrico - ALTURA` quedó entre −3,72 m y +2,80 m; los 20 casos quedan dentro de un margen absoluto de 4 m.
-- En los 20 controles sin altura enlazada, `Z_superior - MDT02_ortométrico` quedó entre 0,73 m y 25,37 m (mediana 17,27 m).
-- En 16 de esos 20 casos, la estimación superó 5,65 m; al descontar el margen de 4 m queda por encima de la altura de avatar de 1,65 m.
+## Pipeline de superficies de cubierta — MDROOF1
 
-Esta evidencia permite un fallback conservador, no una declaración oficial del datum vertical. La Z de huella sigue marcada **INFERRED_NOT_EXPLICITLY_DECLARED**. Los edificios de estimación baja o dudosa no se convierten artificialmente en obstáculos altos.
+Se incorpora un pipeline independiente para conservar los parches de altura como superficies horizontales candidatas a caminar:
 
-## Formato del paquete v2
+1. Construye un índice STRtree de las huellas reales `01_EDIFICIO_P`.
+2. Para cada polígono de `ALTURAS_EDIFICIOS`, consulta las huellas que lo intersectan y calcula el solape real.
+3. Solo acepta un candidato si cubre al menos el 95% del parche y no existe un segundo candidato con solape significativo.
+4. Recorta la geometría del parche a la huella ganadora. Si la asignación es ambigua, no se genera superficie.
+5. Conserva el ID de origen únicamente como diagnóstico; el ID de edificio se toma de la huella ganadora.
 
-`scripts/build-building-colliders.py` genera un directorio con los bloques gzip individuales, `manifest.json` y un único archivo binario `colliders-v2.pack` para su publicación. El runtime descarga el paquete una vez y descomprime solo la tesela necesaria.
+Builder: `scripts/build-building-roof-surfaces.py`  
+Runtime de lectura: `src/game/building-roofs.js`  
+Formato binario: `MDROOF1`, bloques gzip por tesela de 1 km.
 
-Cabecera del paquete: 8 bytes `MDCOLV2\0`, longitud little-endian del manifiesto y JSON de índice; después, bloques gzip consecutivos con offset y longitud por tesela.
+Cada parche conserva `buildingId`, `sourceBuildingId`, `Z_CAMB_ALT`, `ALTURA`, `Z_HUELLA`, bbox y anillos. El runtime consulta la geometría local, respeta huecos y exige una muestra local de terreno MDT02. Para evitar caminar fuera del tejado, exige un margen de 0,34 m al borde por defecto. Si no hay parche, la tesela no está cargada, falta terreno o la diferencia vertical no es positiva, no declara una superficie transitable.
 
-Cada huella contiene:
+### Referencia vertical
 
-- `ID_3D`;
-- `ALTURA` máxima en centímetros (cero si no hay enlace);
-- Z superior de `01_EDIFICIO_P` en centímetros;
-- bounding box UTM30 y anillos delta-codificados.
+El metadato de ALTURAS_EDIFICIOS no declara explícitamente un CRS vertical para `Z_CAMB_ALT`. Por ello, el runtime no lo etiqueta como cota ortométrica oficial. Calcula la diferencia frente a MDT02 y devuelve `heightSource=Z_CAMB_ALT_MINUS_MDT02_INFERRED`. La referencia vertical sigue **INFERRED** hasta completar una calibración específica de los parches contra WCS en sus propias coordenadas.
 
-La política de altura del runtime es:
+### Pruebas
 
-```
-altura_efectiva = max(
-  ALTURA_relativa,
-  Z_superior - MDT02_ortométrico_local - 4 m
-)
-```
+Workflow `Test municipal roof surface patches` #1 (`53226237337`): **PASS**.
 
-El segundo término solo aporta cobertura a huellas sin `ALTURA` y se identifica como `TOPZ_TERRAIN_INFERRED`. Si falta la muestra ortométrica local, el runtime devuelve `needs-ground-height` y el jugador espera; no permite avanzar a ciegas.
+- Fixture PolygonZ: 5 parches; 3 reasignados a la huella geométricamente correcta y recortados, 1 ambiguo descartado y 1 sin huella descartado.
+- Runtime Node: 6/6 pruebas PASS para lectura, altura relativa a MDT02, huecos, borde seguro, falta de terreno, discrepancia vertical y cabecera inválida.
 
-### Paquete real generado en el entorno de trabajo
+Estas pruebas son sintéticas. La generación completa del paquete real MDROOF1, la calibración vertical de sus parches y el movimiento del jugador sobre cubiertas todavía no están aceptados.
 
-Se generó y verificó localmente el paquete municipal v2:
+## Escalada y paseo por cubiertas — diseño pendiente de integración
 
-| Métrica | Resultado |
-|---|---:|
-| Huellas incluidas | 153.123 |
-| Huellas con ALTURA relativa | 130.611 |
-| Huellas con fallback inferido | 22.512 |
-| Teselas de 1 km | 497 |
-| Copias de huellas en teselas | 159.734 |
-| Anillos | 178.030 |
-| Vértices | 2.727.389 |
-| Bloques gzip | 12.599.047 bytes |
-| Archivo `colliders-v2.pack` | 12.641.691 bytes |
+La arquitectura separa tres conceptos que no deben mezclarse:
 
-El verificador completo `scripts/verify_building_colliders_pack.py` valida cabecera, manifiesto, offsets consecutivos, descompresión gzip de cada tesela, estructura de cada huella y recuentos sin duplicar geometrías repetidas entre teselas. La ejecución local sobre el paquete real terminó PASS con los recuentos de la tabla. También se comprobó que los 40 controles de contraste aparecen en su tesela y dentro de su polígono. El paquete todavía **no está publicado en el repositorio**.
+- **Pared/volumen:** huella completa y rango vertical; bloquea el paso lateral cuando el jugador está por debajo de la coronación.
+- **Superficie de cubierta:** solo los parches MDROOF1 validados, cada uno con su propia elevación y contorno.
+- **Acceso de escalada:** puntos/rutas explícitos (fachada escalable, escalera, escalera exterior o punto de interacción). No se deducen automáticamente de una huella.
 
-## Runtime y pruebas
-
-`src/game/building-colliders.js` implementa:
-
-- lectura del paquete único v2;
-- descompresión gzip de teselas bajo demanda y caché LRU;
-- punto-en-polígono con anillos interiores, multipartes y radio del avatar;
-- altura relativa `ALTURA` o fallback `TOPZ_TERRAIN_INFERRED`;
-- estados `not-loaded` y `needs-ground-height` para bloquear movimiento mientras faltan datos.
-
-`index.html?collisions=1` activa la integración optativa con el personaje. No está activada por defecto. El workflow browser #18 (`53216382944`) PASS: el paquete v2 se genera con el builder Python del repositorio desde shapefiles PolygonZ de fixture; Chromium móvil emulado (412×915, DPR 2) lo carga, el joystick táctil envía movimiento y el fallback topZ-terreno bloquea al jugador. También verifica fail-closed si falta el paquete. El fixture del generador #11 (`53215190200`) PASS.
-
-La prueba sintética valida el runtime y el bucle del jugador, no colisiones reales dentro del juego. El paquete real está generado y estructuralmente verificado, pero todavía no está en `data/buildings/colliders-v2.pack`; por tanto, la aceptación de colisión jugable con datos municipales reales sigue **NOT RUN**.
-
-## Estados
-
-| Elemento | Estado | Evidencia |
-|---|---|---|
-| Integridad y lectura de los ZIP | PASS | ZIP íntegros; 13 capas PolygonZ en EPSG:25830 |
-| Cruce de ID_3D | PASS parcial | 130.611 coincidencias; 22.512 huellas sin ALTURA |
-| Semántica relativa de ALTURA | PASS | Linaje XML y 0 discrepancias aritméticas en 492.776 registros |
-| Contraste vertical MDT02 | PASS parcial | 40/40 controles reales; datum de Z superior sigue inferido |
-| Generador y pack v2 | PASS (fixture + verificación local) | Builder #14 `53215940194`; 497 bloques verificados localmente con el verificador completo |
-| Runtime CPU | PASS (Node.js/CI) | Suite principal #447 `53216552227`: 136/136 PASS; paquete v2, LRU, holes, multipartes y fallback |
-| Integración de movimiento sintética | PASS (Chromium) | Browser #15; fallback topZ y fail-closed |
-| Colisión real en el juego | NOT RUN | Paquete aún no publicado en el repo |
-| Rendimiento con paquete real en Android | NOT RUN | Requiere paquete publicado y dispositivo |
-| Android físico | NOT RUN | Sin prueba en dispositivo |
+Para caminar sobre cubiertas será necesario que el jugador conserve una cota vertical propia, pueda cambiar de parche con desniveles limitados y respete bordes, patios y huecos. No se conectará al movimiento hasta que el paquete real y la calibración vertical estén verificados. Las cubiertas sin datos fiables permanecerán no transitables.
 
 ## Ejecución local
 
 ```bash
-python -m pip install pyshp==2.3.1
-python scripts/build-building-colliders.py \
+python -m pip install pyshp==2.3.1 shapely==2.1.2
+python scripts/build-building-roof-surfaces.py \
   --footprints EDIFICACIONES_CONSTRUCCIONES_2D_P.zip \
   --heights ALTURAS_EDIFICIOS.ZIP \
-  --output data/buildings/colliders-v2
+  --output data/buildings/roof-surfaces-v1.pack
 ```
 
-
-### Microbenchmark CPU local (no dispositivo)
-
-Se midió el algoritmo de consulta sobre la tesela real más densa (`443_4471`, 2.764 huellas), con 5.000 puntos y radio de 0,34 m. En Node.js/Linux: media 0,025 ms, p50 0,0216 ms, p95 0,0354 ms, p99 0,0934 ms y máximo 2,94 ms. La tesela de mayor bloque comprimido (`440_4473`, 2.426 huellas) dio media 0,0198 ms y p95 0,0291 ms.
-
-Esto valida el coste del algoritmo CPU aislado con geometría municipal real, no el rendimiento del bucle completo, navegador móvil, GPU ni Android. La aceptación en Xiaomi continúa **NOT RUN**.
+El paquete de cubiertas se mantiene separado y se cargará bajo demanda; no se descarga al iniciar el juego mientras no se active el sistema de escalada.
