@@ -58,10 +58,12 @@ try {
   await page.waitForTimeout(10000);
 
   async function checkControl({ id, longitude, latitude, label }) {
+    const visibleBefore = await page.evaluate(() => window.MadridAbiertoNext.getBuildingsState().tilesVisible);
     await page.evaluate(({ longitude, latitude }) => {
       window.MadridAbiertoNext.setCameraForTest(longitude, latitude, 850);
     }, { longitude, latitude });
     await page.waitForTimeout(4500);
+    const visibleAfter = await page.evaluate(() => window.MadridAbiertoNext.getBuildingsState().tilesVisible);
     const setup = await page.evaluate(({ longitude, latitude }) =>
       window.MadridAbiertoNext.setPlayerForTest({ longitude, latitude, heading: Math.PI }),
     { longitude, latitude });
@@ -89,6 +91,7 @@ try {
       tile: setup.colliderTile.tileKey, blockedBuildingId: state.collider.lastBlockedBuildingId,
       playerDisplacementMeters: displacement, playerSpeedAfterCollision: after.speed,
       i3sVisibleTiles: state.buildings.tilesVisible,
+      i3sVisibleDelta: visibleAfter - visibleBefore,
     };
   }
 
@@ -101,6 +104,37 @@ try {
     longitude: -3.6131076989493427, latitude: 40.38006151220137,
   });
 
+  const districtChecks = [];
+  for (const point of [
+    { district: 'Fuencarral-El Pardo', longitude: -3.768, latitude: 40.505 },
+    { district: 'Hortaleza', longitude: -3.635, latitude: 40.468 },
+    { district: 'Latina', longitude: -3.755, latitude: 40.395 },
+  ]) {
+    const visibleBefore = await page.evaluate(() => window.MadridAbiertoNext.getBuildingsState().tilesVisible);
+    await page.evaluate(({ longitude, latitude }) =>
+      window.MadridAbiertoNext.setCameraForTest(longitude, latitude, 850), point);
+    await page.waitForTimeout(3500);
+    const visibleAfter = await page.evaluate(() => window.MadridAbiertoNext.getBuildingsState().tilesVisible);
+    const setup = await page.evaluate(({ longitude, latitude }) =>
+      window.MadridAbiertoNext.setPlayerForTest({ longitude, latitude, heading: 0 }), point);
+    const state = await page.evaluate(() => ({
+      buildings: window.MadridAbiertoNext.getBuildingsState(),
+      collider: window.MadridAbiertoNext.getBuildingCollidersState(),
+    }));
+    assert.equal(setup.terrain.source, 'IGN_PNOA_MDT02_2M', point.district + ': MDT02 real');
+    assert.equal(setup.colliderTile.loaded, true, point.district + ': tesela de colisión cargada');
+    assert.equal(state.buildings.status, 'ready', point.district + ': I3S sigue ready');
+    assert.equal(state.buildings.tilesFailed, 0, point.district + ': no debe fallar I3S');
+    districtChecks.push({
+      district: point.district,
+      colliderTile: setup.colliderTile.tileKey,
+      i3sVisibleDelta: visibleAfter - visibleBefore,
+      i3sVisibleTotal: state.buildings.tilesVisible,
+    });
+  }
+  assert.ok(districtChecks.filter(item => item.i3sVisibleDelta > 0).length >= 2,
+    'I3S debe seguir transmitiendo geometría visible en al menos dos de los tres distritos adicionales: ' + JSON.stringify(districtChecks));
+
   const buildings = await page.evaluate(() => window.MadridAbiertoNext.getBuildingsState());
   const geometryRequests = i3sRequests.filter(item => item.url.includes('/geometries/'));
   const nodePageRequests = i3sRequests.filter(item => item.url.includes('/nodepages/'));
@@ -112,9 +146,11 @@ try {
   assert.deepEqual(buildings.errors, []);
   assert.ok(geometryRequests.length > 0, 'I3S oficial debe transmitir geometría real');
   assert.ok(nodePageRequests.length > 0, 'I3S oficial debe transmitir node pages');
-  assert.ok(wcsRequests.length >= 2 && wcsRequests.every(item => item.status === 200), 'WCS real debe responder HTTP 200');
+  assert.ok(wcsRequests.length >= 5 && wcsRequests.every(item => item.status === 200), 'WCS real debe responder HTTP 200 en los cinco distritos');
   assert.ok(i3sRequests.every(item => item.status >= 200 && item.status < 300), 'todas las solicitudes I3S observadas deben ser satisfactorias');
   assert.deepEqual(errors, [], 'no debe haber errores JavaScript no controlados');
+  const finalColliderState = await page.evaluate(() => window.MadridAbiertoNext.getBuildingCollidersState());
+  assert.ok(finalColliderState.loadedTileCount >= 5, 'el runtime debe conservar/cargar colisionadores en al menos cinco distritos');
 
   process.stdout.write(JSON.stringify({
     status: 'PASS',
@@ -127,6 +163,8 @@ try {
     i3sNodePageRequests: nodePageRequests.length,
     wcsStatuses: wcsRequests.map(item => item.status),
     controls: [matched, fallback],
+    districtChecks,
+    loadedColliderTiles: finalColliderState.loadedTileCount,
     pageErrors: errors,
   }, null, 2) + '\n');
 } finally {
