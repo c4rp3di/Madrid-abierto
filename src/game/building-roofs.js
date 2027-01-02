@@ -213,11 +213,17 @@ export function createBuildingRoofsRuntime({
   function sampleAt(longitudeDegrees, latitudeDegrees, {
     terrainOrthometricHeight = null,
     clearanceMeters = DEFAULT_CLEARANCE_METERS,
+    currentHeightAboveTerrain = null,
+    maxStepMeters = 0.6,
   } = {}) {
     if (disposed) return Object.freeze({ status: 'disposed' });
     assertFinite(longitudeDegrees, 'Longitud'); assertFinite(latitudeDegrees, 'Latitud');
     if ((terrainOrthometricHeight !== null && !Number.isFinite(terrainOrthometricHeight)) ||
-        !Number.isFinite(clearanceMeters) || clearanceMeters < 0) throw new RangeError('Muestra vertical o margen inválido');
+        (currentHeightAboveTerrain !== null && !Number.isFinite(currentHeightAboveTerrain)) ||
+        !Number.isFinite(clearanceMeters) || clearanceMeters < 0 ||
+        !Number.isFinite(maxStepMeters) || maxStepMeters < 0) {
+      throw new RangeError('Muestra vertical o margen inválido');
+    }
     const { easting, northing } = projection(longitudeDegrees, latitudeDegrees);
     const key = tileKey(easting, northing);
     const entry = cache.get(key);
@@ -225,31 +231,65 @@ export function createBuildingRoofsRuntime({
     touch(key, entry);
     const x = Math.round(easting * 100), y = Math.round(northing * 100);
     const clearanceCm = Math.round(clearanceMeters * 100);
-    let best = null, edgeCandidate = null;
+    const candidates = [];
+    let edgeCandidate = null;
     for (const patch of entry.data) {
       const relation = patchRelation(patch, x, y, clearanceCm);
       if (!relation.inside) continue;
       if (relation.edge) { edgeCandidate ??= patch; continue; }
-      if (!best || patch.topSourceElevationMeters > best.topSourceElevationMeters) best = patch;
+      candidates.push(patch);
     }
-    if (!best && edgeCandidate) {
+    if (!candidates.length && edgeCandidate) {
       return Object.freeze({ status: 'edge-too-close', tileKey: key, buildingId: edgeCandidate.buildingId });
     }
-    if (!best) return Object.freeze({ status: 'no-roof-patch', tileKey: key });
+    if (!candidates.length) return Object.freeze({ status: 'no-roof-patch', tileKey: key });
     if (!Number.isFinite(terrainOrthometricHeight)) {
-      return Object.freeze({ status: 'needs-ground-height', tileKey: key, buildingId: best.buildingId,
-        topSourceElevationMeters: best.topSourceElevationMeters, heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
+      const highest = candidates.reduce((best, patch) =>
+        !best || patch.topSourceElevationMeters > best.topSourceElevationMeters ? patch : best, null);
+      return Object.freeze({ status: 'needs-ground-height', tileKey: key, buildingId: highest.buildingId,
+        topSourceElevationMeters: highest.topSourceElevationMeters, heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
     }
-    const heightAboveTerrain = best.topSourceElevationMeters - terrainOrthometricHeight;
-    if (heightAboveTerrain <= 0) {
-      return Object.freeze({ status: 'vertical-mismatch', tileKey: key, buildingId: best.buildingId,
-        topSourceElevationMeters: best.topSourceElevationMeters, terrainOrthometricHeight,
+
+    const surfaces = candidates.map(patch => ({
+      patch,
+      heightAboveTerrain: patch.topSourceElevationMeters - terrainOrthometricHeight,
+    })).filter(item => item.heightAboveTerrain > 0);
+    if (!surfaces.length) {
+      const highest = candidates.reduce((best, patch) =>
+        !best || patch.topSourceElevationMeters > best.topSourceElevationMeters ? patch : best, null);
+      return Object.freeze({ status: 'vertical-mismatch', tileKey: key, buildingId: highest.buildingId,
+        topSourceElevationMeters: highest.topSourceElevationMeters, terrainOrthometricHeight,
         heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
     }
-    return Object.freeze({ status: 'surface', tileKey: key, buildingId: best.buildingId,
-      sourceBuildingId: best.sourceBuildingId, topSourceElevationMeters: best.topSourceElevationMeters,
-      terrainOrthometricHeight, heightAboveTerrain,
-      sourceHeightMeters: best.sourceHeightMeters, sourceBaseMeters: best.sourceBaseMeters,
+
+    let selected;
+    if (currentHeightAboveTerrain !== null) {
+      surfaces.sort((a, b) =>
+        Math.abs(a.heightAboveTerrain - currentHeightAboveTerrain) -
+        Math.abs(b.heightAboveTerrain - currentHeightAboveTerrain));
+      selected = surfaces[0];
+      const stepMeters = Math.abs(selected.heightAboveTerrain - currentHeightAboveTerrain);
+      if (stepMeters > maxStepMeters) {
+        return Object.freeze({
+          status: 'vertical-step-too-high',
+          tileKey: key,
+          buildingId: selected.patch.buildingId,
+          candidateHeightAboveTerrain: selected.heightAboveTerrain,
+          currentHeightAboveTerrain,
+          stepMeters,
+          maxStepMeters,
+        });
+      }
+    } else {
+      selected = surfaces.reduce((best, item) =>
+        !best || item.heightAboveTerrain > best.heightAboveTerrain ? item : best, null);
+    }
+
+    const patch = selected.patch;
+    return Object.freeze({ status: 'surface', tileKey: key, buildingId: patch.buildingId,
+      sourceBuildingId: patch.sourceBuildingId, topSourceElevationMeters: patch.topSourceElevationMeters,
+      terrainOrthometricHeight, heightAboveTerrain: selected.heightAboveTerrain,
+      sourceHeightMeters: patch.sourceHeightMeters, sourceBaseMeters: patch.sourceBaseMeters,
       heightSource: 'Z_CAMB_ALT_MINUS_MDT02_INFERRED' });
   }
 
