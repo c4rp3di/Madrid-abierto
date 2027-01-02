@@ -30,3 +30,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Exercise joystick, camera and buttons with touch input
         run: node tests/browser/index.mobile.browser.mjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: madrid-mobile-avatar
+          path: artifacts/*.png
+          if-no-files-found: warn
+          retention-days: 7
