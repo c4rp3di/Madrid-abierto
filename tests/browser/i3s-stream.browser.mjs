@@ -118,6 +118,21 @@ try{
    resources:node.resources??null
   };
  }
+ const geometryResourceResults=await Promise.all(['0','105','213'].map(async id=>{
+  const base='https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/'+id+'/';
+  const entries=[{kind:'geometry',path:'geometries/0'},{kind:'shared',path:'shared'}];
+  const results=await Promise.all(entries.map(async entry=>{
+   try{
+    const response=await context.request.get(base+entry.path,{timeout:30000});
+    const bytes=await response.body();
+    const head=Array.from(bytes.slice(0,32));
+    let json=null;
+    if((response.headers()['content-type']||'').includes('json')){try{json=JSON.parse(bytes.toString('utf8'))}catch{}}
+    return {kind:entry.kind,url:base+entry.path,httpStatus:response.status(),contentType:response.headers()['content-type']||null,contentLength:bytes.length,first32Bytes:head,jsonKeys:json?Object.keys(json):null,jsonPreview:json?JSON.stringify(json).slice(0,1800):null};
+   }catch(error){return {kind:entry.kind,error:String(error?.message||error)}}
+  }));
+  return {id,resources:results};
+ }));
  const childNodeResults=await Promise.all(['0','105','213'].map(async id=>{
   const url='https://tiles-eu1.arcgis.com/UrtTdLP2PYSxwtI6/arcgis/rest/services/MODELADO_3D_MADRID/SceneServer/layers/0/nodes/'+id+'?f=pjson';
   try{
@@ -136,6 +151,7 @@ try{
   layerMetadata,
   rootNodeMetadata,
   childNodeResults,
+  geometryResourceResults,
   buildings:report.buildings,
   player:report.gameplay.player,
   terrain:report.terrain,
