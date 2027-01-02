@@ -69,7 +69,9 @@ try {
     assert.equal(setup.colliderTile.loaded, true, label + ': la tesela municipal debe cargarse');
     const before = await page.evaluate(() => window.MadridAbiertoNext.getPlayer());
     await page.keyboard.down('w');
-    await page.waitForTimeout(700);
+    await page.waitForFunction(() => window.MadridAbiertoNext.getInputState().forward === true, null, { timeout: 5000 });
+    await page.waitForTimeout(1400);
+    const inputDuring = await page.evaluate(() => window.MadridAbiertoNext.getInputState());
     await page.keyboard.up('w');
     await page.waitForTimeout(100);
     const after = await page.evaluate(() => window.MadridAbiertoNext.getPlayer());
@@ -77,6 +79,7 @@ try {
       collider: window.MadridAbiertoNext.getBuildingCollidersState(),
       buildings: window.MadridAbiertoNext.getBuildingsState(),
     }));
+    process.stdout.write(JSON.stringify({ debug: label, before, after, inputDuring, collider: state.collider, buildings: { status: state.buildings.status, tilesVisible: state.buildings.tilesVisible, tilesFailed: state.buildings.tilesFailed } }) + '\\n');
     const displacement = Math.abs(after.lat - before.lat) * Math.PI / 180 * 6378137;
     assert.ok(displacement < 0.8, label + ': el jugador no debe atravesar la huella real; desplazamiento=' + displacement);
     assert.equal(after.speed, 0, label + ': velocidad final cero');
