@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
+import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const root=resolve(process.cwd());
@@ -67,15 +68,21 @@ try{
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,configuration:'mobile'});
   const joy=layout.joy;
   const sx=joy.x+joy.width/2, sy=joy.y+joy.height/2;
+  await mkdir(resolve(root,'artifacts'),{recursive:true});
+  await page.screenshot({path:resolve(root,'artifacts/madrid-mobile-avatar.png'),fullPage:false});
   const before=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:sx+32,y:sy,id:1,radiusX:2,radiusY:2,force:1}]});
   await page.waitForTimeout(750);
+  const duringJoystick=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
+  const duringDelta={lat:duringJoystick.lat-before.lat,lon:duringJoystick.lon-before.lon};
   const joystickState=await page.evaluate(()=>window.MadridAbiertoNext.getJoystickState());
   const joyEvents=await page.evaluate(()=>window.__joyEvents);
+  assert.ok(Math.abs(duringDelta.lon)>1e-7||Math.abs(duringDelta.lat)>1e-7,
+    'el personaje debe desplazarse mientras el dedo sigue pulsando el joystick, antes de touchEnd: '+JSON.stringify({before,duringJoystick,joystickState,joyEvents}));
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const afterJoystick=await page.evaluate(()=>window.MadridAbiertoNext.getPlayer());
-  console.log('Joystick diagnóstico:',JSON.stringify({joystickState,joyEvents,before,afterJoystick}));
+  console.log('Joystick diagnóstico:',JSON.stringify({joystickState,joyEvents,before,duringJoystick,duringDelta,afterJoystick}));
   assert.ok(joystickState.x>0.3||joystickState.y>0.3||joystickState.y< -0.3,
     'el gesto debe activar el joystick y producir una entrada no nula');
   assert.ok(Math.abs(afterJoystick.lon-before.lon)>1e-7||Math.abs(afterJoystick.lat-before.lat)>1e-7,
