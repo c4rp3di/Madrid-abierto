@@ -120,7 +120,7 @@ for (const feature of allFeatures) {
   let found = null;
   for (let x = minX + 1; x < maxX && !found; x += stepX) {
     for (let y = minY + 1; y < maxY; y += stepY) {
-      if (ringContains(x, y, hole) && polygonContains(feature, x, y)) {
+      if (ringContains(x, y, hole) && ringContains(x, y, feature.rings[0])) {
         found = { x: x / 100, y: y / 100 };
         break;
       }
