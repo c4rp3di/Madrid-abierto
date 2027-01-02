@@ -767,3 +767,5 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 **Cambio importante frente al paquete actualmente publicado:** la última verificación del `colliders-v2.pack` del repositorio registró 130.611 huellas con altura relativa y 22.512 de fallback. La regeneración actual produce 101.252 y 51.871 respectivamente. Por tanto, el paquete publicado no corresponde a esta nueva asignación geométrica y no debe darse por actualizado solo porque el builder y sus fixtures pasen.
 
 **Estado de distribución:** el paquete nuevo está generado y verificado localmente, pero **NOT PUBLISHED** en `data/buildings/colliders-v2.pack`. La sustitución del binario de 12,57 MB y la aceptación topológica/colisión sobre ese binario quedan pendientes. No se ha modificado el paquete activo del juego ni se ha desplegado un cambio de colisiones.
+
+**Suite principal #520 (`53230893400`): PASS.** La suite Node y ambos smoke tests de navegador (interacción e INDEX v0.9) finalizaron correctamente sobre el commit `79a33457ebb0920ce0d2531de5af4ca5d9a14d62`. Este resultado valida la documentación y el estado del repositorio; no publica el paquete binario local.
