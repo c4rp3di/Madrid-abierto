@@ -107,12 +107,34 @@ try {
         tileNorthing: sample.tileNorthing,
       });
     }
-    return { source: 'IGN MDT02 live WCS', controls: samples };
+    const matched = samples.filter(sample => sample.kind === 'matched' &&
+      Number.isFinite(sample.estimatedHeightResidual));
+    const residuals = matched.map(sample => Math.abs(sample.estimatedHeightResidual));
+    const matchedResidualMaxAbs = residuals.length ? Math.max(...residuals) : null;
+    const matchedResidualMeanAbs = residuals.length
+      ? residuals.reduce((sum, value) => sum + value, 0) / residuals.length
+      : null;
+    return {
+      source: 'IGN MDT02 live WCS',
+      controls: samples,
+      matchedAlignment: {
+        count: matched.length,
+        maxAbsResidualMeters: matchedResidualMaxAbs,
+        meanAbsResidualMeters: matchedResidualMeanAbs,
+        thresholdMeters: 4.0,
+      },
+    };
   });
   console.log(JSON.stringify({ result, pageErrors: errors }, null, 2));
   if (errors.length || result.controls.length !== 40 ||
       result.controls.some(x => x.status !== 'SAMPLED' || !Number.isFinite(x.terrainEllipsoidalHeight))) {
     throw new Error('No se pudieron muestrear los cuarenta controles de edificios contra el WCS real');
+  }
+  if (result.matchedAlignment.count !== 20 ||
+      !Number.isFinite(result.matchedAlignment.maxAbsResidualMeters) ||
+      result.matchedAlignment.maxAbsResidualMeters > result.matchedAlignment.thresholdMeters) {
+    throw new Error('La diferencia absoluta entre ALTURA municipal y MDT02 supera 4 m en los controles emparejados: ' +
+      JSON.stringify(result.matchedAlignment));
   }
 } finally {
   await browser.close();
