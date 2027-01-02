@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'src/game/buildings-runtime.js'
+      - 'src/geo/terrain-mesh.js'
       - 'tests/browser/i3s-stream.browser.mjs'
       - '.github/workflows/test-madrid-i3s-visual-diagnostic.yml'
   workflow_dispatch:
