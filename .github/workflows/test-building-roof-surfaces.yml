@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-building-roof-surfaces.py'
+      - 'scripts/verify-building-roof-surfaces-pack.py'
       - 'src/game/building-roofs.js'
       - 'tests/building-roofs.test.mjs'
       - 'tests/fixtures/test-building-roof-builder.py'
