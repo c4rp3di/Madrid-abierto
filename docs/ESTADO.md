@@ -4,7 +4,7 @@
 **Rama:** `main`  
 **Base Next actual:** `index.html` — versión 0.9  
 **SHA del HTML:** `40642e820c5df92aeef0f59d7e8f56d549d8be9b`  
-**HEAD de documentación y pruebas:** `da5b9fb933548b388d1eb32445b16f330ddb5fcb`
+**Commit de aceptación técnica (código y pruebas):** `da5b9fb933548b388d1eb32445b16f330ddb5fcb`
 
 ## Estado ejecutivo
 
