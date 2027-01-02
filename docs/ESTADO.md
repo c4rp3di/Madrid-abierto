@@ -856,3 +856,12 @@ Se recuperaron desde la Biblioteca los dos ZIP originales aportados por el usuar
 - Artefacto visual `madrid-i3s-captures` ID `18443261928`; capturas Centro y cuatro distritos revisadas. A escala urbana, la geometría se ve con grandes caras muy oscuras/negras y fragmentos azules; la apariencia continúa **FAIL visual**. El azul de fondo se debe a que el test enruta OSM a una imagen PNG vacía para estabilizar la prueba; no representa la capa de edificios.
 - La captura ya es válida para juzgar el renderizado a escala de ciudad; el problema no se debe a que la cámara de prueba estuviera pegada a las cubiertas.
 - La variante de iluminación que falta probar correctamente es `calculateNormals=true` + `layer.tileset.lightColor=(10,10,10)` aplicada directamente al tileset I3S. Workflow #14 (`53243336407`) en curso al último chequeo.
+
+
+### Integración con fuentes reales y publicación (2027-01-02)
+
+- Suite principal #554 (`53243336378`) **PASS** después de introducir `lightColor` de diagnóstico.
+- GitHub Pages #12 (`53243336369`) **PASS** para el commit `65be678`. La publicación posterior volvió a funcionar tras el fallo transitorio de Pages #11.
+- Integración I3S + WCS IGN real #20 (`53243169758`) **PASS**: I3S 66 tilesLoaded, 533 eventos visibles, 168 geometrías (57.337.042 bytes), 74 node pages, cero tilesFailed, cero errores JS; WCS real HTTP 200; MDT02 listo, cámara 1.500m / -55°; cinco distritos con deltas visibles positivos. El header HTTP no informó Content-Length (0), pero el test comprobó la respuesta HTTP 200 y estado del terreno ready.
+- Streaming I3S #17 (`53243169732`) **PASS** con cinco distritos, 182 geometrías (65.845.934 bytes), 83 node pages y cámara 1.500m.
+- Suite #551 y controles táctiles móviles #37 también **PASS**. Colisiones #44 seguían en ejecución al último chequeo.
