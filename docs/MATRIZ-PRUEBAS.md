@@ -280,3 +280,17 @@ Los primeros fallos de la prueba integrada fueron del propio test harness (conve
 | CI-021 | Automatización | Suite principal y aceptación multidistrito de las fuentes reales | PASS | Run #482 `53222888106`: 137/137 Node PASS, InputRouter BROWSER PASS e INDEX v0.9 BROWSER PASS. Workflow específico #33 PASS. |
 
 **Alcance:** INTEG-003 verifica cinco ventanas de cámara/distritos en una sesión, no un recorrido continuo por todo Madrid. Android físico/Xiaomi, rendimiento real y cobertura completa municipal siguen **NOT RUN**.
+
+
+## Geometría de cubiertas y auditoría de asociación espacial (2027-01-02)
+
+| ID | Área | Prueba | Estado | Evidencia / limitación |
+|---|---|---|---|---|
+| DATA-HEIGHT-001 | Calidad de datos | Comprobar si el ID_3D de ALTURAS_EDIFICIOS identifica la huella que contiene cada polígono | PASS (hallazgo reproducido) | Muestra reproducible de 80 parches: 27 IDs no corresponden a la huella que contiene geométricamente el parche; en esos 27 casos otra huella cubre el parche completo. No extrapolar el 33,75% a toda la ciudad. |
+| ROOF-001 | Builder | Reasignación por STRtree, recorte a huella y rechazo de solapes ambiguos | PASS (fixture PolygonZ) | Workflow cubiertas #1 `53226237337`: 5 parches; 3 reasignados/aceptados, 1 ambiguo rechazado, 1 sin huella rechazado. |
+| ROOF-002 | Runtime | Sampler local de parches, MDT02 requerido, huecos, borde seguro y errores de paquete | PASS (Node.js) | Workflow cubiertas #1: 6/6 pruebas PASS. El runtime es de solo lectura y no está conectado al movimiento del jugador. |
+| ROOF-003 | Datos reales | Generación completa del paquete MDROOF1 con los dos ZIP municipales y verificación de recuentos | NOT RUN | Requiere finalizar la ejecución completa del builder sobre 492.776 parches; el fixture no sustituye los datos reales. |
+| ROOF-004 | Jugabilidad | Escalar y caminar por cubiertas reales con transiciones de altura, bordes y huecos | NOT RUN | No se ha conectado aún el sampler al jugador; faltan accesos de escalada y aceptación de movimiento. |
+| COLL-HEIGHT-001 | Colisión vertical | Aceptación de la asociación de alturas de todos los colliders MDCOLV2 | NOT RUN | El paquete v2 usa el ID_3D de una unión INTERSECT uno-a-uno. Se requiere reconstruir alturas por solape geométrico y repetir los controles reales. |
+
+**Criterio de seguridad:** solo los parches que se asignen sin ambigüedad a una huella y queden recortados a ella podrán ser candidatos a superficie transitable. Las zonas sin parche, con asociación dudosa o sin MDT02 local permanecerán no transitables.
